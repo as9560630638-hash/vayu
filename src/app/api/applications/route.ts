@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { sendMail, applicationConfirmationHtml } from "@/lib/email";
 
 export async function POST(req: NextRequest) {
   let body: Record<string, unknown>;
@@ -23,6 +24,12 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "All required application fields must be filled" }, { status: 400 });
   }
 
+  const { sent, log } = await sendMail({
+    to: email,
+    subject: "Vayu Drifters — Application Received",
+    html: applicationConfirmationHtml(fullName, division, subTeam),
+  });
+
   const application = await prisma.recruitmentApplication.create({
     data: {
       fullName,
@@ -34,7 +41,7 @@ export async function POST(req: NextRequest) {
       subTeam,
       motivation,
       status: "APPLIED",
-      emailLog: `[${new Date().toISOString()}] Auto-confirmation queued to ${email} for ${division} (${subTeam})`,
+      emailLog: sent ? log : `${log} (SMTP not configured — no email sent)`,
     },
   });
 

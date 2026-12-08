@@ -45,6 +45,11 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "amount and utrNumber are required" }, { status: 400 });
   }
 
+  const dupUtr = await prisma.paymentSubmission.findFirst({ where: { utrNumber } });
+  if (dupUtr) {
+    return NextResponse.json({ error: "A payment with this UTR number has already been submitted" }, { status: 409 });
+  }
+
   if (screenshot) {
     const isValidImageData = /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(screenshot);
     const isLocalUploadPath = screenshot.startsWith("/uploads/");

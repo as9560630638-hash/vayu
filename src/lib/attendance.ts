@@ -32,6 +32,7 @@ export type RankedAttendanceEntry = AttendanceMemberInput & {
     date: string;
     present: boolean;
     overridden: boolean;
+    sessionType: string;
   }>;
 };
 
@@ -129,6 +130,7 @@ export function rankAttendanceRoster(
         date: dateStr,
         present: effectivePresent,
         overridden,
+        sessionType: rec?.sessionType || "MEETING",
       };
     });
 

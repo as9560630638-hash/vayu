@@ -1,6 +1,7 @@
 import Link from "next/link";
 import PublicNavbar from "@/components/PublicNavbar";
 import PublicFooter from "@/components/PublicFooter";
+import FbxViewer from "@/components/FbxViewer";
 import brochure from "@/data/brochure_data.json";
 import { ArrowRight, Box, Cpu, Disc, Flame, Wrench } from "lucide-react";
 
@@ -36,6 +37,28 @@ export default function SpecsPage() {
         </div>
 
         <div className="vd-container py-14 space-y-14">
+
+          {/* Interactive 3D Subsystems */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <FbxViewer
+              modelUrl={brochure.specsPage.rotorFbx}
+              label="SS304 Custom Rotor Plate"
+              heightClass="h-[280px]"
+              initialRotation={[-0.25, 0, 0]}
+            />
+            <FbxViewer
+              modelUrl={brochure.specsPage.chassisFbx}
+              label="IKR 2025 Spec Chassis"
+              heightClass="h-[280px]"
+              initialRotation={[Math.PI / 2, 0, 0]}
+            />
+            <FbxViewer
+              modelUrl={brochure.specsPage.engineFbx}
+              label="Hero Xtreme 160R 4V Engine"
+              heightClass="h-[280px]"
+              initialRotation={[-Math.PI / 2, 0, 0]}
+            />
+          </div>
 
           {/* Spec cards grid */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

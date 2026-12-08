@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import {
@@ -238,6 +238,33 @@ export default function AdminPortal() {
   const [partVendor, setPartVendor] = useState("");
   const [partSaving, setPartSaving] = useState(false);
 
+  // T14: Edit UPI ID per fee division
+  const [editUpiDivision, setEditUpiDivision] = useState<string | null>(null);
+  const [upiEditVal, setUpiEditVal] = useState("");
+  const [upiSaving, setUpiSaving] = useState(false);
+
+  // T14: Create member
+  const [createMemberOpen, setCreateMemberOpen] = useState(false);
+  const [cmForm, setCmForm] = useState({ name: "", email: "", regNumber: "", password: "", division: "CV", subTeam: "Mechanical Engineering", designation: "Member", accessRole: "MEMBER", tenure: "2025-26", phone: "" });
+  const [cmSaving, setCmSaving] = useState(false);
+  const [cmError, setCmError] = useState("");
+
+  // T14: Edit member
+  const [editMemberId, setEditMemberId] = useState<string | null>(null);
+  const [emForm, setEmForm] = useState({ name: "", division: "CV", subTeam: "Mechanical Engineering", designation: "Member", accessRole: "MEMBER", contractStatus: "ACTIVE", tenure: "2025-26", phone: "" });
+  const [emSaving, setEmSaving] = useState(false);
+
+  // T15: Create vehicle
+  const [createVehicleOpen, setCreateVehicleOpen] = useState(false);
+  const [cvForm, setCvForm] = useState({ code: "", name: "", division: "CV", season: "2025-26", status: "IN_BUILD" });
+  const [cvSaving, setCvSaving] = useState(false);
+  const [cvError, setCvError] = useState("");
+
+  // T15: Link disbursed ticket to vehicle part
+  const [linkTicketId, setLinkTicketId] = useState<string | null>(null);
+  const [lpForm, setLpForm] = useState({ vehicleId: "", partName: "", category: "", quantity: "1", cost: "", vendor: "" });
+  const [lpSaving, setLpSaving] = useState(false);
+
   const teamDays14d = useMemo(() => {
     if (!roster.length || !roster[0].history14d?.length) return [];
     return roster[0].history14d.map(({ date }) => ({
@@ -366,6 +393,94 @@ export default function AdminPortal() {
       setPartName(""); setPartCat(""); setPartQty("1"); setPartCost(""); setPartVendor("");
     }
     setPartSaving(false);
+  };
+
+  // T14 handlers
+  const handleSaveUpi = async (division: string) => {
+    setUpiSaving(true);
+    const currentFee = adminData!.feeConfigs.find(f => f.division === division)!.tenureFee;
+    const res = await fetch("/api/admin/manage", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "updateFee", division, tenureFee: currentFee, upiId: upiEditVal.trim() }),
+    });
+    if (res.ok) { await fetchAdminData(); setEditUpiDivision(null); setUpiEditVal(""); }
+    setUpiSaving(false);
+  };
+
+  const handleCreateMember = async () => {
+    setCmSaving(true); setCmError("");
+    const res = await fetch("/api/admin/manage", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "createMember", ...cmForm }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      await fetchAdminData();
+      setCreateMemberOpen(false);
+      setCmForm({ name: "", email: "", regNumber: "", password: "", division: "CV", subTeam: "Mechanical Engineering", designation: "Member", accessRole: "MEMBER", tenure: "2025-26", phone: "" });
+    } else {
+      setCmError(data.error ?? "Failed to create member");
+    }
+    setCmSaving(false);
+  };
+
+  const startEditMember = (u: UserSummary) => {
+    setEditMemberId(u.id);
+    setEmForm({ name: u.name, division: u.division, subTeam: u.subTeam, designation: u.designation, accessRole: u.accessRole, contractStatus: u.contractStatus, tenure: u.tenure, phone: u.phone ?? "" });
+  };
+
+  const handleUpdateMember = async () => {
+    if (!editMemberId) return;
+    setEmSaving(true);
+    const res = await fetch("/api/admin/manage", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "updateMember", userId: editMemberId, ...emForm }),
+    });
+    if (res.ok) { await fetchAdminData(); setEditMemberId(null); }
+    setEmSaving(false);
+  };
+
+  // T15 handlers
+  const handleCreateVehicle = async () => {
+    setCvSaving(true); setCvError("");
+    const res = await fetch("/api/admin/manage", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "createVehicle", ...cvForm }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      await fetchAdminData();
+      setCreateVehicleOpen(false);
+      setCvForm({ code: "", name: "", division: "CV", season: "2025-26", status: "IN_BUILD" });
+    } else {
+      setCvError(data.error ?? "Failed to create vehicle");
+    }
+    setCvSaving(false);
+  };
+
+  const handleLinkTicketToPart = async () => {
+    if (!linkTicketId) return;
+    setLpSaving(true);
+    const res = await fetch("/api/admin/manage", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "addVehiclePart",
+        vehicleId: lpForm.vehicleId,
+        partName: lpForm.partName,
+        category: lpForm.category,
+        quantity: Number(lpForm.quantity),
+        cost: Number(lpForm.cost),
+        vendor: lpForm.vendor || null,
+        ticketId: linkTicketId,
+      }),
+    });
+    if (res.ok) { await fetchAdminData(); setLinkTicketId(null); setLpForm({ vehicleId: "", partName: "", category: "", quantity: "1", cost: "", vendor: "" }); }
+    setLpSaving(false);
   };
 
   const TABS: { id: TabId; label: string; icon: React.ElementType; badge?: number }[] = [
@@ -710,46 +825,154 @@ export default function AdminPortal() {
         {/* ═══ MEMBERS ═════════════════════════════════════════════════════════ */}
         {activeTab === "members" && (
           <div className="space-y-5">
-            <div>
-              <div className="vd-eyebrow mb-1">Roster</div>
-              <h2 className="vd-heading text-2xl">Team Members</h2>
+            <div className="flex items-center justify-between flex-wrap gap-4">
+              <div>
+                <div className="vd-eyebrow mb-1">Roster</div>
+                <h2 className="vd-heading text-2xl">Team Members</h2>
+              </div>
+              <button
+                onClick={() => { setCreateMemberOpen(!createMemberOpen); setCmError(""); }}
+                className="vd-btn vd-btn-primary vd-btn-sm flex items-center gap-2"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                {createMemberOpen ? "Cancel" : "Add Member"}
+              </button>
             </div>
+
+            {/* Create Member Form */}
+            {createMemberOpen && (
+              <div className="vd-card p-5 space-y-4">
+                <div className="vd-eyebrow text-[0.55rem]">New Team Member</div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  <input value={cmForm.name} onChange={e => setCmForm(f => ({ ...f, name: e.target.value }))} placeholder="Full Name *" className="vd-input" />
+                  <input value={cmForm.email} onChange={e => setCmForm(f => ({ ...f, email: e.target.value }))} placeholder="Email *" className="vd-input" type="email" />
+                  <input value={cmForm.regNumber} onChange={e => setCmForm(f => ({ ...f, regNumber: e.target.value }))} placeholder="Reg Number * (e.g. 24BME10214)" className="vd-input" />
+                  <input value={cmForm.password} onChange={e => setCmForm(f => ({ ...f, password: e.target.value }))} placeholder="Temp Password *" className="vd-input" type="password" />
+                  <input value={cmForm.phone} onChange={e => setCmForm(f => ({ ...f, phone: e.target.value }))} placeholder="Phone (optional)" className="vd-input" />
+                  <input value={cmForm.designation} onChange={e => setCmForm(f => ({ ...f, designation: e.target.value }))} placeholder="Designation (e.g. Member)" className="vd-input" />
+                  <select value={cmForm.division} onChange={e => setCmForm(f => ({ ...f, division: e.target.value }))} className="vd-select">
+                    <option value="CV">Combustion Vehicle (CV)</option>
+                    <option value="EV">Electric Vehicle (EV)</option>
+                    <option value="Corporate">Corporate</option>
+                  </select>
+                  <select value={cmForm.subTeam} onChange={e => setCmForm(f => ({ ...f, subTeam: e.target.value }))} className="vd-select">
+                    {["Mechanical Engineering","Powertrain","Electronics & DAE","Vehicle Dynamics","Management","Marketing & Media"].map(s => (
+                      <option key={s} value={s}>{s}</option>
+                    ))}
+                  </select>
+                  <select value={cmForm.accessRole} onChange={e => setCmForm(f => ({ ...f, accessRole: e.target.value }))} className="vd-select">
+                    <option value="MEMBER">Member</option>
+                    <option value="ADMIN">Admin</option>
+                  </select>
+                  <input value={cmForm.tenure} onChange={e => setCmForm(f => ({ ...f, tenure: e.target.value }))} placeholder="Tenure (e.g. 2025-26)" className="vd-input" />
+                </div>
+                {cmError && <p className="font-mono-tech text-[0.65rem]" style={{ color: "#f87171" }}>{cmError}</p>}
+                <button
+                  onClick={handleCreateMember}
+                  disabled={cmSaving || !cmForm.name || !cmForm.email || !cmForm.regNumber || !cmForm.password}
+                  className="vd-btn vd-btn-primary vd-btn-sm disabled:opacity-60"
+                >
+                  {cmSaving ? "Creating…" : "Create & Whitelist"}
+                </button>
+              </div>
+            )}
+
             <div className="vd-card overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="vd-table">
                   <thead>
                     <tr>
-                      {["Name", "Reg#", "Email", "Division", "Sub-team", "Role", "Tenure", "Paid / Fee"].map((h) => (
+                      {["Name", "Reg#", "Email", "Division", "Role", "Contract", "Paid / Fee", "Active", "Actions"].map((h) => (
                         <th key={h}>{h}</th>
                       ))}
                     </tr>
                   </thead>
                   <tbody>
                     {(adminData?.users ?? []).map((u) => (
-                      <tr key={u.id}>
-                        <td className="font-semibold text-white whitespace-nowrap">{u.name}</td>
-                        <td className="font-mono-tech text-xs" style={{ color: "var(--gray-1)" }}>{u.regNumber}</td>
-                        <td className="font-mono-tech text-xs max-w-[180px] truncate" style={{ color: "var(--gray-1)" }}>{u.email}</td>
-                        <td style={{ color: "var(--gray-1)" }}>{u.division}</td>
-                        <td className="text-xs" style={{ color: "var(--gray-2)" }}>{u.subTeam}</td>
-                        <td>
-                          <span className={u.accessRole === "ADMIN" ? "vd-badge vd-badge-orange" : "vd-badge vd-badge-gray"}>
-                            {u.designation}
-                          </span>
-                        </td>
-                        <td className="font-mono-tech text-xs" style={{ color: "var(--gray-2)" }}>{u.tenure}</td>
-                        <td>
-                          <div className="font-mono-tech text-xs">
-                            <span style={{ color: "#34d399" }}>{fmtAmount(u.paidTotal)}</span>
-                            <span style={{ color: "var(--gray-3)" }}> / </span>
-                            <span style={{ color: "var(--gray-1)" }}>{fmtAmount(u.totalFee)}</span>
-                          </div>
-                          <div className="vd-progress-track mt-1.5" style={{ width: 56 }}>
-                            <div className="vd-progress-fill"
-                              style={{ width: `${u.totalFee > 0 ? Math.min(100, (u.paidTotal / u.totalFee) * 100) : 0}%` }} />
-                          </div>
-                        </td>
-                      </tr>
+                      <Fragment key={u.id}>
+                        <tr style={!u.isWhitelisted ? { opacity: 0.5 } : {}}>
+                          <td className="font-semibold text-white whitespace-nowrap">{u.name}</td>
+                          <td className="font-mono-tech text-xs" style={{ color: "var(--gray-1)" }}>{u.regNumber}</td>
+                          <td className="font-mono-tech text-xs max-w-[160px] truncate" style={{ color: "var(--gray-1)" }}>{u.email}</td>
+                          <td className="text-xs" style={{ color: "var(--gray-1)" }}>{u.division}<br /><span style={{ color: "var(--gray-2)", fontSize: "0.6rem" }}>{u.subTeam}</span></td>
+                          <td>
+                            <span className={u.accessRole === "ADMIN" ? "vd-badge vd-badge-orange" : "vd-badge vd-badge-gray"}>
+                              {u.designation}
+                            </span>
+                          </td>
+                          <td>
+                            <span className={u.contractStatus === "ACTIVE" ? "vd-badge vd-badge-green" : "vd-badge vd-badge-red"}>
+                              {u.contractStatus}
+                            </span>
+                          </td>
+                          <td>
+                            <div className="font-mono-tech text-xs">
+                              <span style={{ color: "#34d399" }}>{fmtAmount(u.paidTotal)}</span>
+                              <span style={{ color: "var(--gray-3)" }}> / </span>
+                              <span style={{ color: "var(--gray-1)" }}>{fmtAmount(u.totalFee)}</span>
+                            </div>
+                            <div className="vd-progress-track mt-1.5" style={{ width: 56 }}>
+                              <div className="vd-progress-fill" style={{ width: `${u.totalFee > 0 ? Math.min(100, (u.paidTotal / u.totalFee) * 100) : 0}%` }} />
+                            </div>
+                          </td>
+                          <td>
+                            <button
+                              onClick={() => { fetch("/api/admin/manage", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "toggleWhitelist", userId: u.id, isWhitelisted: !u.isWhitelisted }) }).then(r => { if (r.ok) fetchAdminData(); }); }}
+                              className={`vd-toggle h-6 w-11 ${u.isWhitelisted ? "" : "opacity-60"}`}
+                              data-on={String(u.isWhitelisted)}
+                            >
+                              <div className="vd-toggle-track" />
+                            </button>
+                          </td>
+                          <td>
+                            <button
+                              onClick={() => editMemberId === u.id ? setEditMemberId(null) : startEditMember(u)}
+                              className="vd-btn vd-btn-xs"
+                              style={{ background: "rgba(255,79,0,0.1)", border: "1px solid rgba(255,79,0,0.3)", color: "#FF4F00" }}
+                            >
+                              {editMemberId === u.id ? "Cancel" : "Edit"}
+                            </button>
+                          </td>
+                        </tr>
+                        {editMemberId === u.id && (
+                          <tr key={`edit-${u.id}`} style={{ background: "rgba(255,79,0,0.04)" }}>
+                            <td colSpan={9} className="p-4">
+                              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+                                <input value={emForm.name} onChange={e => setEmForm(f => ({ ...f, name: e.target.value }))} placeholder="Name" className="vd-input" />
+                                <input value={emForm.designation} onChange={e => setEmForm(f => ({ ...f, designation: e.target.value }))} placeholder="Designation" className="vd-input" />
+                                <select value={emForm.division} onChange={e => setEmForm(f => ({ ...f, division: e.target.value }))} className="vd-select">
+                                  <option value="CV">CV</option>
+                                  <option value="EV">EV</option>
+                                  <option value="Corporate">Corporate</option>
+                                </select>
+                                <select value={emForm.subTeam} onChange={e => setEmForm(f => ({ ...f, subTeam: e.target.value }))} className="vd-select">
+                                  {["Mechanical Engineering","Powertrain","Electronics & DAE","Vehicle Dynamics","Management","Marketing & Media"].map(s => (
+                                    <option key={s} value={s}>{s}</option>
+                                  ))}
+                                </select>
+                                <select value={emForm.accessRole} onChange={e => setEmForm(f => ({ ...f, accessRole: e.target.value }))} className="vd-select">
+                                  <option value="MEMBER">Member</option>
+                                  <option value="ADMIN">Admin</option>
+                                </select>
+                                <select value={emForm.contractStatus} onChange={e => setEmForm(f => ({ ...f, contractStatus: e.target.value }))} className="vd-select">
+                                  <option value="ACTIVE">Active</option>
+                                  <option value="INACTIVE">Inactive</option>
+                                  <option value="ALUMNI">Alumni</option>
+                                </select>
+                                <input value={emForm.tenure} onChange={e => setEmForm(f => ({ ...f, tenure: e.target.value }))} placeholder="Tenure" className="vd-input" />
+                                <input value={emForm.phone} onChange={e => setEmForm(f => ({ ...f, phone: e.target.value }))} placeholder="Phone" className="vd-input" />
+                              </div>
+                              <button
+                                onClick={handleUpdateMember}
+                                disabled={emSaving}
+                                className="vd-btn vd-btn-primary vd-btn-xs mt-3 disabled:opacity-60"
+                              >
+                                {emSaving ? "Saving…" : "Save Changes"}
+                              </button>
+                            </td>
+                          </tr>
+                        )}
+                      </Fragment>
                     ))}
                   </tbody>
                 </table>
@@ -880,7 +1103,39 @@ export default function AdminPortal() {
                     <div className="text-xs mt-0.5" style={{ color: "var(--gray-2)" }}>per tenure</div>
                   </div>
                   <p className="text-xs" style={{ color: "var(--gray-2)" }}>{fc.description}</p>
-                  <div className="font-mono-tech text-[0.6rem]" style={{ color: "var(--gray-2)" }}>UPI: {fc.upiId}</div>
+                  {editUpiDivision === fc.division ? (
+                    <div className="space-y-2">
+                      <input
+                        value={upiEditVal}
+                        onChange={e => setUpiEditVal(e.target.value)}
+                        placeholder="UPI ID (e.g. vayudrifters@sbi)"
+                        className="vd-input font-mono-tech text-xs"
+                      />
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => handleSaveUpi(fc.division)}
+                          disabled={upiSaving || !upiEditVal.trim()}
+                          className="vd-btn vd-btn-primary vd-btn-xs flex-1 justify-center disabled:opacity-60"
+                        >
+                          {upiSaving ? "Saving…" : "Save UPI"}
+                        </button>
+                        <button onClick={() => { setEditUpiDivision(null); setUpiEditVal(""); }} className="vd-btn vd-btn-ghost vd-btn-xs px-3">
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono-tech text-[0.6rem]" style={{ color: "var(--gray-2)" }}>UPI: {fc.upiId}</span>
+                      <button
+                        onClick={() => { setEditUpiDivision(fc.division); setUpiEditVal(fc.upiId); }}
+                        className="vd-btn vd-btn-ghost vd-btn-xs"
+                        style={{ fontSize: "0.55rem" }}
+                      >
+                        Edit
+                      </button>
+                    </div>
+                  )}
 
                   {editingFee === fc.division ? (
                     <div className="space-y-2">
@@ -940,7 +1195,8 @@ export default function AdminPortal() {
                   </thead>
                   <tbody>
                     {(adminData?.tickets ?? []).map((t) => (
-                      <tr key={t.id} style={t.status === "PENDING" ? { background: "rgba(234,179,8,0.03)" } : {}}>
+                      <Fragment key={t.id}>
+                      <tr style={t.status === "PENDING" ? { background: "rgba(234,179,8,0.03)" } : {}}>
                         <td className="font-semibold text-white max-w-[150px]">{t.title}</td>
                         <td>
                           <div className="font-semibold text-white text-xs whitespace-nowrap">{t.requestedBy.name}</div>
@@ -985,8 +1241,48 @@ export default function AdminPortal() {
                               Mark Disbursed
                             </button>
                           )}
+                          {t.status === "DISBURSED" && (
+                            <button
+                              onClick={() => {
+                                setLinkTicketId(linkTicketId === t.id ? null : t.id);
+                                setLpForm({ vehicleId: t.vehicleId ?? "", partName: t.title, category: t.division, quantity: "1", cost: String(t.amount), vendor: "" });
+                              }}
+                              className="vd-btn vd-btn-xs whitespace-nowrap"
+                              style={{ background: "rgba(99,102,241,0.12)", border: "1px solid rgba(99,102,241,0.3)", color: "#a5b4fc" }}
+                            >
+                              → Log Part
+                            </button>
+                          )}
                         </td>
                       </tr>
+                      {linkTicketId === t.id && (
+                        <tr key={`link-${t.id}`} style={{ background: "rgba(99,102,241,0.04)" }}>
+                          <td colSpan={7} className="p-4">
+                            <div className="vd-eyebrow text-[0.5rem] mb-3">Log disbursed ticket as a vehicle part purchase</div>
+                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                              <select value={lpForm.vehicleId} onChange={e => setLpForm(f => ({ ...f, vehicleId: e.target.value }))} className="vd-select">
+                                <option value="">Select Vehicle *</option>
+                                {(adminData?.vehicles ?? []).map(v => (
+                                  <option key={v.id} value={v.id}>{v.code} — {v.name}</option>
+                                ))}
+                              </select>
+                              <input value={lpForm.partName} onChange={e => setLpForm(f => ({ ...f, partName: e.target.value }))} placeholder="Part Name *" className="vd-input" />
+                              <input value={lpForm.category} onChange={e => setLpForm(f => ({ ...f, category: e.target.value }))} placeholder="Category *" className="vd-input" />
+                              <input type="number" value={lpForm.quantity} onChange={e => setLpForm(f => ({ ...f, quantity: e.target.value }))} placeholder="Qty" className="vd-input" />
+                              <input type="number" value={lpForm.cost} onChange={e => setLpForm(f => ({ ...f, cost: e.target.value }))} placeholder="Cost (₹) *" className="vd-input" />
+                              <input value={lpForm.vendor} onChange={e => setLpForm(f => ({ ...f, vendor: e.target.value }))} placeholder="Vendor (optional)" className="vd-input" />
+                            </div>
+                            <button
+                              onClick={handleLinkTicketToPart}
+                              disabled={lpSaving || !lpForm.vehicleId || !lpForm.partName || !lpForm.category || !lpForm.cost}
+                              className="vd-btn vd-btn-primary vd-btn-xs mt-3 disabled:opacity-60"
+                            >
+                              {lpSaving ? "Logging…" : "Log to Vehicle Parts"}
+                            </button>
+                          </td>
+                        </tr>
+                      )}
+                      </Fragment>
                     ))}
                   </tbody>
                 </table>
@@ -998,10 +1294,49 @@ export default function AdminPortal() {
         {/* ═══ VEHICLES ════════════════════════════════════════════════════════ */}
         {activeTab === "vehicles" && (
           <div className="space-y-5">
-            <div>
-              <div className="vd-eyebrow mb-1">Workshop</div>
-              <h2 className="vd-heading text-2xl">Vehicles &amp; Part Logs</h2>
+            <div className="flex items-center justify-between flex-wrap gap-4">
+              <div>
+                <div className="vd-eyebrow mb-1">Workshop</div>
+                <h2 className="vd-heading text-2xl">Vehicles &amp; Part Logs</h2>
+              </div>
+              <button
+                onClick={() => { setCreateVehicleOpen(!createVehicleOpen); setCvError(""); }}
+                className="vd-btn vd-btn-primary vd-btn-sm flex items-center gap-2"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                {createVehicleOpen ? "Cancel" : "New Vehicle"}
+              </button>
             </div>
+
+            {/* Create Vehicle Form */}
+            {createVehicleOpen && (
+              <div className="vd-card p-5 space-y-4">
+                <div className="vd-eyebrow text-[0.55rem]">Register New Vehicle / Kart ID</div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  <input value={cvForm.code} onChange={e => setCvForm(f => ({ ...f, code: e.target.value.toUpperCase() }))} placeholder="Vehicle Code * (e.g. VD-CV-27)" className="vd-input font-mono-tech" />
+                  <input value={cvForm.name} onChange={e => setCvForm(f => ({ ...f, name: e.target.value }))} placeholder="Vehicle Name *" className="vd-input" />
+                  <select value={cvForm.division} onChange={e => setCvForm(f => ({ ...f, division: e.target.value }))} className="vd-select">
+                    <option value="CV">Combustion Vehicle (CV)</option>
+                    <option value="EV">Electric Vehicle (EV)</option>
+                  </select>
+                  <input value={cvForm.season} onChange={e => setCvForm(f => ({ ...f, season: e.target.value }))} placeholder="Season (e.g. 2025-26)" className="vd-input" />
+                  <select value={cvForm.status} onChange={e => setCvForm(f => ({ ...f, status: e.target.value }))} className="vd-select">
+                    <option value="IN_BUILD">In Build</option>
+                    <option value="TESTING">Testing</option>
+                    <option value="RETIRED">Retired</option>
+                  </select>
+                </div>
+                {cvError && <p className="font-mono-tech text-[0.65rem]" style={{ color: "#f87171" }}>{cvError}</p>}
+                <button
+                  onClick={handleCreateVehicle}
+                  disabled={cvSaving || !cvForm.code || !cvForm.name}
+                  className="vd-btn vd-btn-primary vd-btn-sm disabled:opacity-60"
+                >
+                  {cvSaving ? "Creating…" : "Create Vehicle"}
+                </button>
+              </div>
+            )}
+
             {(adminData?.vehicles ?? []).map((v) => (
               <div key={v.id} className="vd-card overflow-hidden">
                 <div className="p-5 flex items-center justify-between gap-4" style={{ borderBottom: "1px solid var(--border-dim)" }}>
@@ -1151,7 +1486,14 @@ export default function AdminPortal() {
                         )}
                       </div>
                     </div>
-                    <div className="mt-2 font-mono-tech text-[0.6rem]" style={{ color: "var(--gray-2)" }}>{fmt(a.createdAt)}</div>
+                    <div className="mt-2 flex flex-wrap items-center gap-3">
+                      <span className="font-mono-tech text-[0.6rem]" style={{ color: "var(--gray-2)" }}>{fmt(a.createdAt)}</span>
+                      {a.emailLog && (
+                        <span className="font-mono-tech text-[0.55rem] truncate max-w-xs" style={{ color: a.emailLog.includes("not sent") || a.emailLog.includes("failed") ? "#f87171" : "#34d399" }}>
+                          ✉ {a.emailLog}
+                        </span>
+                      )}
+                    </div>
                   </div>
                 ))}
             </div>

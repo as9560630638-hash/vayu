@@ -29,6 +29,7 @@ export default function ProgressRing({
           <circle cx={size / 2} cy={size / 2} r={r}
             fill="none" stroke={color} strokeWidth={sw}
             strokeLinecap="round"
+            strokeOpacity={pct > 0 ? 1 : 0}
             strokeDasharray={`${dash} ${circ - dash}`}
             style={{ transition: "stroke-dasharray 0.8s cubic-bezier(0.4,0,0.2,1)" }} />
         </svg>

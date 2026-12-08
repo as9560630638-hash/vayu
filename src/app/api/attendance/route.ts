@@ -86,7 +86,10 @@ export async function POST(req: NextRequest) {
   const body = await req.json();
   const userId = typeof body.userId === "string" ? body.userId : "";
   const present = typeof body.present === "boolean" ? body.present : null;
-  const sessionType = body.sessionType === "WORKSHOP" ? "WORKSHOP" : "MEETING";
+  const rawSessionType = typeof body.sessionType === "string" ? body.sessionType.toUpperCase() : "MEETING";
+  const sessionType = ["MEETING", "WORKSHOP", "TRACK"].includes(rawSessionType)
+    ? rawSessionType
+    : "MEETING";
   const targetDate =
     typeof body.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(body.date)
       ? body.date

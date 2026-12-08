@@ -1,6 +1,7 @@
 import Link from "next/link";
 import PublicNavbar from "@/components/PublicNavbar";
 import PublicFooter from "@/components/PublicFooter";
+import FbxViewer from "@/components/FbxViewer";
 import brochure from "@/data/brochure_data.json";
 import { resolveTeamImage } from "@/lib/brochureAssets";
 import { ArrowRight, Download, Lock, Zap } from "lucide-react";
@@ -197,6 +198,15 @@ export default function HomePage() {
             <Link href="/specs" className="inline-flex items-center gap-2 font-mono-tech text-xs uppercase tracking-widest text-[#FF4F00] hover:text-white transition-colors whitespace-nowrap">
               Full Technical Breakdown <ArrowRight className="w-4 h-4" />
             </Link>
+          </div>
+
+          {/* Interactive 3D Go-Kart Model */}
+          <div className="mb-8">
+            <FbxViewer
+              modelUrl={brochure.home.kart3d.fbxModel}
+              label="Vayu Drifters Go-Kart CAD Assembly"
+              heightClass="h-[340px] sm:h-[440px]"
+            />
           </div>
 
           {/* Spec strip — horizontal bordered cells */}

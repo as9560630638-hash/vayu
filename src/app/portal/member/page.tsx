@@ -22,7 +22,7 @@ type UserProfile = {
 };
 type Payment = { id: string; amount: number; utrNumber: string; screenshot: string | null; status: string; notes: string | null; createdAt: string; verifiedAt: string | null; };
 type Ticket  = { id: string; title: string; whatNeeded: string; whyNeeded: string; division: string; amount: number; vehicleId: string | null; status: string; createdAt: string; };
-type AttendanceEntry = { presentDays14d: number; totalDaysWindow: number; attendancePct14d: number; todayPresent: boolean; lastPresentDate: string | null; history14d: { date: string; present: boolean }[]; };
+type AttendanceEntry = { presentDays14d: number; totalDaysWindow: number; attendancePct14d: number; todayPresent: boolean; todaySessionType?: string; lastPresentDate: string | null; history14d: { date: string; present: boolean; sessionType?: string }[]; };
 type MemberData = {
   profile: UserProfile;
   finance: { tenureFee: number; paidTotal: number; pendingReviewTotal: number; remainingFee: number; upiId: string; qrLabel: string; payments: Payment[]; };
@@ -480,6 +480,11 @@ export default function MemberPortal() {
                   <div key={l} className="vd-inset p-4 text-center">
                     <div className="font-mono-tech text-[0.55rem] uppercase tracking-wider mb-2" style={{ color: "rgba(255,255,255,0.35)" }}>{l}</div>
                     <div className={cls}>{v}</div>
+                    {l === "Today" && attendance?.todaySessionType && (
+                      <div className="font-mono-tech text-[0.55rem] uppercase tracking-widest mt-1" style={{ color: "#FF4F00" }}>
+                        {attendance.todaySessionType}
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
@@ -491,7 +496,7 @@ export default function MemberPortal() {
                   {(attendance?.history14d ?? []).map((day) => (
                     <div
                       key={day.date}
-                      title={`${day.date}: ${day.present ? "Present" : "Absent"}`}
+                      title={`${day.date}: ${day.present ? "Present" : "Absent"} (${day.sessionType || "MEETING"})`}
                       className="aspect-square flex flex-col items-center justify-center"
                       style={{
                         background: day.present ? "#FF4F00" : "rgba(255,255,255,0.05)",
