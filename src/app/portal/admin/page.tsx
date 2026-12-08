@@ -976,6 +976,15 @@ export default function AdminPortal() {
                     </button>
                   ))}
                 </div>
+                <button
+                  onClick={() => { setActiveTab("tasks"); setShowCreateTask(true); setTaskForm({ title: "", description: "", deadline: "", priority: "NORMAL", attachmentUrl: "", attachmentLabel: "" }); setTaskAssignees(memberFilter === "STARRED" ? starredIds : []); setTaskError(""); }}
+                  className="vd-btn vd-btn-sm flex items-center gap-2"
+                  style={{ border: "1px solid rgba(255,79,0,0.4)", color: "#FF4F00", background: "rgba(255,79,0,0.07)" }}
+                  onMouseEnter={e => { e.currentTarget.style.background = "rgba(255,79,0,0.14)"; }}
+                  onMouseLeave={e => { e.currentTarget.style.background = "rgba(255,79,0,0.07)"; }}>
+                  <ClipboardList className="w-3.5 h-3.5" />
+                  {memberFilter === "STARRED" ? "Assign to Starred" : "Assign Task"}
+                </button>
                 <button onClick={() => { setCreateMemberOpen(!createMemberOpen); setCmError(""); }} className="vd-btn vd-btn-primary vd-btn-sm flex items-center gap-2">
                   <Plus className="w-3.5 h-3.5" />{createMemberOpen ? "Cancel" : "Add Member"}
                 </button>
