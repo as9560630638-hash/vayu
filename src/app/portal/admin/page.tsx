@@ -1086,13 +1086,24 @@ export default function AdminPortal() {
                             </button>
                           </td>
                           <td>
-                            <button
-                              onClick={() => editMemberId === u.id ? setEditMemberId(null) : startEditMember(u)}
-                              className="vd-btn vd-btn-xs"
-                              style={{ background: "rgba(255,79,0,0.1)", border: "1px solid rgba(255,79,0,0.3)", color: "#FF4F00" }}
-                            >
-                              {editMemberId === u.id ? "Cancel" : "Edit"}
-                            </button>
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                onClick={() => editMemberId === u.id ? setEditMemberId(null) : startEditMember(u)}
+                                className="vd-btn vd-btn-xs"
+                                style={{ background: "rgba(255,79,0,0.1)", border: "1px solid rgba(255,79,0,0.3)", color: "#FF4F00" }}
+                              >
+                                {editMemberId === u.id ? "Cancel" : "Edit"}
+                              </button>
+                              <button
+                                onClick={() => { setActiveTab("tasks"); setShowCreateTask(true); setTaskForm({ title: "", description: "", deadline: "", priority: "NORMAL", attachmentUrl: "", attachmentLabel: "" }); setTaskAssignees([u.id]); setTaskError(""); }}
+                                className="vd-btn vd-btn-xs flex items-center gap-1"
+                                style={{ background: "rgba(96,165,250,0.08)", border: "1px solid rgba(96,165,250,0.3)", color: "#60a5fa" }}
+                                title={`Assign task to ${u.name}`}
+                              >
+                                <ClipboardList className="w-3 h-3" />
+                                Assign
+                              </button>
+                            </div>
                           </td>
                         </tr>
                         {editMemberId === u.id && (
