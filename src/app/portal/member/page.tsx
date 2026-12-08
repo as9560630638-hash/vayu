@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import QRCode from "qrcode";
 import {
-  ArrowRight, BadgeCheck, CalendarDays, Eye, ImagePlus, IndianRupee,
-  LogOut, Plus, Receipt, Send, ShieldAlert, Ticket, Trash2, UserCircle, X,
+  ArrowRight, BadgeCheck, CalendarDays, CheckCircle2, ClipboardList, Clock, Eye, ImagePlus, IndianRupee,
+  Link2, LogOut, Plus, Receipt, Send, ShieldAlert, Ticket, Trash2, UserCircle, X,
 } from "lucide-react";
 import ScreenshotModal from "@/components/ScreenshotModal";
 import { readAndCompressImage } from "@/lib/imageUpload";
@@ -30,6 +30,22 @@ type MemberData = {
   tickets: Ticket[];
 };
 
+type MemberTaskItem = {
+  id: string;
+  status: string;
+  completedAt: string | null;
+  createdAt: string;
+  task: {
+    id: string;
+    title: string;
+    description: string | null;
+    attachments: string | null;
+    deadline: string;
+    priority: string;
+    creator: { name: string; designation: string };
+  };
+};
+
 function fmt(d: string) { return new Date(d).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }); }
 function fmtAmount(n: number) { return `₹${n.toLocaleString("en-IN")}`; }
 
@@ -43,18 +59,23 @@ function statusClass(s: string) {
 }
 
 const PANELS = [
-  { id: "overview"   as const, label: "Overview",   icon: UserCircle  },
-  { id: "payments"   as const, label: "Payments",   icon: IndianRupee },
-  { id: "attendance" as const, label: "Attendance", icon: CalendarDays },
-  { id: "tickets"    as const, label: "Tickets",    icon: Ticket      },
-] satisfies { id: "overview"|"payments"|"attendance"|"tickets"; label: string; icon: React.ElementType }[];
+  { id: "overview"   as const, label: "Overview",   icon: UserCircle    },
+  { id: "payments"   as const, label: "Payments",   icon: IndianRupee   },
+  { id: "attendance" as const, label: "Attendance", icon: CalendarDays  },
+  { id: "tasks"      as const, label: "Tasks",      icon: ClipboardList },
+  { id: "tickets"    as const, label: "Tickets",    icon: Ticket        },
+] satisfies { id: "overview"|"payments"|"attendance"|"tasks"|"tickets"; label: string; icon: React.ElementType }[];
 
 export default function MemberPortal() {
   const router = useRouter();
   const [data, setData] = useState<MemberData | null>(null);
   const [sessionUser, setSessionUser] = useState<{ name: string; email: string; accessRole: string } | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activePanel, setActivePanel] = useState<"overview"|"payments"|"attendance"|"tickets">("overview");
+  const [activePanel, setActivePanel] = useState<"overview"|"payments"|"attendance"|"tasks"|"tickets">("overview");
+
+  const [myAssignments, setMyAssignments] = useState<MemberTaskItem[]>([]);
+  const [markingId, setMarkingId] = useState<string | null>(null);
+  const [dismissBanner, setDismissBanner] = useState(false);
 
   const [showPayForm, setShowPayForm] = useState(false);
   const [payAmount, setPayAmount] = useState(""); const [payUtr, setPayUtr] = useState(""); const [payNotes, setPayNotes] = useState("");
@@ -74,12 +95,34 @@ export default function MemberPortal() {
         const { user } = await meRes.json();
         if (!user) { router.push("/login"); return; }
         setSessionUser(user);
-        const res = await fetch("/api/portal/member", { cache: "no-store" });
-        if (!res.ok) { router.push("/login"); return; }
-        setData(await res.json());
+        const [memberRes, tasksRes] = await Promise.all([
+          fetch("/api/portal/member", { cache: "no-store" }),
+          fetch("/api/tasks", { cache: "no-store" }),
+        ]);
+        if (!memberRes.ok) { router.push("/login"); return; }
+        setData(await memberRes.json());
+        if (tasksRes.ok) { const tj = await tasksRes.json(); setMyAssignments(tj.assignments ?? []); }
       } finally { setLoading(false); }
     })();
   }, [router]);
+
+  const handleMarkDone = async (assignmentId: string, currentStatus: string) => {
+    const newStatus = currentStatus === "DONE" ? "PENDING" : "DONE";
+    setMarkingId(assignmentId);
+    const res = await fetch("/api/tasks", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ assignmentId, status: newStatus }),
+    });
+    if (res.ok) {
+      setMyAssignments(prev => prev.map(a =>
+        a.id === assignmentId
+          ? { ...a, status: newStatus, completedAt: newStatus === "DONE" ? new Date().toISOString() : null }
+          : a
+      ));
+    }
+    setMarkingId(null);
+  };
 
   useEffect(() => {
     if (!data?.finance?.upiId) return;
@@ -142,6 +185,11 @@ export default function MemberPortal() {
   const feeProgress = finance.tenureFee > 0 ? (finance.paidTotal / finance.tenureFee) * 100 : 0;
   const pendingPayCount = finance.payments.filter(p => p.status === "PENDING").length;
   const pendingTicketCount = tickets.filter(t => t.status === "PENDING").length;
+  const overdueTaskCount = myAssignments.filter(a => a.status === "PENDING" && new Date(a.task.deadline) < new Date()).length;
+  const urgentAssignments = myAssignments.filter(a => {
+    if (a.status === "DONE") return false;
+    return (new Date(a.task.deadline).getTime() - Date.now()) <= 48 * 3600000;
+  });
 
   return (
     <div className="min-h-screen bg-black text-white flex flex-col">
@@ -182,7 +230,7 @@ export default function MemberPortal() {
       {/* ── Tab Bar ────────────────────────────────────────────────────── */}
       <div className="vd-tab-bar">
         {PANELS.map(({ id, label, icon: Icon }) => {
-          const badge = id === "payments" ? pendingPayCount : id === "tickets" ? pendingTicketCount : 0;
+          const badge = id === "payments" ? pendingPayCount : id === "tickets" ? pendingTicketCount : id === "tasks" ? overdueTaskCount : 0;
           return (
             <button
               key={id}
@@ -202,6 +250,33 @@ export default function MemberPortal() {
           );
         })}
       </div>
+
+      {/* ── Deadline Warning Banner ────────────────────────────────────── */}
+      {!dismissBanner && urgentAssignments.length > 0 && (
+        <div className="mx-5 mt-3 flex items-center justify-between gap-3 px-4 py-2.5"
+          style={{ background: "rgba(248,113,113,0.08)", border: "1px solid rgba(248,113,113,0.3)", borderRadius: 6 }}>
+          <div className="flex items-center gap-2 min-w-0">
+            <Clock className="w-3.5 h-3.5 shrink-0" style={{ color: "#f87171" }} />
+            <span className="font-mono-tech text-[0.6rem] uppercase tracking-wider truncate" style={{ color: "#f87171" }}>
+              {overdueTaskCount > 0 ? `${overdueTaskCount} task${overdueTaskCount > 1 ? "s" : ""} overdue` : ""}
+              {overdueTaskCount > 0 && urgentAssignments.length > overdueTaskCount ? " · " : ""}
+              {urgentAssignments.length - overdueTaskCount > 0
+                ? `${urgentAssignments.length - overdueTaskCount} task${urgentAssignments.length - overdueTaskCount > 1 ? "s" : ""} due within 48h`
+                : ""}
+            </span>
+          </div>
+          <div className="flex items-center gap-3 shrink-0">
+            <button onClick={() => setActivePanel("tasks")}
+              className="font-mono-tech text-[0.55rem] uppercase tracking-wider hover:text-white transition-colors whitespace-nowrap"
+              style={{ color: "#f87171" }}>
+              View Tasks →
+            </button>
+            <button onClick={() => setDismissBanner(true)} style={{ color: "rgba(255,255,255,0.3)" }}>
+              <X className="w-3 h-3" />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* ── Content ────────────────────────────────────────────────────── */}
       <main className="flex-1 p-5 max-w-5xl mx-auto w-full">
@@ -525,6 +600,124 @@ export default function MemberPortal() {
                 Attendance is marked by Admin. Contact your Team Manager to dispute any inaccuracies.
               </div>
             </div>
+          </div>
+        )}
+
+        {/* TASKS */}
+        {activePanel === "tasks" && (
+          <div className="space-y-5 pt-1">
+            <h2 className="font-display font-black text-xl uppercase">My Tasks</h2>
+
+            {myAssignments.length === 0 ? (
+              <div className="vd-card p-12 flex flex-col items-center gap-3">
+                <ClipboardList className="w-10 h-10" style={{ color: "rgba(255,255,255,0.08)" }} />
+                <p className="font-mono-tech text-xs uppercase tracking-widest" style={{ color: "rgba(255,255,255,0.2)" }}>
+                  No tasks assigned to you yet
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-5">
+                {([
+                  { label: "Overdue",   color: "#f87171",
+                    items: myAssignments.filter(a => a.status === "PENDING" && new Date(a.task.deadline) < new Date()) },
+                  { label: "Upcoming",  color: "#FF4F00",
+                    items: myAssignments.filter(a => a.status === "PENDING" && new Date(a.task.deadline) >= new Date()) },
+                  { label: "Completed", color: "#34d399",
+                    items: myAssignments.filter(a => a.status === "DONE") },
+                ]).map(({ label, color, items }) => {
+                  if (!items.length) return null;
+                  return (
+                    <div key={label} className="space-y-2">
+                      <div className="flex items-center gap-2 font-mono-tech text-[0.55rem] uppercase tracking-widest" style={{ color }}>
+                        <div style={{ width: 18, height: 1, background: color, opacity: 0.6 }} />
+                        {label} <span style={{ opacity: 0.5 }}>({items.length})</span>
+                      </div>
+                      {items.map(a => {
+                        const dl = new Date(a.task.deadline);
+                        const msLeft = dl.getTime() - Date.now();
+                        const daysLeft = Math.round(msLeft / 86400000);
+                        const isOver = msLeft < 0;
+                        const isDone = a.status === "DONE";
+                        type PC = { border: string; text: string; bg: string };
+                        const prioMap: Record<string, PC> = {
+                          LOW:    { border: "rgba(255,255,255,0.15)", text: "rgba(255,255,255,0.4)",  bg: "rgba(255,255,255,0.03)" },
+                          NORMAL: { border: "rgba(96,165,250,0.5)",   text: "#60a5fa",               bg: "rgba(96,165,250,0.08)"  },
+                          HIGH:   { border: "rgba(251,146,60,0.5)",   text: "#fb923c",               bg: "rgba(251,146,60,0.08)"  },
+                          URGENT: { border: "rgba(248,113,113,0.5)",  text: "#f87171",               bg: "rgba(248,113,113,0.08)" },
+                        };
+                        const pc = prioMap[a.task.priority] ?? prioMap.LOW;
+                        const dColor = isOver ? "#f87171" : daysLeft <= 1 ? "#fb923c" : daysLeft <= 3 ? "#fbbf24" : "rgba(255,255,255,0.4)";
+                        const dLabel = isOver ? `${Math.abs(daysLeft)}d overdue` : daysLeft === 0 ? "Due today" : `in ${daysLeft}d`;
+                        const atts = a.task.attachments
+                          ? (JSON.parse(a.task.attachments) as { type: string; name: string; url?: string }[])
+                          : ([] as { type: string; name: string; url?: string }[]);
+                        return (
+                          <div key={a.id} className="vd-card overflow-hidden" style={{ borderLeft: `3px solid ${pc.border}` }}>
+                            <div className="p-4">
+                              <div className="flex items-start justify-between gap-3">
+                                <div className="flex-1 min-w-0">
+                                  <div className="flex flex-wrap items-center gap-2 mb-1">
+                                    <span className="font-semibold text-sm text-white">{a.task.title}</span>
+                                    <span className="font-mono-tech text-[0.5rem] uppercase tracking-wider px-1.5 py-0.5"
+                                      style={{ border: `1px solid ${pc.border}`, color: pc.text, background: pc.bg, borderRadius: 3 }}>
+                                      {a.task.priority}
+                                    </span>
+                                    {!isDone && (
+                                      <span className="font-mono-tech text-[0.5rem] uppercase tracking-wider" style={{ color: dColor }}>
+                                        ⏱ {dLabel}
+                                      </span>
+                                    )}
+                                  </div>
+                                  {a.task.description && (
+                                    <p className="text-xs mb-2 leading-relaxed" style={{ color: "rgba(255,255,255,0.5)" }}>
+                                      {a.task.description}
+                                    </p>
+                                  )}
+                                  <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 font-mono-tech text-[0.55rem]" style={{ color: "rgba(255,255,255,0.3)" }}>
+                                    <span>By {a.task.creator.name} · {a.task.creator.designation}</span>
+                                    <span>Due {dl.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}</span>
+                                    {isDone && a.completedAt && (
+                                      <span style={{ color: "#34d399" }}>
+                                        Completed {new Date(a.completedAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short" })}
+                                      </span>
+                                    )}
+                                    {atts.map((att, ai) => (
+                                      <a key={ai} href={att.url} target="_blank" rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-1 hover:text-white transition-colors"
+                                        style={{ color: "#FF4F00" }}>
+                                        <Link2 className="w-3 h-3" />{att.name}
+                                      </a>
+                                    ))}
+                                  </div>
+                                </div>
+                                <button
+                                  onClick={() => handleMarkDone(a.id, a.status)}
+                                  disabled={markingId === a.id}
+                                  className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 font-mono-tech text-[0.55rem] uppercase tracking-wider transition-all disabled:opacity-60"
+                                  style={{
+                                    border: `1px solid ${isDone ? "rgba(52,211,153,0.4)" : "rgba(255,79,0,0.4)"}`,
+                                    color: isDone ? "#34d399" : "#FF4F00",
+                                    background: isDone ? "rgba(52,211,153,0.08)" : "rgba(255,79,0,0.08)",
+                                    borderRadius: 4,
+                                  }}>
+                                  {markingId === a.id ? (
+                                    <div className="vd-spinner vd-spinner-sm" />
+                                  ) : isDone ? (
+                                    <><CheckCircle2 className="w-3 h-3" /> Done</>
+                                  ) : (
+                                    <><Clock className="w-3 h-3" /> Mark Done</>
+                                  )}
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
 

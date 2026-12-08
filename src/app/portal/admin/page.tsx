@@ -11,14 +11,20 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  ClipboardList,
+  Clock,
   Eye,
   FileText,
   IndianRupee,
+  Link2,
   LogOut,
+  Paperclip,
   Plus,
   RefreshCw,
   Shield,
+  Star,
   Ticket,
+  Trash2,
   UserCheck,
   Users,
   Wrench,
@@ -212,7 +218,11 @@ function AttendanceSlider({
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 
-type TabId = "overview" | "attendance" | "members" | "payments" | "fees" | "tickets" | "vehicles" | "applications";
+type TaskAssignee = { id: string; name: string; regNumber: string; division: string; subTeam: string };
+type TaskAssignment = { id: string; assigneeId: string; assignee: TaskAssignee; status: string; completedAt: string | null; createdAt: string };
+type Task = { id: string; title: string; description: string | null; attachments: string | null; deadline: string; priority: string; createdAt: string; creator: { name: string; designation: string }; assignments: TaskAssignment[] };
+
+type TabId = "overview" | "attendance" | "members" | "payments" | "fees" | "tickets" | "vehicles" | "applications" | "tasks";
 
 export default function AdminPortal() {
   const router = useRouter();
@@ -267,6 +277,19 @@ export default function AdminPortal() {
   const [lpForm, setLpForm] = useState({ vehicleId: "", partName: "", category: "", quantity: "1", cost: "", vendor: "" });
   const [lpSaving, setLpSaving] = useState(false);
 
+  // T22: Tasks
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [taskFilter, setTaskFilter] = useState<"ALL" | "PENDING" | "OVERDUE" | "DONE">("ALL");
+  const [showCreateTask, setShowCreateTask] = useState(false);
+  const [taskForm, setTaskForm] = useState({ title: "", description: "", deadline: "", priority: "NORMAL", attachmentUrl: "", attachmentLabel: "" });
+  const [taskAssignees, setTaskAssignees] = useState<string[]>([]);
+  const [taskSaving, setTaskSaving] = useState(false);
+  const [taskError, setTaskError] = useState("");
+
+  // T22: Stars
+  const [starredIds, setStarredIds] = useState<string[]>([]);
+  const [memberFilter, setMemberFilter] = useState<"ALL" | "STARRED">("ALL");
+
   const teamDays14d = useMemo(() => {
     if (!roster.length || !roster[0].history14d?.length) return [];
     return roster[0].history14d.map(({ date }) => ({
@@ -289,6 +312,16 @@ export default function AdminPortal() {
     if (res.ok) setAdminData(await res.json());
   }, []);
 
+  const fetchTasks = useCallback(async () => {
+    const res = await fetch("/api/tasks", { cache: "no-store" });
+    if (res.ok) { const j = await res.json(); setTasks(j.tasks ?? []); }
+  }, []);
+
+  const fetchStars = useCallback(async () => {
+    const res = await fetch("/api/stars", { cache: "no-store" });
+    if (res.ok) { const j = await res.json(); setStarredIds(j.starredIds ?? []); }
+  }, []);
+
   useEffect(() => {
     const init = async () => {
       try {
@@ -297,7 +330,7 @@ export default function AdminPortal() {
         const { user, authenticated } = await meRes.json();
         if (!authenticated || user?.accessRole !== "ADMIN") { router.push("/portal/member"); return; }
         setSessionUser(user);
-        await Promise.all([fetchAdminData(), fetchAttendance(attendanceDate)]);
+        await Promise.all([fetchAdminData(), fetchAttendance(attendanceDate), fetchTasks(), fetchStars()]);
       } finally {
         setLoading(false);
       }
@@ -485,6 +518,45 @@ export default function AdminPortal() {
     setLpSaving(false);
   };
 
+  const handleCreateTask = async () => {
+    if (!taskForm.title.trim() || !taskForm.deadline || !taskAssignees.length) {
+      setTaskError("Title, deadline and at least one assignee are required."); return;
+    }
+    setTaskSaving(true); setTaskError("");
+    const attachments = taskForm.attachmentUrl.trim()
+      ? [{ type: "url", name: taskForm.attachmentLabel || "Attachment", url: taskForm.attachmentUrl.trim() }]
+      : [];
+    const res = await fetch("/api/tasks", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title: taskForm.title.trim(), description: taskForm.description.trim() || null, deadline: taskForm.deadline, priority: taskForm.priority, assigneeIds: taskAssignees, attachments }),
+    });
+    if (res.ok) {
+      await fetchTasks();
+      setShowCreateTask(false);
+      setTaskForm({ title: "", description: "", deadline: "", priority: "NORMAL", attachmentUrl: "", attachmentLabel: "" });
+      setTaskAssignees([]);
+    } else {
+      const j = await res.json();
+      setTaskError(j.error || "Failed to create task");
+    }
+    setTaskSaving(false);
+  };
+
+  const handleDeleteTask = async (taskId: string) => {
+    if (!confirm("Delete this task and all assignments?")) return;
+    await fetch("/api/tasks", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ taskId }) });
+    await fetchTasks();
+  };
+
+  const toggleStar = async (memberId: string) => {
+    const res = await fetch("/api/stars", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ memberId }) });
+    if (res.ok) {
+      const j = await res.json();
+      setStarredIds(prev => j.starred ? [...prev, memberId] : prev.filter(id => id !== memberId));
+    }
+  };
+
   const TABS: { id: TabId; label: string; icon: React.ElementType; badge?: number }[] = [
     { id: "overview",      label: "Overview",      icon: Shield },
     { id: "attendance",    label: "Attendance",    icon: CalendarDays },
@@ -493,6 +565,7 @@ export default function AdminPortal() {
     { id: "fees",          label: "Fees",          icon: BadgeCheck },
     { id: "tickets",       label: "Tickets",       icon: Ticket,       badge: adminData?.stats.pendingTickets },
     { id: "vehicles",      label: "Vehicles",      icon: Car },
+    { id: "tasks",         label: "Tasks",         icon: ClipboardList, badge: tasks.filter(t => { const now = new Date(); return t.assignments.some(a => a.status === "PENDING") && new Date(t.deadline) < now; }).length || undefined },
     { id: "applications",  label: "Applications",  icon: FileText,     badge: adminData?.stats.newApplications },
   ];
 
@@ -893,13 +966,20 @@ export default function AdminPortal() {
                 <div className="vd-eyebrow mb-1">Roster</div>
                 <h2 className="vd-heading text-2xl">Team Members</h2>
               </div>
-              <button
-                onClick={() => { setCreateMemberOpen(!createMemberOpen); setCmError(""); }}
-                className="vd-btn vd-btn-primary vd-btn-sm flex items-center gap-2"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                {createMemberOpen ? "Cancel" : "Add Member"}
-              </button>
+              <div className="flex items-center gap-2">
+                <div className="flex" style={{ border: "1px solid var(--border-dim)", borderRadius: 6, overflow: "hidden" }}>
+                  {(["ALL", "STARRED"] as const).map(f => (
+                    <button key={f} onClick={() => setMemberFilter(f)}
+                      className="px-3 py-1.5 font-mono-tech text-[0.55rem] uppercase tracking-wider transition-colors"
+                      style={{ background: memberFilter === f ? "#FF4F00" : "transparent", color: memberFilter === f ? "#000" : "var(--gray-2)" }}>
+                      {f === "STARRED" ? `⭐ Starred (${starredIds.length})` : "All"}
+                    </button>
+                  ))}
+                </div>
+                <button onClick={() => { setCreateMemberOpen(!createMemberOpen); setCmError(""); }} className="vd-btn vd-btn-primary vd-btn-sm flex items-center gap-2">
+                  <Plus className="w-3.5 h-3.5" />{createMemberOpen ? "Cancel" : "Add Member"}
+                </button>
+              </div>
             </div>
 
             {/* Create Member Form */}
@@ -945,15 +1025,24 @@ export default function AdminPortal() {
                 <table className="vd-table">
                   <thead>
                     <tr>
-                      {["Name", "Reg#", "Email", "Division", "Role", "Contract", "Paid / Fee", "Active", "Actions"].map((h) => (
+                      {["★", "Name", "Reg#", "Email", "Division", "Role", "Contract", "Paid / Fee", "Active", "Actions"].map((h) => (
                         <th key={h}>{h}</th>
                       ))}
                     </tr>
                   </thead>
                   <tbody>
-                    {(adminData?.users ?? []).map((u) => (
+                    {(adminData?.users ?? []).filter(u => memberFilter === "ALL" || starredIds.includes(u.id)).map((u) => (
                       <Fragment key={u.id}>
                         <tr style={!u.isWhitelisted ? { opacity: 0.5 } : {}}>
+                          <td>
+                            <button
+                              onClick={() => toggleStar(u.id)}
+                              title={starredIds.includes(u.id) ? "Unstar member" : "Star member"}
+                              className="p-1 transition-all"
+                              style={{ color: starredIds.includes(u.id) ? "#FF4F00" : "rgba(255,255,255,0.18)" }}>
+                              <Star className="w-3.5 h-3.5" fill={starredIds.includes(u.id) ? "currentColor" : "none"} />
+                            </button>
+                          </td>
                           <td className="font-semibold text-white whitespace-nowrap">{u.name}</td>
                           <td className="font-mono-tech text-xs" style={{ color: "var(--gray-1)" }}>{u.regNumber}</td>
                           <td className="font-mono-tech text-xs max-w-[160px] truncate" style={{ color: "var(--gray-1)" }}>{u.email}</td>
@@ -999,7 +1088,7 @@ export default function AdminPortal() {
                         </tr>
                         {editMemberId === u.id && (
                           <tr key={`edit-${u.id}`} style={{ background: "rgba(255,79,0,0.04)" }}>
-                            <td colSpan={9} className="p-4">
+                            <td colSpan={10} className="p-4">
                               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                                 <input value={emForm.name} onChange={e => setEmForm(f => ({ ...f, name: e.target.value }))} placeholder="Name" className="vd-input" />
                                 <input value={emForm.designation} onChange={e => setEmForm(f => ({ ...f, designation: e.target.value }))} placeholder="Designation" className="vd-input" />
@@ -1560,6 +1649,220 @@ export default function AdminPortal() {
                   </div>
                 ))}
             </div>
+          </div>
+        )}
+
+        {/* ═══ TASKS ═══════════════════════════════════════════════════════════ */}
+        {activeTab === "tasks" && (
+          <div className="space-y-5">
+            {/* Header */}
+            <div className="flex items-center justify-between flex-wrap gap-4">
+              <div>
+                <div className="vd-eyebrow mb-1">Work Management</div>
+                <h2 className="vd-heading text-2xl">Task Assignments</h2>
+              </div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <div className="flex" style={{ border: "1px solid var(--border-dim)", borderRadius: 6, overflow: "hidden" }}>
+                  {(["ALL", "PENDING", "OVERDUE", "DONE"] as const).map(f => (
+                    <button key={f} onClick={() => setTaskFilter(f)}
+                      className="px-3 py-1.5 font-mono-tech text-[0.55rem] uppercase tracking-wider transition-colors"
+                      style={{ background: taskFilter === f ? "#FF4F00" : "transparent", color: taskFilter === f ? "#000" : "var(--gray-2)" }}>
+                      {f}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  onClick={() => {
+                    if (!showCreateTask) {
+                      setTaskForm({ title: "", description: "", deadline: "", priority: "NORMAL", attachmentUrl: "", attachmentLabel: "" });
+                      setTaskAssignees([]);
+                    }
+                    setShowCreateTask(!showCreateTask);
+                    setTaskError("");
+                  }}
+                  className="vd-btn vd-btn-primary vd-btn-sm flex items-center gap-2">
+                  <Plus className="w-3.5 h-3.5" />{showCreateTask ? "Cancel" : "New Task"}
+                </button>
+              </div>
+            </div>
+
+            {/* Create Task Form */}
+            {showCreateTask && (
+              <div className="vd-card p-5 space-y-4">
+                <div className="vd-eyebrow text-[0.55rem]">New Task Assignment</div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <input value={taskForm.title} onChange={e => setTaskForm(f => ({ ...f, title: e.target.value }))}
+                    placeholder="Task Title *" className="vd-input" style={{ gridColumn: "1 / -1" }} />
+                  <input value={taskForm.description} onChange={e => setTaskForm(f => ({ ...f, description: e.target.value }))}
+                    placeholder="Description (optional)" className="vd-input" style={{ gridColumn: "1 / -1" }} />
+                  <div>
+                    <label className="vd-label">Deadline *</label>
+                    <input type="datetime-local" value={taskForm.deadline}
+                      onChange={e => setTaskForm(f => ({ ...f, deadline: e.target.value }))} className="vd-input" />
+                  </div>
+                  <select value={taskForm.priority} onChange={e => setTaskForm(f => ({ ...f, priority: e.target.value }))}
+                    className="vd-select self-end">
+                    <option value="LOW">Low Priority</option>
+                    <option value="NORMAL">Normal</option>
+                    <option value="HIGH">High Priority</option>
+                    <option value="URGENT">Urgent</option>
+                  </select>
+                  <input value={taskForm.attachmentUrl} onChange={e => setTaskForm(f => ({ ...f, attachmentUrl: e.target.value }))}
+                    placeholder="Attachment URL (optional)" className="vd-input" />
+                  <input value={taskForm.attachmentLabel} onChange={e => setTaskForm(f => ({ ...f, attachmentLabel: e.target.value }))}
+                    placeholder="Attachment Label (e.g. Brief Doc)" className="vd-input" />
+                </div>
+                <div>
+                  <div className="font-mono-tech text-[0.55rem] uppercase tracking-wider mb-2" style={{ color: "var(--gray-2)" }}>
+                    Assign To * — click names to toggle
+                  </div>
+                  <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto p-0.5">
+                    {(adminData?.users ?? []).map(u => {
+                      const sel = taskAssignees.includes(u.id);
+                      return (
+                        <button key={u.id} type="button"
+                          onClick={() => setTaskAssignees(prev => sel ? prev.filter(id => id !== u.id) : [...prev, u.id])}
+                          className="font-mono-tech text-[0.55rem] uppercase tracking-wider px-2.5 py-1.5 transition-all"
+                          style={{ border: `1px solid ${sel ? "#FF4F00" : "var(--border-dim)"}`, background: sel ? "rgba(255,79,0,0.12)" : "transparent", color: sel ? "#FF4F00" : "var(--gray-2)", borderRadius: 4 }}>
+                          {u.name}<span style={{ opacity: 0.5 }}> · {u.division}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                {taskError && <p className="font-mono-tech text-[0.65rem]" style={{ color: "#f87171" }}>{taskError}</p>}
+                <button onClick={handleCreateTask}
+                  disabled={taskSaving || !taskForm.title.trim() || !taskForm.deadline || !taskAssignees.length}
+                  className="vd-btn vd-btn-primary vd-btn-sm disabled:opacity-60">
+                  {taskSaving ? "Creating…" : "Assign Task"}
+                </button>
+              </div>
+            )}
+
+            {/* Task List */}
+            {tasks.length === 0 ? (
+              <div className="vd-card p-12 flex flex-col items-center gap-3">
+                <ClipboardList className="w-10 h-10" style={{ color: "var(--gray-3)" }} />
+                <p className="font-mono-tech text-xs uppercase tracking-widest" style={{ color: "var(--gray-2)" }}>No tasks assigned yet</p>
+                <p className="font-mono-tech text-[0.55rem] uppercase tracking-wider text-center" style={{ color: "var(--gray-3)", maxWidth: 240 }}>
+                  Use "New Task" to assign work to team members with deadlines
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-5">
+                {([
+                  { label: "Overdue",   color: "#f87171", filterKey: "OVERDUE" as const,
+                    test: (t: Task) => t.assignments.some(a => a.status === "PENDING") && new Date(t.deadline) < new Date() },
+                  { label: "Upcoming",  color: "#FF4F00", filterKey: "PENDING" as const,
+                    test: (t: Task) => t.assignments.some(a => a.status === "PENDING") && new Date(t.deadline) >= new Date() },
+                  { label: "Completed", color: "#34d399", filterKey: "DONE" as const,
+                    test: (t: Task) => t.assignments.every(a => a.status === "DONE") },
+                ]).map(({ label, color, filterKey, test }) => {
+                  if (taskFilter !== "ALL" && taskFilter !== filterKey) return null;
+                  const sectionTasks = tasks.filter(test);
+                  if (!sectionTasks.length) return null;
+                  return (
+                    <div key={label} className="space-y-2">
+                      <div className="flex items-center gap-2 font-mono-tech text-[0.55rem] uppercase tracking-widest" style={{ color }}>
+                        <div style={{ width: 18, height: 1, background: color, opacity: 0.6 }} />
+                        {label} <span style={{ opacity: 0.5 }}>({sectionTasks.length})</span>
+                      </div>
+                      {sectionTasks.map(t => {
+                        const dl = new Date(t.deadline);
+                        const msLeft = dl.getTime() - Date.now();
+                        const daysLeft = Math.round(msLeft / 86400000);
+                        const isOver = msLeft < 0;
+                        type PColor = { border: string; text: string; bg: string };
+                        const prioMap: Record<string, PColor> = {
+                          LOW:    { border: "rgba(255,255,255,0.15)", text: "rgba(255,255,255,0.4)",  bg: "rgba(255,255,255,0.03)" },
+                          NORMAL: { border: "rgba(96,165,250,0.5)",   text: "#60a5fa",               bg: "rgba(96,165,250,0.08)"  },
+                          HIGH:   { border: "rgba(251,146,60,0.5)",   text: "#fb923c",               bg: "rgba(251,146,60,0.08)"  },
+                          URGENT: { border: "rgba(248,113,113,0.5)",  text: "#f87171",               bg: "rgba(248,113,113,0.08)" },
+                        };
+                        const pc = prioMap[t.priority] ?? prioMap.LOW;
+                        const dColor = isOver ? "#f87171" : daysLeft <= 1 ? "#fb923c" : daysLeft <= 3 ? "#fbbf24" : "var(--gray-2)";
+                        const dLabel = isOver ? `${Math.abs(daysLeft)}d overdue` : daysLeft === 0 ? "Due today" : `in ${daysLeft}d`;
+                        const atts = t.attachments
+                          ? (JSON.parse(t.attachments) as { type: string; name: string; url?: string }[])
+                          : ([] as { type: string; name: string; url?: string }[]);
+                        return (
+                          <div key={t.id} className="vd-card overflow-hidden" style={{ borderLeft: `3px solid ${pc.border}` }}>
+                            <div className="p-4">
+                              <div className="flex items-start justify-between gap-3">
+                                <div className="flex-1 min-w-0">
+                                  <div className="flex flex-wrap items-center gap-2 mb-1">
+                                    <span className="font-semibold text-sm text-white">{t.title}</span>
+                                    <span className="font-mono-tech text-[0.5rem] uppercase tracking-wider px-1.5 py-0.5"
+                                      style={{ border: `1px solid ${pc.border}`, color: pc.text, background: pc.bg, borderRadius: 3 }}>
+                                      {t.priority}
+                                    </span>
+                                    <span className="font-mono-tech text-[0.5rem] uppercase tracking-wider" style={{ color: dColor }}>
+                                      ⏱ {dLabel}
+                                    </span>
+                                  </div>
+                                  {t.description && (
+                                    <p className="text-xs mb-2 leading-relaxed" style={{ color: "var(--gray-1)" }}>{t.description}</p>
+                                  )}
+                                  <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 font-mono-tech text-[0.55rem]" style={{ color: "var(--gray-2)" }}>
+                                    <span>By {t.creator.name} · {t.creator.designation}</span>
+                                    <span>Due {dl.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}</span>
+                                    {atts.map((att, ai) => (
+                                      <a key={ai} href={att.url} target="_blank" rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-1 hover:text-white transition-colors"
+                                        style={{ color: "#FF4F00" }}>
+                                        <Link2 className="w-3 h-3" />{att.name}
+                                      </a>
+                                    ))}
+                                  </div>
+                                </div>
+                                <button onClick={() => handleDeleteTask(t.id)} title="Delete task"
+                                  className="shrink-0 p-1.5 transition-colors"
+                                  style={{ color: "var(--gray-3)", border: "1px solid var(--border-dim)" }}
+                                  onMouseEnter={e => { e.currentTarget.style.color = "#f87171"; e.currentTarget.style.borderColor = "rgba(248,113,113,0.4)"; }}
+                                  onMouseLeave={e => { e.currentTarget.style.color = "var(--gray-3)"; e.currentTarget.style.borderColor = "var(--border-dim)"; }}>
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                              {/* Per-assignee status */}
+                              <div className="mt-3 flex flex-wrap gap-1.5">
+                                {t.assignments.map(a => {
+                                  const done = a.status === "DONE";
+                                  const ca = a.completedAt ? new Date(a.completedAt) : null;
+                                  const lateDays = ca
+                                    ? Math.round((ca.getTime() - dl.getTime()) / 86400000)
+                                    : !done ? Math.round((Date.now() - dl.getTime()) / 86400000) : 0;
+                                  const wasLate = ca ? ca > dl : (!done && new Date() > dl);
+                                  return (
+                                    <div key={a.id} className="inline-flex items-center gap-1.5 px-2 py-1"
+                                      style={{
+                                        border: `1px solid ${done ? "rgba(52,211,153,0.3)" : wasLate ? "rgba(248,113,113,0.25)" : "var(--border-dim)"}`,
+                                        borderRadius: 4,
+                                        background: done ? "rgba(52,211,153,0.05)" : wasLate ? "rgba(248,113,113,0.04)" : "transparent",
+                                      }}>
+                                      <span className="font-mono-tech text-[0.5rem] uppercase" style={{ color: done ? "#34d399" : wasLate ? "#f87171" : "var(--gray-1)" }}>
+                                        {done ? "✓" : "⏳"} {a.assignee.name}
+                                      </span>
+                                      {done && ca && (
+                                        <span className="font-mono-tech text-[0.45rem]" style={{ color: wasLate ? "#fb923c" : "#34d399" }}>
+                                          {Math.abs(lateDays) === 0 ? "on time" : lateDays > 0 ? `+${lateDays}d late` : `${Math.abs(lateDays)}d early`}
+                                        </span>
+                                      )}
+                                      {!done && wasLate && (
+                                        <span className="font-mono-tech text-[0.45rem]" style={{ color: "#f87171" }}>{lateDays}d late</span>
+                                      )}
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
       </main>
