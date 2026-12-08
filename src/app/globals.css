@@ -545,3 +545,133 @@ html, body {
   color: var(--orange);
 }
 .vd-nav-link[data-active="true"]::after { width: 100%; }
+
+/* ─── SCROLL-REVEAL ANIMATIONS ───────────────────────────────────────────── */
+
+@keyframes vd-fade-up {
+  from { opacity: 0; transform: translateY(40px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes vd-fade-left {
+  from { opacity: 0; transform: translateX(-30px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes vd-fade-right {
+  from { opacity: 0; transform: translateX(30px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes vd-scale-up {
+  from { opacity: 0; transform: scale(0.93); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* Applied by IntersectionObserver (AnimateOnScroll component) */
+.vd-reveal        { opacity: 0; }
+.vd-reveal.in-view { animation-fill-mode: both; animation-timing-function: cubic-bezier(0.16,1,0.3,1); animation-duration: 0.75s; }
+.vd-reveal-up.in-view     { animation-name: vd-fade-up; }
+.vd-reveal-left.in-view   { animation-name: vd-fade-left; }
+.vd-reveal-right.in-view  { animation-name: vd-fade-right; }
+.vd-reveal-scale.in-view  { animation-name: vd-scale-up; }
+
+.vd-stagger-1 { animation-delay: 0.05s !important; }
+.vd-stagger-2 { animation-delay: 0.12s !important; }
+.vd-stagger-3 { animation-delay: 0.19s !important; }
+.vd-stagger-4 { animation-delay: 0.26s !important; }
+.vd-stagger-5 { animation-delay: 0.33s !important; }
+.vd-stagger-6 { animation-delay: 0.40s !important; }
+
+/* Hero heading — word-by-word entrance */
+@keyframes vd-word-rise {
+  from { opacity: 0; transform: translateY(70px) skewY(4deg); }
+  to   { opacity: 1; transform: translateY(0) skewY(0deg); }
+}
+.vd-hero-word {
+  display: block;
+  animation: vd-word-rise 0.9s cubic-bezier(0.16,1,0.3,1) both;
+}
+.vd-hero-word:nth-child(1) { animation-delay: 0.05s; }
+.vd-hero-word:nth-child(2) { animation-delay: 0.22s; }
+.vd-hero-word:nth-child(3) { animation-delay: 0.38s; }
+
+/* Eyebrow slide-in */
+@keyframes vd-eyebrow-in {
+  from { opacity: 0; transform: translateX(-16px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.vd-hero-eyebrow {
+  animation: vd-eyebrow-in 0.6s cubic-bezier(0.16,1,0.3,1) both;
+  animation-delay: 0s;
+}
+
+/* Tagline + CTA fade up */
+.vd-hero-sub {
+  animation: vd-fade-up 0.7s cubic-bezier(0.16,1,0.3,1) both;
+  animation-delay: 0.5s;
+}
+.vd-hero-cta {
+  animation: vd-fade-up 0.7s cubic-bezier(0.16,1,0.3,1) both;
+  animation-delay: 0.65s;
+}
+
+/* Orange stripe animated draw */
+@keyframes vd-stripe-draw {
+  from { transform: scaleY(0); transform-origin: top; }
+  to   { transform: scaleY(1); transform-origin: top; }
+}
+.vd-stripe-animated {
+  animation: vd-stripe-draw 1.2s cubic-bezier(0.16,1,0.3,1) 0.1s both;
+}
+
+/* Stat strip scan line */
+@keyframes vd-count-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.vd-stat-animated {
+  animation: vd-count-in 0.6s cubic-bezier(0.16,1,0.3,1) both;
+}
+.vd-stat-animated:nth-child(1) { animation-delay: 0.6s; }
+.vd-stat-animated:nth-child(2) { animation-delay: 0.72s; }
+.vd-stat-animated:nth-child(3) { animation-delay: 0.84s; }
+.vd-stat-animated:nth-child(4) { animation-delay: 0.96s; }
+
+/* Pulsing orange glow on key accents */
+@keyframes vd-pulse-glow {
+  0%, 100% { box-shadow: 0 0 0 rgba(255,79,0,0); }
+  50%       { box-shadow: 0 0 24px rgba(255,79,0,0.35), 0 0 48px rgba(255,79,0,0.1); }
+}
+.vd-pulse-glow { animation: vd-pulse-glow 3s ease-in-out infinite; }
+
+/* Floating accent element */
+@keyframes vd-float {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-8px); }
+}
+.vd-float { animation: vd-float 5s ease-in-out infinite; }
+
+/* Orange border shimmer on cards */
+@keyframes vd-border-shimmer {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Number roll-up for stat counters */
+@keyframes vd-num-flip {
+  from { clip-path: inset(0 0 100% 0); transform: translateY(10px); }
+  to   { clip-path: inset(0 0 0% 0);   transform: translateY(0); }
+}
+
+/* Card hover glow — enhanced */
+.vd-glow-card:hover {
+  border-color: rgba(255,79,0,0.6) !important;
+  box-shadow: 0 0 40px rgba(255,79,0,0.12), inset 0 0 24px rgba(255,79,0,0.04), 0 20px 40px rgba(0,0,0,0.5) !important;
+  transform: translateY(-3px) !important;
+}
+
+/* Enhanced lift for spec cells */
+.vd-lift:hover {
+  transform: translateY(-4px) !important;
+  box-shadow: 0 12px 32px rgba(255,79,0,0.1), 0 4px 8px rgba(0,0,0,0.5) !important;
+  border-color: rgba(255,79,0,0.25) !important;
+}

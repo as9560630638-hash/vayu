@@ -2,6 +2,7 @@ import Link from "next/link";
 import PublicNavbar from "@/components/PublicNavbar";
 import PublicFooter from "@/components/PublicFooter";
 import FbxViewer from "@/components/FbxViewer";
+import AnimateOnScroll from "@/components/AnimateOnScroll";
 import brochure from "@/data/brochure_data.json";
 import { resolveTeamImage } from "@/lib/brochureAssets";
 import { ArrowRight, Download, Lock, Zap } from "lucide-react";
@@ -20,11 +21,11 @@ export default function HomePage() {
           src="/hero-gokart.jpg"
           alt="Vayu Drifters Go Kart"
           className="absolute inset-0 w-full h-full object-cover"
-          style={{ opacity: 0.52 }}
+          style={{ opacity: 0.78 }}
         />
-        {/* Diagonal dark overlay — heavy left, light right */}
+        {/* Diagonal dark overlay — heavy left, lighter right to show image */}
         <div className="absolute inset-0" style={{
-          background: "linear-gradient(108deg, #000 0%, #000 35%, rgba(0,0,0,0.78) 55%, rgba(0,0,0,0.25) 100%)"
+          background: "linear-gradient(108deg, rgba(0,0,0,0.97) 0%, rgba(0,0,0,0.88) 30%, rgba(0,0,0,0.55) 55%, rgba(0,0,0,0.18) 100%)"
         }} />
         {/* Speed lines */}
         <div className="absolute inset-0 vd-speed-lines opacity-60" />
@@ -39,37 +40,37 @@ export default function HomePage() {
           26
         </div>
         {/* Orange race stripe — left edge */}
-        <div className="absolute left-0 top-0 bottom-0 w-[3px]"
+        <div className="absolute left-0 top-0 bottom-0 w-[3px] vd-stripe-animated"
           style={{ background: "linear-gradient(to bottom, transparent, #FF4F00 20%, #FF4F00 80%, transparent)" }} />
 
         {/* Hero content */}
         <div className="relative z-10 vd-container pb-16 pt-24 w-full">
           <div className="max-w-3xl">
             {/* Eyebrow */}
-            <div className="flex items-center gap-3 mb-6">
+            <div className="flex items-center gap-3 mb-6 vd-hero-eyebrow">
               <div className="vd-eyebrow">VIT Bhopal University</div>
               <div className="h-px flex-1 max-w-[80px]" style={{ background: "rgba(255,79,0,0.4)" }} />
               <div className="vd-eyebrow">Collegiate Motorsport</div>
             </div>
 
-            {/* Main heading */}
-            <h1 className="vd-heading text-[clamp(3.5rem,10vw,7.5rem)] mb-7">
-              <span className="block">GO KART</span>
-              <span className="block" style={{ color: "#FF4F00", WebkitTextStroke: "1px #FF4F00" }}>
+            {/* Main heading — smaller, staggered word entrance */}
+            <h1 className="vd-heading text-[clamp(2.2rem,6vw,4.8rem)] mb-7" style={{ overflow: "hidden" }}>
+              <span className="vd-hero-word">GO KART</span>
+              <span className="vd-hero-word" style={{ color: "#FF4F00", WebkitTextStroke: "1px #FF4F00" }}>
                 RACING
               </span>
-              <span className="block">TEAM</span>
+              <span className="vd-hero-word">TEAM</span>
             </h1>
 
             {/* Tagline */}
-            <p className="text-white/60 text-lg leading-relaxed max-w-lg mb-10">
+            <p className="text-white/60 text-lg leading-relaxed max-w-lg mb-10 vd-hero-sub">
               {brochure.home.hero.tagline}. Building both
               {" "}<span className="text-white font-semibold">Combustion (CV)</span> and
               {" "}<span className="text-white font-semibold">Electric (EV)</span> go-karts — from CAD to track.
             </p>
 
             {/* CTAs */}
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap gap-3 vd-hero-cta">
               <Link href="/apply" className="vd-btn vd-btn-primary flex items-center gap-2">
                 JOIN THE TEAM
                 <ArrowRight className="w-4 h-4" />
@@ -93,7 +94,7 @@ export default function HomePage() {
               {brochure.home.about.metrics.map((m, i) => (
                 <div
                   key={m.label}
-                  className="py-5 text-center"
+                  className="py-5 text-center vd-stat-animated"
                   style={{ borderRight: i < 3 ? "1px solid rgba(255,255,255,0.07)" : "none" }}
                 >
                   <div className="vd-stat-num text-3xl sm:text-4xl">{m.number}</div>
@@ -112,6 +113,7 @@ export default function HomePage() {
         <div className="vd-container">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
             {/* Left — section label + pillars */}
+            <AnimateOnScroll variant="left">
             <div>
               <div className="vd-eyebrow mb-4">01 // Identity</div>
               <h2 className="vd-heading text-[clamp(2rem,5vw,3.5rem)] mb-10">
@@ -133,8 +135,10 @@ export default function HomePage() {
                 ))}
               </div>
             </div>
+            </AnimateOnScroll>
 
             {/* Right — big accent number + team structure */}
+            <AnimateOnScroll variant="right" delay={150}>
             <div>
               <div className="vd-glow-card p-8 mb-6">
                 <div className="vd-eyebrow mb-3">CV &amp; EV Divisions</div>
@@ -183,6 +187,7 @@ export default function HomePage() {
                 </div>
               </div>
             </div>
+            </AnimateOnScroll>
           </div>
         </div>
       </section>
@@ -190,6 +195,7 @@ export default function HomePage() {
       {/* ── KART SPECS ─────────────────────────────────────────────────────── */}
       <section className="vd-section" style={{ background: "#060606", borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
         <div className="vd-container">
+          <AnimateOnScroll variant="up">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
             <div>
               <div className="vd-eyebrow mb-3">02 // Engineering</div>
@@ -199,15 +205,18 @@ export default function HomePage() {
               Full Technical Breakdown <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
+          </AnimateOnScroll>
 
           {/* Interactive 3D Go-Kart Model */}
+          <AnimateOnScroll variant="scale">
           <div className="mb-8">
             <FbxViewer
               modelUrl={brochure.home.kart3d.fbxModel}
               label="Vayu Drifters Go-Kart CAD Assembly"
-              heightClass="h-[340px] sm:h-[440px]"
+              heightClass="h-[480px] sm:h-[640px]"
             />
           </div>
+          </AnimateOnScroll>
 
           {/* Spec strip — horizontal bordered cells */}
           <div className="grid grid-cols-2 lg:grid-cols-4" style={{ border: "1px solid rgba(255,255,255,0.08)" }}>
@@ -255,6 +264,7 @@ export default function HomePage() {
       {/* ── FEATURED TEAM ──────────────────────────────────────────────────── */}
       <section className="vd-section vd-grid-bg" style={{ borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
         <div className="vd-container">
+          <AnimateOnScroll variant="up">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
             <div>
               <div className="vd-eyebrow mb-3">03 // Crew</div>
@@ -264,11 +274,12 @@ export default function HomePage() {
               Meet the Full Crew <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
+          </AnimateOnScroll>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            {featuredCrew.map((member) => (
+            {featuredCrew.map((member, idx) => (
+              <AnimateOnScroll key={member.name} variant="up" delay={idx * 80}>
               <a
-                key={member.name}
                 href={member.linkedin && member.linkedin !== "#" ? member.linkedin : undefined}
                 target="_blank"
                 rel="noreferrer"
@@ -289,6 +300,7 @@ export default function HomePage() {
                   <div className="font-semibold text-sm text-white">{member.name}</div>
                 </div>
               </a>
+              </AnimateOnScroll>
             ))}
           </div>
         </div>
@@ -305,6 +317,7 @@ export default function HomePage() {
         <div className="absolute left-0 top-0 bottom-0 w-[3px]" style={{ background: "#FF4F00" }} />
 
         <div className="vd-container relative z-10">
+          <AnimateOnScroll variant="left">
           <div className="max-w-2xl">
             <div className="vd-eyebrow mb-4">Ready to Race?</div>
             <h2 className="vd-heading text-[clamp(2.5rem,6vw,5rem)] mb-6">
@@ -324,6 +337,7 @@ export default function HomePage() {
               </Link>
             </div>
           </div>
+          </AnimateOnScroll>
         </div>
       </section>
 
