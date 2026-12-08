@@ -579,108 +579,135 @@ export default function AdminPortal() {
 
         {/* ═══ OVERVIEW ════════════════════════════════════════════════════════ */}
         {activeTab === "overview" && stats && (
-          <div className="space-y-6">
-            <div className="flex items-center justify-between">
+          <div className="space-y-4">
+            {/* Header + mark attendance CTA */}
+            <div className="flex items-center justify-between gap-4">
               <div>
-                <div className="vd-eyebrow mb-1">Command Center</div>
-                <h2 className="vd-heading text-2xl">Dashboard Overview</h2>
+                <div className="vd-eyebrow mb-0.5">Command Center</div>
+                <h2 className="vd-heading text-xl">Dashboard Overview</h2>
               </div>
+              <button
+                onClick={() => setActiveTab("attendance")}
+                className="flex items-center gap-2 px-4 py-2 shrink-0 font-mono-tech text-[0.6rem] uppercase tracking-widest transition-all duration-150"
+                style={{ border: "1px solid rgba(255,79,0,0.4)", color: "#FF4F00", borderRadius: 6, background: "rgba(255,79,0,0.06)" }}
+                onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(255,79,0,0.14)"; e.currentTarget.style.color = "#fff"; }}
+                onMouseLeave={(e) => { e.currentTarget.style.background = "rgba(255,79,0,0.06)"; e.currentTarget.style.color = "#FF4F00"; }}
+              >
+                <CalendarDays className="w-3.5 h-3.5" />
+                Mark Attendance
+              </button>
             </div>
 
-            {/* Stats grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-              {[
-                { label: "Members",     value: stats.totalMembers,                    icon: Users,       accent: false },
-                { label: "Pending Fees", value: fmtAmount(stats.totalPendingFees),    icon: IndianRupee, accent: true  },
-                { label: "Pay Queue",   value: stats.pendingPayments,                 icon: AlertCircle, accent: false },
-                { label: "Open Tickets", value: stats.pendingTickets,                 icon: Ticket,      accent: false },
-                { label: "Applications", value: stats.newApplications,                icon: FileText,    accent: false },
-                { label: "Vehicles",    value: stats.totalVehicles,                   icon: Car,         accent: false },
-              ].map(({ label, value, icon: Icon, accent }) => (
-                accent ? (
-                  <div key={label} className="vd-spin-card col-span-1">
-                    <div className="vd-spin-card-inner p-4 flex flex-col gap-2">
-                      <Icon className="w-4 h-4" style={{ color: "#FF4F00" }} />
-                      <div className="vd-stat-num text-xl">{value}</div>
-                      <div className="font-mono-tech text-[0.55rem] uppercase tracking-wider" style={{ color: "var(--gray-2)" }}>{label}</div>
-                    </div>
-                  </div>
-                ) : (
-                  <div key={label} className="vd-card p-4 flex flex-col gap-2">
-                    <Icon className="w-4 h-4" style={{ color: "var(--gray-1)" }} />
-                    <div className="font-display font-black text-xl italic text-white">{value}</div>
-                    <div className="font-mono-tech text-[0.55rem] uppercase tracking-wider" style={{ color: "var(--gray-2)" }}>{label}</div>
-                  </div>
-                )
-              ))}
-            </div>
-
-            {/* Quick actions */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              {[
-                { label: "Mark Attendance",     tab: "attendance"   as TabId, icon: CalendarDays },
-                { label: "Verify Payments",     tab: "payments"     as TabId, icon: CheckCircle2 },
-                { label: "Manage Tickets",      tab: "tickets"      as TabId, icon: Ticket },
-                { label: "Review Applications", tab: "applications" as TabId, icon: UserCheck },
-              ].map(({ label, tab, icon: Icon }) => (
+            {/* Merged stat + action cards — hover reveals the action */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+              {([
+                {
+                  label: "Members", value: stats.totalMembers, icon: Users,
+                  tab: "members" as TabId,
+                  hover: "View All Members",
+                  accent: false,
+                },
+                {
+                  label: "Pending Fees", value: fmtAmount(stats.totalPendingFees), icon: IndianRupee,
+                  tab: "fees" as TabId,
+                  hover: "Review Collections",
+                  accent: true,
+                },
+                {
+                  label: "Pay Queue", value: stats.pendingPayments, icon: AlertCircle,
+                  tab: "payments" as TabId,
+                  hover: stats.pendingPayments > 0 ? `Verify ${stats.pendingPayments} Pending` : "Payments Clear",
+                  accent: false,
+                },
+                {
+                  label: "Open Tickets", value: stats.pendingTickets, icon: Ticket,
+                  tab: "tickets" as TabId,
+                  hover: stats.pendingTickets > 0 ? `Manage ${stats.pendingTickets} Open` : "No Open Tickets",
+                  accent: false,
+                },
+                {
+                  label: "Applications", value: stats.newApplications, icon: FileText,
+                  tab: "applications" as TabId,
+                  hover: stats.newApplications > 0 ? `Review ${stats.newApplications} New` : "Review Queue",
+                  accent: false,
+                },
+                {
+                  label: "Vehicles", value: stats.totalVehicles, icon: Car,
+                  tab: "vehicles" as TabId,
+                  hover: "Manage Fleet",
+                  accent: false,
+                },
+              ] as const).map(({ label, value, icon: Icon, tab, hover, accent }) => (
                 <button
                   key={label}
                   onClick={() => setActiveTab(tab)}
-                  className="vd-card p-4 flex items-center gap-3 text-left transition-colors"
-                  style={{ cursor: "pointer" }}
-                  onMouseEnter={(e) => (e.currentTarget.style.borderColor = "rgba(255,79,0,0.4)")}
-                  onMouseLeave={(e) => (e.currentTarget.style.borderColor = "var(--border-dim)")}
+                  className="group relative overflow-hidden text-left"
+                  style={{
+                    background: accent ? "linear-gradient(135deg,rgba(255,79,0,0.12) 0%,rgba(13,13,13,1) 60%)" : "var(--surface-1)",
+                    border: `1px solid ${accent ? "rgba(255,79,0,0.3)" : "var(--border-dim)"}`,
+                    borderRadius: 8,
+                    padding: "14px 14px 12px",
+                    cursor: "pointer",
+                    transition: "border-color 0.15s, box-shadow 0.15s, transform 0.15s",
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.borderColor = "rgba(255,79,0,0.55)";
+                    e.currentTarget.style.boxShadow = "0 4px 18px rgba(255,79,0,0.1)";
+                    e.currentTarget.style.transform = "translateY(-1px)";
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.borderColor = accent ? "rgba(255,79,0,0.3)" : "var(--border-dim)";
+                    e.currentTarget.style.boxShadow = "";
+                    e.currentTarget.style.transform = "";
+                  }}
                 >
-                  <Icon className="w-4 h-4 shrink-0" style={{ color: "#FF4F00" }} />
-                  <span className="font-mono-tech text-[0.65rem] uppercase tracking-wider text-white">{label}</span>
+                  {/* Default state — slides up + fades out on hover */}
+                  <div className="flex flex-col gap-1.5 transition-all duration-150 group-hover:opacity-0 group-hover:-translate-y-2">
+                    <Icon className="w-3.5 h-3.5" style={{ color: accent ? "#FF4F00" : "rgba(255,255,255,0.35)" }} />
+                    <div className="font-display font-black text-lg leading-none" style={{ color: accent ? "#FF4F00" : "#fff" }}>{value}</div>
+                    <div className="font-mono-tech text-[0.5rem] uppercase tracking-widest" style={{ color: "rgba(255,255,255,0.38)" }}>{label}</div>
+                  </div>
+                  {/* Hover state — slides up into view */}
+                  <div className="absolute inset-0 flex items-center justify-between px-3.5 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-150">
+                    <span className="font-mono-tech text-[0.57rem] uppercase tracking-wider text-white leading-tight">{hover}</span>
+                    <ChevronRight className="w-3 h-3 shrink-0" style={{ color: "#FF4F00" }} />
+                  </div>
                 </button>
               ))}
             </div>
 
-            {/* Charts row: fee donut + attendance KPIs */}
+            {/* Charts — fee donut, KPI rings, 14-day timeline in one compact row */}
             {(adminData?.users ?? []).length > 0 && (
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <div className="vd-card p-5 flex flex-col gap-3">
-                  <div className="vd-eyebrow text-[0.55rem]">Team Fee Overview</div>
-                  <div className="flex justify-center">
+              <div className="grid grid-cols-1 lg:grid-cols-5 gap-2">
+                {/* Fee donut */}
+                <div className="vd-card p-4 flex flex-col gap-2 lg:col-span-2">
+                  <div className="vd-eyebrow text-[0.5rem]">Team Fees</div>
+                  <div className="flex items-center justify-center flex-1">
                     <FeeDonutChart
                       paid={(adminData?.users ?? []).reduce((s, u) => s + u.paidTotal, 0)}
                       remaining={(adminData?.users ?? []).reduce((s, u) => s + u.remaining, 0)}
-                      size={160}
+                      size={140}
                     />
                   </div>
                 </div>
-                <div className="vd-card p-5 flex flex-col gap-4">
-                  <div className="vd-eyebrow text-[0.55rem]">Attendance KPIs</div>
-                  <div className="flex items-center justify-around flex-1">
-                    <ProgressRing
-                      value={roster.length > 0 ? Math.round(roster.filter(r => r.todayPresent).length / roster.length * 100) : 0}
-                      label="Today"
-                      size={88}
-                      color="#FF4F00"
-                    />
-                    <ProgressRing
-                      value={roster.length > 0 ? Math.round(roster.reduce((s, r) => s + r.attendancePct14d, 0) / roster.length) : 0}
-                      label="14d Avg"
-                      size={88}
-                      color="#34d399"
-                    />
-                    <ProgressRing
-                      value={adminData && adminData.users.length > 0 ? Math.round(adminData.users.filter(u => u.remaining === 0).length / adminData.users.length * 100) : 0}
-                      label="Fees Clear"
-                      size={88}
-                      color="#818cf8"
-                    />
+                {/* KPI rings */}
+                <div className="vd-card p-4 flex flex-col gap-2 lg:col-span-1">
+                  <div className="vd-eyebrow text-[0.5rem]">Attendance</div>
+                  <div className="flex items-center justify-around flex-1 gap-1">
+                    <ProgressRing value={roster.length > 0 ? Math.round(roster.filter(r => r.todayPresent).length / roster.length * 100) : 0} label="Today" size={72} color="#FF4F00" />
+                    <ProgressRing value={roster.length > 0 ? Math.round(roster.reduce((s, r) => s + r.attendancePct14d, 0) / roster.length) : 0} label="14d" size={72} color="#34d399" />
+                    <ProgressRing value={adminData && adminData.users.length > 0 ? Math.round(adminData.users.filter(u => u.remaining === 0).length / adminData.users.length * 100) : 0} label="Paid" size={72} color="#818cf8" />
                   </div>
                 </div>
-              </div>
-            )}
-
-            {/* Team attendance timeline */}
-            {teamDays14d.length > 0 && (
-              <div className="vd-card p-5">
-                <div className="vd-eyebrow text-[0.55rem] mb-4">14-Day Team Presence</div>
-                <TeamAttendanceChart days={teamDays14d} />
+                {/* 14-day timeline */}
+                {teamDays14d.length > 0 && (
+                  <div className="vd-card p-4 flex flex-col gap-2 lg:col-span-2">
+                    <div className="vd-eyebrow text-[0.5rem]">14-Day Presence</div>
+                    <div className="flex-1">
+                      <TeamAttendanceChart days={teamDays14d} />
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 

@@ -317,7 +317,33 @@ html, body {
   font-size: 0.8rem;
   vertical-align: middle;
 }
-.vd-table tr:hover td { background: rgba(255,255,255,0.02); }
+.vd-table tr:hover td { background: rgba(255,255,255,0.025); transition: background 0.12s; }
+
+/* Portal action buttons — subtle slide/glow on hover */
+.vd-portal-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.75rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border-radius: 4px;
+  cursor: pointer;
+  border: 1px solid rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.75);
+  background: transparent;
+  transition: border-color 0.15s, color 0.15s, background 0.15s, transform 0.12s;
+}
+.vd-portal-action:hover {
+  border-color: rgba(255,79,0,0.5);
+  color: #fff;
+  background: rgba(255,79,0,0.08);
+  transform: translateY(-1px);
+}
+.vd-portal-action:active { transform: scale(0.97); }
 
 /* ─── FORM INPUTS ────────────────────────────────────────────────────────── */
 .vd-input {
@@ -461,10 +487,13 @@ html, body {
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;
 }
-.vd-tab:hover { color: #aaa; }
+.vd-tab:hover { color: rgba(255,255,255,0.75); }
 .vd-tab[data-active="true"] {
   color: var(--orange);
   border-bottom-color: var(--orange);
+}
+.vd-tab:not([data-active="true"]):hover {
+  background: rgba(255,255,255,0.03);
 }
 
 /* ─── NOTICE / ALERT BARS ────────────────────────────────────────────────── */
