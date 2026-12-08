@@ -145,7 +145,7 @@ export default function FbxViewer({
           box.getCenter(center);
 
           const maxDim = Math.max(size.x, size.y, size.z) || 1;
-          const targetSize = 3.2;
+          const targetSize = 3.8;
           const scaleFactor = targetSize / maxDim;
 
           const wrapper = new THREE.Group();

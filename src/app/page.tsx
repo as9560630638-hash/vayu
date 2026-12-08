@@ -209,12 +209,53 @@ export default function HomePage() {
 
           {/* Interactive 3D Go-Kart Model */}
           <AnimateOnScroll variant="scale">
-          <div className="mb-8">
+          <div className="mb-8 relative">
             <FbxViewer
               modelUrl={brochure.home.kart3d.fbxModel}
               label="Vayu Drifters Go-Kart CAD Assembly"
-              heightClass="h-[480px] sm:h-[640px]"
+              heightClass="h-[340px] sm:h-[440px]"
             />
+
+            {/* Floating part annotations — decorative overlay */}
+            {/* Top-left: Chassis */}
+            <div className="pointer-events-none absolute top-[20%] left-5 flex items-center gap-2 hidden sm:flex">
+              <div className="text-right">
+                <div className="font-mono-tech text-[0.5rem] uppercase tracking-widest text-white/70 leading-tight">IKR 2025</div>
+                <div className="font-mono-tech text-[0.5rem] uppercase tracking-widest leading-tight" style={{ color: "rgba(255,79,0,0.9)" }}>Tubular Chassis</div>
+              </div>
+              <div style={{ width: 36, height: 1, borderTop: "1px dashed rgba(255,79,0,0.45)" }} />
+              <div style={{ width: 5, height: 5, borderRadius: "50%", background: "#FF4F00", flexShrink: 0 }} />
+            </div>
+
+            {/* Top-right: Engine */}
+            <div className="pointer-events-none absolute top-[20%] right-5 flex items-center gap-2 hidden sm:flex">
+              <div style={{ width: 5, height: 5, borderRadius: "50%", background: "#FF4F00", flexShrink: 0 }} />
+              <div style={{ width: 36, height: 1, borderTop: "1px dashed rgba(255,79,0,0.45)" }} />
+              <div className="text-left">
+                <div className="font-mono-tech text-[0.5rem] uppercase tracking-widest text-white/70 leading-tight">Hero Xtreme 160R</div>
+                <div className="font-mono-tech text-[0.5rem] uppercase tracking-widest leading-tight" style={{ color: "rgba(255,79,0,0.9)" }}>4V Engine</div>
+              </div>
+            </div>
+
+            {/* Bottom-left: Rotor */}
+            <div className="pointer-events-none absolute bottom-[18%] left-5 flex items-center gap-2 hidden sm:flex">
+              <div className="text-right">
+                <div className="font-mono-tech text-[0.5rem] uppercase tracking-widest text-white/70 leading-tight">SS304 Custom</div>
+                <div className="font-mono-tech text-[0.5rem] uppercase tracking-widest leading-tight" style={{ color: "rgba(255,79,0,0.9)" }}>Rotor Disc</div>
+              </div>
+              <div style={{ width: 36, height: 1, borderTop: "1px dashed rgba(255,79,0,0.45)" }} />
+              <div style={{ width: 5, height: 5, borderRadius: "50%", background: "#FF4F00", flexShrink: 0 }} />
+            </div>
+
+            {/* Bottom-right: Brakes */}
+            <div className="pointer-events-none absolute bottom-[18%] right-5 flex items-center gap-2 hidden sm:flex">
+              <div style={{ width: 5, height: 5, borderRadius: "50%", background: "#FF4F00", flexShrink: 0 }} />
+              <div style={{ width: 36, height: 1, borderTop: "1px dashed rgba(255,79,0,0.45)" }} />
+              <div className="text-left">
+                <div className="font-mono-tech text-[0.5rem] uppercase tracking-widest text-white/70 leading-tight">Hydraulic Disc</div>
+                <div className="font-mono-tech text-[0.5rem] uppercase tracking-widest leading-tight" style={{ color: "rgba(255,79,0,0.9)" }}>180 mm Brakes</div>
+              </div>
+            </div>
           </div>
           </AnimateOnScroll>
 
