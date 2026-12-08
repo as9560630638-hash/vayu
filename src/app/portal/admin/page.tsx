@@ -283,6 +283,7 @@ export default function AdminPortal() {
   const [rtForm, setRtForm] = useState({ title: "", whatNeeded: "", whyNeeded: "", division: "CV", amount: "" });
   const [rtSaving, setRtSaving] = useState(false);
   const [rtError, setRtError] = useState("");
+  const [expandedTicketId, setExpandedTicketId] = useState<string | null>(null);
 
   // T22: Tasks
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -1430,8 +1431,21 @@ export default function AdminPortal() {
                   <tbody>
                     {(adminData?.tickets ?? []).map((t) => (
                       <Fragment key={t.id}>
-                      <tr style={t.status === "PENDING" ? { background: "rgba(234,179,8,0.03)" } : {}}>
-                        <td className="font-semibold text-white max-w-[150px]">{t.title}</td>
+                      <tr
+                        style={t.status === "PENDING" ? { background: "rgba(234,179,8,0.03)" } : {}}
+                      >
+                        <td>
+                          <button
+                            onClick={() => setExpandedTicketId(expandedTicketId === t.id ? null : t.id)}
+                            className="text-left font-semibold text-white hover:text-[#FF4F00] transition-colors"
+                            title="Click to expand details"
+                          >
+                            {t.title}
+                            <span className="ml-1.5 font-mono-tech text-[0.5rem] opacity-40">
+                              {expandedTicketId === t.id ? "▲" : "▼"}
+                            </span>
+                          </button>
+                        </td>
                         <td>
                           <div className="font-semibold text-white text-xs whitespace-nowrap">{t.requestedBy.name}</div>
                           <div className="font-mono-tech text-[0.55rem]" style={{ color: "var(--gray-2)" }}>{t.requestedBy.regNumber}</div>
@@ -1489,6 +1503,25 @@ export default function AdminPortal() {
                           )}
                         </td>
                       </tr>
+                      {expandedTicketId === t.id && (
+                        <tr style={{ background: "rgba(255,79,0,0.025)" }}>
+                          <td colSpan={7} className="px-6 pb-5 pt-1">
+                            <div className="space-y-3 pl-3" style={{ borderLeft: "2px solid rgba(255,79,0,0.3)" }}>
+                              <div>
+                                <div className="font-mono-tech text-[0.5rem] uppercase tracking-widest mb-1" style={{ color: "var(--gray-2)" }}>What is Needed</div>
+                                <div className="text-sm leading-relaxed" style={{ color: "rgba(255,255,255,0.8)" }}>{t.whatNeeded}</div>
+                              </div>
+                              <div>
+                                <div className="font-mono-tech text-[0.5rem] uppercase tracking-widest mb-1" style={{ color: "var(--gray-2)" }}>Why is it Needed</div>
+                                <div className="text-sm leading-relaxed" style={{ color: "rgba(255,255,255,0.6)" }}>{t.whyNeeded}</div>
+                              </div>
+                              <div className="font-mono-tech text-[0.55rem]" style={{ color: "var(--gray-2)" }}>
+                                Raised by {t.requestedBy.name} · {fmt(t.createdAt)}
+                              </div>
+                            </div>
+                          </td>
+                        </tr>
+                      )}
                       {linkTicketId === t.id && (
                         <tr key={`link-${t.id}`} style={{ background: "rgba(99,102,241,0.04)" }}>
                           <td colSpan={7} className="p-4">

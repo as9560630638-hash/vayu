@@ -86,6 +86,7 @@ export default function MemberPortal() {
 
   const [showTicketForm, setShowTicketForm] = useState(false);
   const [tTitle, setTTitle] = useState(""); const [tWhat, setTWhat] = useState(""); const [tWhy, setTWhy] = useState(""); const [tAmount, setTAmount] = useState(""); const [tDivision, setTDivision] = useState("CV"); const [tError, setTError] = useState(""); const [tSubmitting, setTSubmitting] = useState(false);
+  const [expandedTicketId, setExpandedTicketId] = useState<string | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -726,7 +727,7 @@ export default function MemberPortal() {
           <div className="space-y-5 pt-1">
             <div className="flex items-center justify-between">
               <h2 className="font-display font-black text-xl uppercase">Funding Tickets</h2>
-              <button onClick={() => setShowTicketForm(!showTicketForm)} className="vd-btn vd-btn-primary vd-btn-sm flex items-center gap-1.5">
+              <button onClick={() => { setShowTicketForm(!showTicketForm); setTDivision(profile.division || "CV"); setTError(""); }} className="vd-btn vd-btn-primary vd-btn-sm flex items-center gap-1.5">
                 <Plus className="w-3 h-3" /> New Ticket
               </button>
             </div>
@@ -781,23 +782,49 @@ export default function MemberPortal() {
                 <div className="p-10 text-center font-mono-tech text-xs uppercase" style={{ color: "rgba(255,255,255,0.2)" }}>No tickets raised yet</div>
               ) : (
                 <div>
-                  {tickets.map((t) => (
-                    <div key={t.id} className="px-5 py-3.5" style={{ borderBottom: "1px solid rgba(255,255,255,0.03)" }}>
-                      <div className="flex items-start justify-between gap-4">
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 flex-wrap mb-1">
-                            <span className="font-semibold text-sm text-white">{t.title}</span>
-                            <span className={statusClass(t.status)}>{t.status}</span>
+                  {tickets.map((t) => {
+                    const isExpanded = expandedTicketId === t.id;
+                    return (
+                      <div key={t.id} style={{ borderBottom: "1px solid rgba(255,255,255,0.03)" }}>
+                        <button
+                          onClick={() => setExpandedTicketId(isExpanded ? null : t.id)}
+                          className="w-full text-left px-5 py-3.5 hover:bg-white/[0.02] transition-colors"
+                        >
+                          <div className="flex items-start justify-between gap-4">
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2 flex-wrap mb-1">
+                                <span className="font-semibold text-sm text-white">{t.title}</span>
+                                <span className={statusClass(t.status)}>{t.status}</span>
+                                <span className="font-mono-tech text-[0.5rem] opacity-30">{isExpanded ? "▲ collapse" : "▼ details"}</span>
+                              </div>
+                              <div className="text-xs truncate" style={{ color: "rgba(255,255,255,0.35)" }}>{t.whatNeeded}</div>
+                            </div>
+                            <div className="text-right shrink-0">
+                              <div className="font-display font-black text-base uppercase" style={{ color: "#FF4F00" }}>{fmtAmount(t.amount)}</div>
+                              <div className="font-mono-tech text-[0.55rem] mt-1" style={{ color: "rgba(255,255,255,0.25)" }}>{fmt(t.createdAt)}</div>
+                            </div>
                           </div>
-                          <div className="text-xs truncate" style={{ color: "rgba(255,255,255,0.35)" }}>{t.whatNeeded}</div>
-                        </div>
-                        <div className="text-right shrink-0">
-                          <div className="font-display font-black text-base uppercase" style={{ color: "#FF4F00" }}>{fmtAmount(t.amount)}</div>
-                          <div className="font-mono-tech text-[0.55rem] mt-1" style={{ color: "rgba(255,255,255,0.25)" }}>{fmt(t.createdAt)}</div>
-                        </div>
+                        </button>
+                        {isExpanded && (
+                          <div className="px-5 pb-4 space-y-3" style={{ borderTop: "1px solid rgba(255,255,255,0.04)", background: "rgba(255,79,0,0.02)" }}>
+                            <div className="pl-3 mt-3 space-y-3" style={{ borderLeft: "2px solid rgba(255,79,0,0.3)" }}>
+                              <div>
+                                <div className="font-mono-tech text-[0.5rem] uppercase tracking-widest mb-1" style={{ color: "rgba(255,255,255,0.3)" }}>What is Needed</div>
+                                <div className="text-sm leading-relaxed" style={{ color: "rgba(255,255,255,0.75)" }}>{t.whatNeeded}</div>
+                              </div>
+                              <div>
+                                <div className="font-mono-tech text-[0.5rem] uppercase tracking-widest mb-1" style={{ color: "rgba(255,255,255,0.3)" }}>Why is it Needed</div>
+                                <div className="text-sm leading-relaxed" style={{ color: "rgba(255,255,255,0.55)" }}>{t.whyNeeded}</div>
+                              </div>
+                              <div className="font-mono-tech text-[0.55rem]" style={{ color: "rgba(255,255,255,0.25)" }}>
+                                {t.division} Division · Raised {fmt(t.createdAt)}
+                              </div>
+                            </div>
+                          </div>
+                        )}
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>
