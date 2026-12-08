@@ -129,7 +129,7 @@ export default function HomePage() {
                       <div className="font-display font-black text-base uppercase tracking-wide mb-2 group-hover:text-[#FF4F00] transition-colors">
                         {pillar.title}
                       </div>
-                      <p className="text-sm text-white/55 leading-relaxed">{pillar.description}</p>
+                      <p className="text-sm text-white/80 leading-relaxed">{pillar.description}</p>
                     </div>
                   </div>
                 ))}
@@ -144,7 +144,7 @@ export default function HomePage() {
                 <div className="vd-eyebrow mb-3">CV &amp; EV Divisions</div>
                 <div className="flex items-baseline gap-3 mb-5">
                   <span className="vd-stat-num text-6xl">45+</span>
-                  <span className="text-white/40 text-sm font-mono-tech uppercase tracking-wider">engineers</span>
+                  <span className="text-sm font-mono-tech uppercase tracking-wider" style={{ color: "rgba(255,79,0,0.75)" }}>engineers</span>
                 </div>
                 <div className="space-y-2.5">
                   {brochure.home.departmentsOverview.technical.map((dept) => (
@@ -156,7 +156,7 @@ export default function HomePage() {
                   {brochure.home.departmentsOverview.nonTechnical.map((dept) => (
                     <div key={dept} className="flex items-center gap-2.5">
                       <div className="w-1 h-1 rounded-full" style={{ background: "rgba(255,255,255,0.3)" }} />
-                      <span className="text-sm text-white/50">{dept}</span>
+                      <span className="text-sm text-white/72">{dept}</span>
                     </div>
                   ))}
                 </div>
@@ -180,7 +180,7 @@ export default function HomePage() {
                       <div>
                         <div className="font-mono-tech text-[0.65rem] text-[#FF4F00] mb-0.5">{step.year}</div>
                         <div className="font-semibold text-sm text-white">{step.title}</div>
-                        <div className="text-xs text-white/45">{step.description}</div>
+                        <div className="font-mono-tech text-xs text-white/72">{step.description}</div>
                       </div>
                     </div>
                   ))}
@@ -324,7 +324,7 @@ export default function HomePage() {
               BECOME PART<br />
               <span style={{ color: "#FF4F00" }}>OF THE CREW</span>
             </h2>
-            <p className="text-white/55 text-lg mb-10 max-w-lg leading-relaxed">
+            <p className="text-white/82 text-lg mb-10 max-w-lg leading-relaxed">
               Whether you&apos;re into mechanical engineering, electronics, or team management — there&apos;s a place for you at Vayu Drifters.
             </p>
             <div className="flex flex-wrap gap-4">

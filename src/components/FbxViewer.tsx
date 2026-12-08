@@ -240,13 +240,21 @@ export default function FbxViewer({
         </div>
       )}
 
-      <div className="pointer-events-none absolute bottom-3 left-4 right-4 flex items-center justify-between">
-        <span className="font-mono-tech text-[0.6rem] uppercase tracking-widest text-white/45">
-          {label}
-        </span>
-        <span className="font-mono-tech text-[0.55rem] uppercase tracking-widest" style={{ color: "rgba(255,79,0,0.75)" }}>
-          Drag to Orbit
-        </span>
+      {/* HUD label strip — frosted glass panel pinned to bottom */}
+      <div className="pointer-events-none absolute bottom-0 left-0 right-0">
+        <div style={{ height: 1, background: "linear-gradient(90deg, rgba(255,79,0,0.65) 0%, rgba(255,79,0,0.08) 100%)" }} />
+        <div
+          className="px-4 py-2 flex items-center justify-between gap-3"
+          style={{ background: "rgba(0,0,0,0.72)", backdropFilter: "blur(10px)" }}
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="font-mono-tech shrink-0 text-[0.5rem]" style={{ color: "#FF4F00", letterSpacing: "0.1em" }}>//</span>
+            <span className="font-display text-[0.65rem] uppercase tracking-[0.13em] text-white truncate">{label}</span>
+          </div>
+          <span className="font-mono-tech text-[0.5rem] uppercase tracking-widest shrink-0" style={{ color: "rgba(255,79,0,0.95)" }}>
+            ↻ Orbit
+          </span>
+        </div>
       </div>
     </div>
   );

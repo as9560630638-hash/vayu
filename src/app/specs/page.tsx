@@ -74,10 +74,14 @@ export default function SpecsPage() {
                 </div>
                 <div className="space-y-0">
                   {specs.map((s, i) => (
-                    <div key={s.label} className="vd-inset px-4 py-3 flex justify-between gap-3"
+                    <div key={s.label} className="vd-inset px-4 py-2.5 flex justify-between items-center gap-4"
                       style={{ marginTop: i === 0 ? 0 : 2 }}>
-                      <span className="text-xs" style={{ color: "rgba(255,255,255,0.55)" }}>{s.label}</span>
-                      <span className="font-mono-tech text-xs font-bold text-white text-right">{s.value}</span>
+                      <span className="font-mono-tech text-[0.65rem] flex items-center gap-1.5 min-w-0"
+                        style={{ color: "rgba(255,255,255,0.82)" }}>
+                        <span style={{ color: "rgba(255,79,0,0.75)", fontSize: "0.6rem" }}>›</span>
+                        {s.label}
+                      </span>
+                      <span className="font-display text-xs font-bold text-white text-right shrink-0">{s.value}</span>
                     </div>
                   ))}
                 </div>
@@ -91,7 +95,7 @@ export default function SpecsPage() {
               <Box className="w-5 h-5" style={{ color: "#FF4F00" }} />
               <div>
                 <h2 className="vd-heading text-xl">CAD &amp; 3D FBX Assembly Models</h2>
-                <p className="font-mono-tech text-[0.6rem] mt-0.5 uppercase tracking-wider" style={{ color: "var(--gray-2)" }}>
+                <p className="font-mono-tech text-[0.6rem] mt-0.5 uppercase tracking-wider" style={{ color: "rgba(255,255,255,0.65)" }}>
                   Official Autodesk FBX assemblies from the Vayu Drifters engineering repository
                 </p>
               </div>
@@ -107,10 +111,13 @@ export default function SpecsPage() {
                 >
                   <div className="flex items-center justify-between mb-3">
                     <Cpu className="w-4 h-4" style={{ color: "#FF4F00" }} />
-                    <span className="font-mono-tech text-[0.6rem] uppercase tracking-wider" style={{ color: "var(--gray-2)" }}>{asset.size}</span>
+                    <span className="font-mono-tech text-[0.55rem] uppercase tracking-wider px-1.5 py-0.5 rounded"
+                      style={{ color: "rgba(255,79,0,0.9)", background: "rgba(255,79,0,0.1)", border: "1px solid rgba(255,79,0,0.2)" }}>
+                      {asset.size}
+                    </span>
                   </div>
-                  <div className="font-semibold text-sm text-white leading-snug mb-1">{asset.name}</div>
-                  <div className="font-mono-tech text-[0.55rem] truncate" style={{ color: "var(--gray-2)" }}>{asset.file}</div>
+                  <div className="font-display text-sm font-bold text-white leading-snug mb-1.5">{asset.name}</div>
+                  <div className="font-mono-tech text-[0.52rem] truncate" style={{ color: "rgba(255,79,0,0.55)" }}>{asset.file}</div>
                 </a>
               ))}
             </div>
