@@ -13,6 +13,8 @@ type FbxViewerProps = {
   initialRotation?: [number, number, number];
 };
 
+const DEFAULT_ROTATION: [number, number, number] = [0, -Math.PI / 4, 0];
+
 /**
  * Interactive Three.js FBX 3D viewer matching the Vayu Drifters dark + orange studio lighting.
  * Lazy-loads the FBX binary only when scrolled into view and disposes WebGL resources on unmount.
@@ -22,8 +24,9 @@ export default function FbxViewer({
   label = "Interactive 3D Model — Drag to Rotate",
   heightClass = "h-[360px] md:h-[480px]",
   autoRotateSpeed = 0.2,
-  initialRotation = [0, -Math.PI / 4, 0],
+  initialRotation = DEFAULT_ROTATION,
 }: FbxViewerProps) {
+  const [rotX, rotY, rotZ] = initialRotation;
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [shouldLoad, setShouldLoad] = useState(false);
   const [status, setStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
@@ -133,7 +136,7 @@ export default function FbxViewer({
           });
 
           // Normalize scale and center cleanly in the viewport
-          object.rotation.set(initialRotation[0], initialRotation[1], initialRotation[2]);
+          object.rotation.set(rotX, rotY, rotZ);
           object.updateMatrixWorld(true);
           const box = new THREE.Box3().setFromObject(object);
           const size = new THREE.Vector3();
@@ -200,7 +203,7 @@ export default function FbxViewer({
         cancelled = true;
       };
     }
-  }, [shouldLoad, modelUrl, autoRotateSpeed, initialRotation]);
+  }, [shouldLoad, modelUrl, autoRotateSpeed, rotX, rotY, rotZ]);
 
   return (
     <div
