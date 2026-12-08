@@ -1,0 +1,127 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Strict 2-tier access model:
+// accessRole: "ADMIN" | "MEMBER"
+// ADMIN = Faculty Coordinator, Captain, Vice-Captain, Team Manager (full portal data access)
+// MEMBER = Regular Team Member (can view ONLY their own personal data)
+
+model User {
+  id             String   @id @default(cuid())
+  name           String
+  email          String   @unique
+  regNumber      String   @unique
+  passwordHash   String
+  accessRole     String   @default("MEMBER") // "ADMIN" | "MEMBER"
+  designation    String   @default("Member") // e.g. "Faculty Coordinator", "Captain", "Vice-Captain", "Manager", "Member"
+  division       String   @default("CV")     // "Corporate" | "CV" | "EV"
+  subTeam        String   @default("Mechanical Engineering")
+  tenure         String   @default("2025-26")
+  contractStatus String   @default("ACTIVE")
+  phone          String?
+  isWhitelisted  Boolean  @default(true)
+  joinedAt       DateTime @default(now())
+  createdAt      DateTime @default(now())
+
+  payments       PaymentSubmission[] @relation("MemberPayments")
+  attendanceLogs AttendanceRecord[]  @relation("MemberAttendance")
+  tickets        FundingTicket[]     @relation("MemberTickets")
+}
+
+model DepartmentFeeConfig {
+  division    String   @id // "Corporate" | "CV" | "EV"
+  tenureFee   Int
+  description String
+  upiId       String   @default("vayudrifters@sbi")
+  qrLabel     String   @default("Vayu Drifters Official Team Fund")
+  updatedAt   DateTime @updatedAt
+}
+
+model AttendanceRecord {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation("MemberAttendance", fields: [userId], references: [id], onDelete: Cascade)
+  date        String   // YYYY-MM-DD
+  present     Boolean
+  sessionType String   @default("MEETING") // "MEETING" | "WORKSHOP"
+  markedById  String?
+  updatedAt   DateTime @updatedAt
+
+  @@unique([userId, date])
+  @@index([date])
+}
+
+model PaymentSubmission {
+  id           String    @id @default(cuid())
+  userId       String
+  user         User      @relation("MemberPayments", fields: [userId], references: [id], onDelete: Cascade)
+  amount       Int
+  utrNumber    String
+  screenshot   String?   // Data URL or uploaded file path
+  status       String    @default("PENDING") // "PENDING" | "VERIFIED" | "REJECTED"
+  notes        String?
+  verifiedById String?
+  verifiedAt   DateTime?
+  createdAt    DateTime  @default(now())
+}
+
+model FundingTicket {
+  id            String   @id @default(cuid())
+  title         String
+  whatNeeded    String
+  whyNeeded     String
+  division      String   // "Corporate" | "CV" | "EV"
+  amount        Int
+  vehicleId     String?
+  status        String   @default("PENDING") // "PENDING" | "APPROVED" | "REJECTED" | "DISBURSED"
+  requestedById String
+  requestedBy   User     @relation("MemberTickets", fields: [requestedById], references: [id], onDelete: Cascade)
+  reviewedById  String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Vehicle {
+  id        String        @id @default(cuid())
+  code      String        @unique
+  name      String
+  division  String        // "CV" | "EV"
+  season    String        @default("2025-26")
+  status    String        @default("IN_BUILD")
+  createdAt DateTime      @default(now())
+  parts     VehiclePart[]
+}
+
+model VehiclePart {
+  id          String   @id @default(cuid())
+  vehicleId   String
+  vehicle     Vehicle  @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  partName    String
+  category    String
+  quantity    Int      @default(1)
+  cost        Int
+  vendor      String?
+  ticketId    String?
+  purchasedAt DateTime @default(now())
+}
+
+model RecruitmentApplication {
+  id           String   @id @default(cuid())
+  fullName     String
+  regNumber    String
+  email        String
+  phone        String
+  yearOfStudy  String
+  division     String   // "Corporate" | "CV" | "EV"
+  subTeam      String
+  motivation   String
+  status       String   @default("APPLIED") // "APPLIED" | "SHORTLISTED" | "SELECTED" | "REJECTED"
+  emailLog     String?
+  createdAt    DateTime @default(now())
+}

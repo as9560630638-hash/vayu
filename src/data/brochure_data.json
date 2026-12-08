@@ -1,0 +1,432 @@
+{
+  "brand": {
+    "name": "Vayu Drifters",
+    "institution": "VIT Bhopal University",
+    "location": "VIT Bhopal University, Bhopal-Indore Highway, Kothrikalan, Sehore, Madhya Pradesh",
+    "email": "vayudrifters@vitbhopal.ac.in",
+    "phone": "+91 70533 77000",
+    "logo": "/newlogo.png",
+    "pitchDeckPdf": "/VAYU-DRIFTERS-ENGINEERING-THE-FUTURE-OF-COLLEGIATE-RACING.pdf",
+    "socials": {
+      "instagram": "https://www.instagram.com/vayudrifters.2025?igsh=MXg4NWlmNmNwNTdpcQ==",
+      "linkedin": "https://www.linkedin.com/company/vayu-drifters/posts/"
+    },
+    "credits": "Design by Naiteek Papriwal",
+    "copyright": "© 2026 Vayu Drifters - VIT Bhopal. All rights reserved."
+  },
+  "theme": {
+    "background": "#000000",
+    "loaderBackground": "#111112",
+    "accent": "#FF4F00",
+    "accentHover": "#ff6a2a",
+    "fonts": [
+      "Montserrat",
+      "Inter",
+      "Roboto Mono"
+    ]
+  },
+  "navigation": [
+    {
+      "name": "Home",
+      "href": "/"
+    },
+    {
+      "name": "Specs",
+      "href": "/specs"
+    },
+    {
+      "name": "Departments",
+      "href": "/departments"
+    },
+    {
+      "name": "Team",
+      "href": "/team"
+    },
+    {
+      "name": "Media",
+      "href": "/media"
+    }
+  ],
+  "home": {
+    "hero": {
+      "backgroundImage": "/external/hero-gokart.jpg",
+      "titleLine1": "GO KART",
+      "titleLine2": "RACING TEAM",
+      "tagline": "Drift into the thrill and future engineering excellence",
+      "ctaLabel": "JOIN TEAM",
+      "ctaOldHref": "https://forms.gle/NnNb5UiYLnRpMz7W9",
+      "ctaNewRoute": "/apply"
+    },
+    "about": {
+      "subtitle": "Fueling Innovation, Engineering Excellence",
+      "pillars": [
+        {
+          "title": "Our Mission",
+          "description": "To design and build high-performance racing vehicles that push the boundaries of engineering innovation while fostering a culture of excellence and teamwork."
+        },
+        {
+          "title": "Our Vision",
+          "description": "To establish Vayu Drifters as a leading force in collegiate motorsports, inspiring the next generation of automotive engineers and racing enthusiasts."
+        },
+        {
+          "title": "Our Goal",
+          "description": "To compete at the highest level in go kart student competitions, showcasing cutting-edge technology and unmatched performance on the track."
+        }
+      ],
+      "metrics": [
+        {
+          "number": "45+",
+          "label": "Team Members"
+        },
+        {
+          "number": "150+",
+          "label": "Simulation Runs"
+        },
+        {
+          "number": "1000+",
+          "label": "Man Hours"
+        }
+      ]
+    },
+    "kart3d": {
+      "fbxModel": "/gokartmodel.fbx",
+      "specs": [
+        {
+          "label": "Engine",
+          "value": "165cc 4-Stroke",
+          "detail": "Peak Power: 30 HP @ 12,000 RPM"
+        },
+        {
+          "label": "Top Speed",
+          "value": "120 km/h",
+          "detail": "0-100: 4.2s"
+        },
+        {
+          "label": "Chassis",
+          "value": "Tubular Steel Frame",
+          "detail": "Weight: 85kg"
+        },
+        {
+          "label": "Drivetrain",
+          "value": "Chain Drive",
+          "detail": "Ratio: 12:72"
+        }
+      ]
+    },
+    "departmentsOverview": {
+      "technical": [
+        "Powertrain",
+        "CAD & CAE",
+        "Rollcage",
+        "Vehicle Dynamic",
+        "Electronics & Innovation",
+        "Inventory & Fabrication"
+      ],
+      "nonTechnical": [
+        "Sales, PR & Outreach",
+        "Graphic Designing",
+        "Media & Marketing",
+        "Finance",
+        "Documentation"
+      ]
+    },
+    "timeline": [
+      {
+        "year": "2024",
+        "title": "Team Founded",
+        "description": "Vayu Drifters established",
+        "status": "completed"
+      },
+      {
+        "year": "2025",
+        "title": "CV Go Kart Launch",
+        "description": "Successfully launched our Combustion Vehicle (CV) go kart",
+        "status": "completed"
+      },
+      {
+        "year": "2026",
+        "title": "EV Go Kart Launch",
+        "description": "Launching our first Electric Vehicle (EV) go kart",
+        "status": "planned"
+      }
+    ],
+    "timelineStats": [
+      {
+        "value": "3",
+        "label": "Years Active"
+      },
+      {
+        "value": "1000+",
+        "label": "Man Hours"
+      },
+      {
+        "value": "45+",
+        "label": "Team Members"
+      },
+      {
+        "value": "150+",
+        "label": "Simulation Runs"
+      }
+    ]
+  },
+  "departmentsPage": [
+    {
+      "name": "Mechanical Engineering",
+      "description": "Design, fabrication, and optimization of chassis, suspension, and structural components.",
+      "roles": [
+        "Chassis Design & CAD",
+        "Suspension System",
+        "Ergonomics & Driver Safety",
+        "Rollcage Fabrication",
+        "Material Selection & Testing"
+      ]
+    },
+    {
+      "name": "Powertrain",
+      "description": "Engine performance, transmission systems, and power delivery optimization.",
+      "roles": [
+        "Engine Tuning & Calibration",
+        "Fuel System Design",
+        "CVT Optimization",
+        "Exhaust System Design",
+        "Dyno Testing & Analysis"
+      ]
+    },
+    {
+      "name": "Electronics & DAE",
+      "description": "Data acquisition, telemetry systems, and electronic control units.",
+      "roles": [
+        "Sensor Integration",
+        "ECU Programming",
+        "Telemetry Systems",
+        "Data Analysis",
+        "Wiring Harness Design"
+      ]
+    },
+    {
+      "name": "Vehicle Dynamics",
+      "description": "Testing, validation, and performance optimization of the complete vehicle system.",
+      "roles": [
+        "Testing & Validation",
+        "Aerodynamics Analysis",
+        "Tire Performance Testing",
+        "Weight Distribution",
+        "Lap Time Optimization"
+      ]
+    },
+    {
+      "name": "Management",
+      "description": "Team coordination, finance, documentation, and competition logistics.",
+      "roles": [
+        "Project Management",
+        "Budget & Finance",
+        "Documentation & Reports",
+        "Competition Registration",
+        "Team Coordination"
+      ]
+    },
+    {
+      "name": "Marketing & Media",
+      "description": "Brand building, social media, sponsorship outreach, and public relations.",
+      "roles": [
+        "Social Media Management",
+        "Sponsorship Proposals",
+        "Event Photography/Videography",
+        "Content Creation",
+        "Brand Development"
+      ]
+    }
+  ],
+  "specsPage": {
+    "rotorFbx": "/rotor plate 12.fbx",
+    "chassisFbx": "/ikr2025.fbx",
+    "engineFbx": "/engine.fbx",
+    "braking": [
+      {
+        "label": "Braking Distance",
+        "value": "3 meters @80kmph"
+      },
+      {
+        "label": "Rear Brakes",
+        "value": "Hydraulic Disc (180 mm)"
+      },
+      {
+        "label": "Brake Lines",
+        "value": "Stainless Steel Braided"
+      },
+      {
+        "label": "Master Cylinder",
+        "value": "Dual Circuit 0.7\""
+      }
+    ],
+    "chassis": [
+      {
+        "label": "Frame Material",
+        "value": "Chromoly Steel Tubing"
+      },
+      {
+        "label": "Wheelbase",
+        "value": "1050 mm"
+      },
+      {
+        "label": "Torsional Rigidity",
+        "value": "Optimized Flex profile"
+      },
+      {
+        "label": "Mounting Points",
+        "value": "CNC Machined Aluminum"
+      }
+    ],
+    "engine": [
+      {
+        "label": "Model",
+        "value": "Hero Xtreme 160R 4V"
+      },
+      {
+        "label": "Type",
+        "value": "4 Stroke, Air-Oil Cooled, 4 Valve"
+      },
+      {
+        "label": "Displacement",
+        "value": "163.2 cc"
+      },
+      {
+        "label": "Max Power",
+        "value": "16.9 PS @ 8,500 rpm"
+      },
+      {
+        "label": "Max Torque",
+        "value": "14.6 Nm @ 6,500 rpm"
+      },
+      {
+        "label": "Transmission",
+        "value": "5-speed manual"
+      }
+    ]
+  },
+  "teamPage": [
+    {
+      "name": "Dr. Pushpdant Jain",
+      "role": "Faculty Advisor",
+      "image": "/Pushpdantjain.png",
+      "linkedin": "https://www.linkedin.com/in/dr-pushpdant-jain-02241711/",
+      "featuredOnHome": false
+    },
+    {
+      "name": "Dr. Shiv Manjree",
+      "role": "Faculty Advisor",
+      "image": "/shivmanjree.png",
+      "linkedin": "https://www.linkedin.com/in/dr-shiv-manjaree-gopaliya-143839184/",
+      "featuredOnHome": false
+    },
+    {
+      "name": "Pardeep Kumar",
+      "role": "Founder",
+      "image": "/pardeepupdated2.png",
+      "linkedin": "https://www.linkedin.com/in/pardeep-kumar-454223251/",
+      "featuredOnHome": true
+    },
+    {
+      "name": "Pooja Prajapati",
+      "role": "Senior Advisor",
+      "image": "/pooja prajapati .png",
+      "linkedin": "https://www.linkedin.com/in/pooja-prajapati-02ab55251/",
+      "featuredOnHome": true
+    },
+    {
+      "name": "Akhiranandan Yadav",
+      "role": "Head of CAD & CAE",
+      "image": "/Akhiranandan.png",
+      "linkedin": "https://www.linkedin.com/in/akhiranandhan-yadav-sagni/",
+      "featuredOnHome": false
+    },
+    {
+      "name": "Nikhil Kumar",
+      "role": "Senior Advisor",
+      "image": "/Nikhilkumar.png",
+      "linkedin": "#",
+      "featuredOnHome": false
+    },
+    {
+      "name": "Riya Verma",
+      "role": "Captain",
+      "image": "/Riyaupdated.jpeg",
+      "linkedin": "https://www.linkedin.com/in/riya-verma-427709285/",
+      "featuredOnHome": true
+    },
+    {
+      "name": "Pushpak Chanda",
+      "role": "Senior Advisor & Vice Captain",
+      "image": "/pushpakupdated.jpg",
+      "linkedin": "https://www.linkedin.com/in/pushpak-chanda-6a880028b/",
+      "featuredOnHome": true
+    },
+    {
+      "name": "Rishav Kumar",
+      "role": "General Manager",
+      "image": "/rishab.png",
+      "linkedin": "#",
+      "featuredOnHome": false
+    }
+  ],
+  "mediaPage": [
+    {
+      "id": 1,
+      "url": "/Media/IMG_5300.jpg",
+      "caption": "Team Collaboration",
+      "size": "large"
+    },
+    {
+      "id": 3,
+      "url": "/Media/IMG_5622.JPG",
+      "caption": "Track Day",
+      "size": "small"
+    },
+    {
+      "id": 4,
+      "url": "/Media/IMG_5638.PNG",
+      "caption": "Vayu Drifters Team",
+      "size": "large"
+    },
+    {
+      "id": 6,
+      "url": "/Media/DSC_0370.JPG",
+      "caption": "Engineering Details",
+      "size": "small"
+    },
+    {
+      "id": 7,
+      "url": "/Media/DSC_0540.JPG",
+      "caption": "Behind The Scenes",
+      "size": "small"
+    },
+    {
+      "id": 8,
+      "url": "/Media/IMG_9496.jpg",
+      "caption": "Speed Testing",
+      "size": "large"
+    }
+  ],
+  "recruitmentCtaAudit": {
+    "externalGoogleFormUrl": "https://forms.gle/NnNb5UiYLnRpMz7W9",
+    "occurrencesInBundle": 4,
+    "bundleOffsets": [
+      510697,
+      1512384,
+      1542127,
+      1547737
+    ],
+    "locations": [
+      "Home Hero ('JOIN TEAM')",
+      "Home Departments Overview ('JOIN A DEPARTMENT')",
+      "Departments Page ('JOIN A DEPARTMENT')",
+      "Team Page ('APPLY NOW' — currently notes 'use @vitbhopal.ac.in gmail to access')"
+    ],
+    "targetInternalRoute": "/apply"
+  },
+  "teamPortalDepartments": [
+    "Corporate",
+    "Combustion Vehicle (CV)",
+    "Electric Vehicle (EV)"
+  ]
+}
