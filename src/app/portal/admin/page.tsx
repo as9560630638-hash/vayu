@@ -150,9 +150,10 @@ type RosterEntry = {
   attendancePct14d: number;
   todayPresent: boolean;
   todayOverridden: boolean;
+  todaySessionType?: string;
   defaultPresent: boolean;
   lastPresentDate: string | null;
-  history14d?: Array<{ date: string; present: boolean; overridden: boolean }>;
+  history14d?: Array<{ date: string; present: boolean; overridden: boolean; sessionType?: string }>;
 };
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -219,6 +220,7 @@ export default function AdminPortal() {
   const [adminData, setAdminData] = useState<AdminData | null>(null);
   const [roster, setRoster] = useState<RosterEntry[]>([]);
   const [attendanceDate, setAttendanceDate] = useState(todayIST());
+  const [sessionType, setSessionType] = useState<"MEETING" | "WORKSHOP" | "TRACK">("MEETING");
   const [loading, setLoading] = useState(true);
   const [togglingId, setTogglingId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<TabId>("overview");
@@ -315,7 +317,7 @@ export default function AdminPortal() {
       const res = await fetch("/api/attendance", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId, date: attendanceDate, present }),
+        body: JSON.stringify({ userId, date: attendanceDate, present, sessionType }),
       });
       if (res.ok) {
         const json = await res.json();
@@ -761,6 +763,26 @@ export default function AdminPortal() {
                 >
                   Today
                 </button>
+                <div className="flex items-center ml-2" style={{ border: "1px solid var(--gray-3)" }} role="group" aria-label="Session Type">
+                  {(["MEETING", "WORKSHOP", "TRACK"] as const).map((st) => {
+                    const active = sessionType === st;
+                    return (
+                      <button
+                        key={st}
+                        type="button"
+                        onClick={() => setSessionType(st)}
+                        className="font-mono-tech text-[0.65rem] uppercase tracking-wider px-2.5 py-1.5 transition-colors"
+                        style={{
+                          background: active ? "#FF4F00" : "transparent",
+                          color: active ? "#FFFFFF" : "var(--gray-2)",
+                          fontWeight: active ? 700 : 400,
+                        }}
+                      >
+                        {st}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
 
@@ -802,9 +824,23 @@ export default function AdminPortal() {
                         </td>
                         <td className="font-mono-tech text-xs" style={{ color: "var(--gray-1)" }}>{m.presentDays14d}/14</td>
                         <td>
-                          <span className={m.todayPresent ? "vd-badge vd-badge-green" : "vd-badge vd-badge-gray"}>
-                            {m.todayPresent ? "PRESENT" : "ABSENT"}
-                          </span>
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className={m.todayPresent ? "vd-badge vd-badge-green" : "vd-badge vd-badge-gray"}>
+                              {m.todayPresent ? "PRESENT" : "ABSENT"}
+                            </span>
+                            {m.todayOverridden && m.todaySessionType && (
+                              <span
+                                className="font-mono-tech text-[0.55rem] uppercase tracking-wider px-1.5 py-0.5"
+                                style={{
+                                  border: "1px solid rgba(255,79,0,0.4)",
+                                  color: "#FF4F00",
+                                  background: "rgba(255,79,0,0.08)",
+                                }}
+                              >
+                                {m.todaySessionType}
+                              </span>
+                            )}
+                          </div>
                         </td>
                         <td>
                           <AttendanceSlider
