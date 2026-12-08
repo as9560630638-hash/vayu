@@ -21,6 +21,7 @@ import {
   Paperclip,
   Plus,
   RefreshCw,
+  Send,
   Shield,
   Star,
   Ticket,
@@ -277,6 +278,12 @@ export default function AdminPortal() {
   const [lpForm, setLpForm] = useState({ vehicleId: "", partName: "", category: "", quantity: "1", cost: "", vendor: "" });
   const [lpSaving, setLpSaving] = useState(false);
 
+  // Raise ticket (admin)
+  const [showRaiseTicket, setShowRaiseTicket] = useState(false);
+  const [rtForm, setRtForm] = useState({ title: "", whatNeeded: "", whyNeeded: "", division: "CV", amount: "" });
+  const [rtSaving, setRtSaving] = useState(false);
+  const [rtError, setRtError] = useState("");
+
   // T22: Tasks
   const [tasks, setTasks] = useState<Task[]>([]);
   const [taskFilter, setTaskFilter] = useState<"ALL" | "PENDING" | "OVERDUE" | "DONE">("ALL");
@@ -495,6 +502,27 @@ export default function AdminPortal() {
       setCvError(data.error ?? "Failed to create vehicle");
     }
     setCvSaving(false);
+  };
+
+  const handleRaiseTicket = async () => {
+    if (!rtForm.title.trim() || !rtForm.whatNeeded.trim() || !rtForm.whyNeeded.trim() || !Number(rtForm.amount)) {
+      setRtError("All fields are required."); return;
+    }
+    setRtSaving(true); setRtError("");
+    const res = await fetch("/api/tickets", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title: rtForm.title.trim(), whatNeeded: rtForm.whatNeeded.trim(), whyNeeded: rtForm.whyNeeded.trim(), division: rtForm.division, amount: Number(rtForm.amount) }),
+    });
+    if (res.ok) {
+      await fetchAdminData();
+      setShowRaiseTicket(false);
+      setRtForm({ title: "", whatNeeded: "", whyNeeded: "", division: "CV", amount: "" });
+    } else {
+      const j = await res.json();
+      setRtError(j.error || "Failed to raise ticket");
+    }
+    setRtSaving(false);
   };
 
   const handleLinkTicketToPart = async () => {
@@ -1351,10 +1379,44 @@ export default function AdminPortal() {
         {/* ═══ TICKETS ═════════════════════════════════════════════════════════ */}
         {activeTab === "tickets" && (
           <div className="space-y-5">
-            <div>
-              <div className="vd-eyebrow mb-1">Procurement</div>
-              <h2 className="vd-heading text-2xl">Funding Tickets</h2>
+            <div className="flex items-center justify-between flex-wrap gap-4">
+              <div>
+                <div className="vd-eyebrow mb-1">Procurement</div>
+                <h2 className="vd-heading text-2xl">Funding Tickets</h2>
+              </div>
+              <button
+                onClick={() => { setShowRaiseTicket(v => !v); setRtError(""); }}
+                className="vd-btn vd-btn-primary vd-btn-sm flex items-center gap-2"
+              >
+                <Plus className="w-3.5 h-3.5" />{showRaiseTicket ? "Cancel" : "New Ticket"}
+              </button>
             </div>
+
+            {showRaiseTicket && (
+              <div className="vd-card p-5 space-y-4">
+                <div className="vd-eyebrow text-[0.55rem]">Raise Funding Ticket</div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <input value={rtForm.title} onChange={e => setRtForm(f => ({ ...f, title: e.target.value }))} placeholder="Title *" className="vd-input sm:col-span-2" />
+                  <textarea value={rtForm.whatNeeded} onChange={e => setRtForm(f => ({ ...f, whatNeeded: e.target.value }))} placeholder="What is needed? *" rows={2} className="vd-input resize-none" />
+                  <textarea value={rtForm.whyNeeded} onChange={e => setRtForm(f => ({ ...f, whyNeeded: e.target.value }))} placeholder="Why is it needed? *" rows={2} className="vd-input resize-none" />
+                  <select value={rtForm.division} onChange={e => setRtForm(f => ({ ...f, division: e.target.value }))} className="vd-select">
+                    <option value="CV">Combustion Vehicle (CV)</option>
+                    <option value="EV">Electric Vehicle (EV)</option>
+                    <option value="Corporate">Corporate</option>
+                  </select>
+                  <input type="number" value={rtForm.amount} onChange={e => setRtForm(f => ({ ...f, amount: e.target.value }))} placeholder="Amount (₹) *" className="vd-input" />
+                </div>
+                {rtError && <p className="font-mono-tech text-[0.65rem]" style={{ color: "#f87171" }}>{rtError}</p>}
+                <button
+                  onClick={handleRaiseTicket}
+                  disabled={rtSaving}
+                  className="vd-btn vd-btn-primary vd-btn-sm flex items-center gap-2 disabled:opacity-60"
+                >
+                  {rtSaving ? <><div className="vd-spinner vd-spinner-sm" /> Raising…</> : <><Send className="w-3.5 h-3.5" /> Raise Ticket</>}
+                </button>
+              </div>
+            )}
+
             <div className="vd-card overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="vd-table">
