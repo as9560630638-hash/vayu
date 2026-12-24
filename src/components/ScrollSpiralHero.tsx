@@ -34,7 +34,7 @@ type Props = {
 };
 
 const RING_RADIUS       = 440;   // cylinder radius around the car
-const HELIX_PITCH       = 42;    // vertical step per card — slinky height variation
+const HELIX_PITCH       = 22;    // subtle slinky — cards cluster around the tire band
 const TOTAL_ROTATION    = Math.PI * 2;
 const WHEEL_SENSITIVITY = 1400;
 
@@ -386,7 +386,7 @@ export default function ScrollSpiralHero({
         <div
           ref={backLayerRef}
           className="vd-spiral-root"
-          style={{ top: "66%", left: "50%", width: 0, height: 0, zIndex: 1 }}
+          style={{ top: "60%", left: "50%", width: 0, height: 0, zIndex: 1 }}
           aria-hidden
         >
           {cards.map((card, i) => (
@@ -406,7 +406,7 @@ export default function ScrollSpiralHero({
         <div
           ref={spiralLayerRef}
           className="vd-spiral-root"
-          style={{ top: "66%", left: "50%", width: 0, height: 0, zIndex: 20 }}
+          style={{ top: "60%", left: "50%", width: 0, height: 0, zIndex: 20 }}
         >
           {cards.map((card, i) => (
             <SpiralCardShell key={`front-${i}`} card={card} interactive />
