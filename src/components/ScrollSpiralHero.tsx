@@ -33,9 +33,9 @@ type Props = {
   wordmarkPixel: string;
 };
 
-const RING_RADIUS       = 484;
-const HELIX_PITCH       = 12;    // tight helix → visible cards form ONE continuous arc, not two rows
-const CLIMB_DISTANCE    = 80;    // subtle climb — no more cards flying into the sky
+const RING_RADIUS       = 400;
+const HELIX_PITCH       = 0;     // FLAT horizontal ellipse per reference drawing — no helix
+const CLIMB_DISTANCE    = 60;
 const TOTAL_ROTATION    = Math.PI * 2;
 const WHEEL_SENSITIVITY = 1400;
 // Starting angular offset — picks which card index sits at front-center on
@@ -100,8 +100,8 @@ export default function ScrollSpiralHero({
 }: Props) {
   const containerRef    = useRef<HTMLDivElement | null>(null);
   const canvasHostRef   = useRef<HTMLDivElement | null>(null);
-  const spiralLayerRef  = useRef<HTMLDivElement | null>(null);   // FRONT layer (above canvas)
-  const backLayerRef    = useRef<HTMLDivElement | null>(null);   // BACK layer (below canvas)
+  const spiralLayerRef  = useRef<HTMLDivElement | null>(null);   // FRONT DOM layer (above canvas)
+  const backLayerRef    = useRef<HTMLDivElement | null>(null);   // BACK DOM layer (below canvas)
   const modelWrapRef    = useRef<THREE.Object3D | null>(null);
   const rotationRef     = useRef(0);
   const progressRef     = useRef(0);
@@ -110,8 +110,6 @@ export default function ScrollSpiralHero({
   useEffect(() => {
     const applyCardTransforms = () => {
       const theta  = rotationRef.current;
-      // The whole slinky PHYSICALLY CLIMBS UP as scroll progresses, instead of
-      // just rotating in place. Scroll 0 → cards under car; scroll 1 → cards above.
       const climbY = -(progressRef.current * CLIMB_DISTANCE);
       const front  = spiralLayerRef.current;
       const back   = backLayerRef.current;
@@ -121,30 +119,31 @@ export default function ScrollSpiralHero({
       const backNodes  = back.children;
 
       for (let i = 0; i < n; i++) {
+        // ─── One mathematical helix (HELIX_PITCH=0 → flat horizontal ring) ───
         const baseAngle = (i / n) * Math.PI * 2;
         const baseY = -((i - (n - 1) / 2) * HELIX_PITCH);
         const angle = baseAngle + theta + INITIAL_RING_OFFSET;
         const x = Math.cos(angle) * RING_RADIUS;
         const z = Math.sin(angle) * RING_RADIUS;
-        const y = baseY + climbY;   // helix height + global climb
+        const y = baseY + climbY;
         const nz = z / RING_RADIUS;
         const billboardY = Math.PI / 2 - angle;
-        const transform = `translate(-50%, -50%) translate3d(${x}px, ${y}px, ${z}px) rotateY(${billboardY}rad)`;
+        const transform =
+          `translate(-50%, -50%) translate3d(${x}px, ${y}px, ${z}px) rotateY(${billboardY}rad)`;
 
+        // ─── TWO DOM LAYERS, same transform in both. The car sits between
+        // them in DOM, so the opaque car pixels naturally occlude whichever
+        // half of the ring is behind the car. Smooth linear crossfade at nz=0
+        // so the ring reads as ONE continuous mathematical ellipse. ───
         const frontEl = frontNodes[i] as HTMLElement | undefined;
         const backEl  = backNodes[i]  as HTMLElement | undefined;
 
-        // Smoother bands — reduce the hidden gap between back & front layers
-        const FRONT_MIN = 0.08;
-        const BACK_MIN  = -0.08;
-
         if (frontEl) {
           frontEl.style.transform = transform;
-          if (nz > FRONT_MIN) {
-            const k = (nz - FRONT_MIN) / (1 - FRONT_MIN); // 0..1
-            frontEl.style.opacity       = String(0.65 + k * 0.35);
+          if (nz >= 0) {
+            frontEl.style.opacity       = String(0.55 + nz * 0.45);
             frontEl.style.filter        = "none";
-            frontEl.style.pointerEvents = nz > 0.4 ? "auto" : "none";
+            frontEl.style.pointerEvents = nz > 0.25 ? "auto" : "none";
           } else {
             frontEl.style.opacity       = "0";
             frontEl.style.pointerEvents = "none";
@@ -152,10 +151,10 @@ export default function ScrollSpiralHero({
         }
         if (backEl) {
           backEl.style.transform = transform;
-          if (nz < BACK_MIN) {
-            const k = (BACK_MIN - nz) / (1 + BACK_MIN); // 0..1 as nz goes from BACK_MIN→-1
-            backEl.style.opacity       = String(0.32 - k * 0.14);
-            backEl.style.filter        = `blur(${1 + k * 1.4}px)`;
+          if (nz < 0) {
+            const k = -nz; // 0..1 as nz goes from 0 to -1
+            backEl.style.opacity       = String(0.55 - k * 0.3);
+            backEl.style.filter        = `blur(${k * 1.4}px)`;
             backEl.style.pointerEvents = "none";
           } else {
             backEl.style.opacity       = "0";
@@ -412,35 +411,48 @@ export default function ScrollSpiralHero({
           </div>
         </div>
 
-        {/* ── BACK layer — cards behind the car, UNDER the canvas ── */}
+        {/*
+          ── HERO VISUAL GROUP ──
+          Wraps the back cards, WebGL canvas, and front cards so they can be
+          scaled & translated as a single unit without affecting the wordmark.
+          scale(0.9) = −10% as requested. translateY pushes the group UP a bit.
+        */}
         <div
-          ref={backLayerRef}
-          className="vd-spiral-root"
-          style={{ top: "76%", left: "50%", width: 0, height: 0, zIndex: 1 }}
-          aria-hidden
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            transform: "translateY(-4%) scale(0.9)",
+            transformOrigin: "center center",
+            zIndex: 1,
+          }}
         >
-          {cards.map((card, i) => (
-            <SpiralCardShell key={`back-${i}`} card={card} interactive={false} />
-          ))}
-        </div>
+          {/* back cards, canvas, front cards all inherit the group transform */}
+          <div
+            ref={backLayerRef}
+            className="vd-spiral-root pointer-events-auto"
+            style={{ top: "50%", left: "50%", width: 0, height: 0, zIndex: 1 }}
+            aria-hidden
+          >
+            {cards.map((card, i) => (
+              <SpiralCardShell key={`back-${i}`} card={card} interactive={false} />
+            ))}
+          </div>
 
-        {/* ── Three.js canvas (opaque car pixels occlude the back layer) ── */}
-        <div
-          ref={canvasHostRef}
-          className="absolute inset-0 w-full h-full"
-          style={{ zIndex: 10 }}
-          aria-label="Interactive 3D vehicle model"
-        />
+          <div
+            ref={canvasHostRef}
+            className="absolute inset-0 w-full h-full"
+            style={{ zIndex: 10 }}
+            aria-label="Interactive 3D vehicle model"
+          />
 
-        {/* ── FRONT layer — cards in front of the car, ABOVE the canvas ── */}
-        <div
-          ref={spiralLayerRef}
-          className="vd-spiral-root"
-          style={{ top: "76%", left: "50%", width: 0, height: 0, zIndex: 20 }}
-        >
-          {cards.map((card, i) => (
-            <SpiralCardShell key={`front-${i}`} card={card} interactive />
-          ))}
+          <div
+            ref={spiralLayerRef}
+            className="vd-spiral-root pointer-events-auto"
+            style={{ top: "50%", left: "50%", width: 0, height: 0, zIndex: 20 }}
+          >
+            {cards.map((card, i) => (
+              <SpiralCardShell key={`front-${i}`} card={card} interactive />
+            ))}
+          </div>
         </div>
       </div>
     </section>
