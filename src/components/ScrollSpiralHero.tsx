@@ -33,9 +33,9 @@ type Props = {
   wordmarkPixel: string;
 };
 
-const RING_RADIUS       = 484;   // +10% spacing per request
-const HELIX_PITCH       = 24;    // +10% spacing
-const CLIMB_DISTANCE    = 420;   // slinky PHYSICALLY CLIMBS up by this many px per full scroll
+const RING_RADIUS       = 484;
+const HELIX_PITCH       = 12;    // tight helix → visible cards form ONE continuous arc, not two rows
+const CLIMB_DISTANCE    = 80;    // subtle climb — no more cards flying into the sky
 const TOTAL_ROTATION    = Math.PI * 2;
 const WHEEL_SENSITIVITY = 1400;
 // Starting angular offset — picks which card index sits at front-center on
@@ -261,11 +261,12 @@ export default function ScrollSpiralHero({
     // floor will show a blurred (roughness-softened) reflection of the car
     // — exactly the "marble / polished tile" look. Zero black-horizon risk
     // because the plane itself is always warm.
+    // Pure matte warm floor — no metallic mirror to catch "empty sky" as black
     const floorMat = new THREE.MeshStandardMaterial({
       color: 0xf2f0ea,
-      roughness: 0.38,       // gloss but not a mirror — marble-like
-      metalness: 0.55,       // enables env-map reflection of the car
-      envMapIntensity: 0.9,
+      roughness: 0.92,
+      metalness: 0.0,
+      envMapIntensity: 0.15,
     });
     const floor = new THREE.Mesh(new THREE.CircleGeometry(24, 96), floorMat);
     floor.rotation.x = -Math.PI / 2;
@@ -320,13 +321,15 @@ export default function ScrollSpiralHero({
         const size   = new THREE.Vector3(); box.getSize(size);
         const center = new THREE.Vector3(); box.getCenter(center);
         const maxDim = Math.max(size.x, size.y, size.z) || 1;
-        const scale  = 2.51 / maxDim;  // -5% more from 2.64
+        const scale  = 2.5 / maxDim;   // +5% per request
         obj.position.sub(center);
         const wrap = new THREE.Group();
         wrap.add(obj);
         wrap.scale.setScalar(scale);
-        wrap.position.y = 0.18;  // push the car up a bit
-        wrap.rotation.y = Math.PI * 0.75; // front-right 3/4 hero angle
+        // Pull down ~10% of the model's scaled height so the car sits lower in frame
+        const scaledHeight = size.y * scale;
+        wrap.position.y = -0.1 * scaledHeight;
+        wrap.rotation.y = -Math.PI * 0.75; // front-right 3/4 hero angle
         scene.add(wrap);
         modelWrapRef.current = wrap;
       },
@@ -355,7 +358,7 @@ export default function ScrollSpiralHero({
       if (cancelled) return;
       animId = requestAnimationFrame(tick);
       if (modelWrapRef.current) {
-        modelWrapRef.current.rotation.y = Math.PI * 0.75 + rotationRef.current;
+        modelWrapRef.current.rotation.y = -Math.PI * 0.75 + rotationRef.current;
       }
       renderer.render(scene, camera);
     };
@@ -413,7 +416,7 @@ export default function ScrollSpiralHero({
         <div
           ref={backLayerRef}
           className="vd-spiral-root"
-          style={{ top: "72%", left: "50%", width: 0, height: 0, zIndex: 1 }}
+          style={{ top: "76%", left: "50%", width: 0, height: 0, zIndex: 1 }}
           aria-hidden
         >
           {cards.map((card, i) => (
@@ -433,7 +436,7 @@ export default function ScrollSpiralHero({
         <div
           ref={spiralLayerRef}
           className="vd-spiral-root"
-          style={{ top: "72%", left: "50%", width: 0, height: 0, zIndex: 20 }}
+          style={{ top: "76%", left: "50%", width: 0, height: 0, zIndex: 20 }}
         >
           {cards.map((card, i) => (
             <SpiralCardShell key={`front-${i}`} card={card} interactive />
