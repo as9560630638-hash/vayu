@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Montserrat, Roboto_Mono } from "next/font/google";
+import { Inter, Montserrat, Roboto_Mono, Pixelify_Sans } from "next/font/google";
 import "./globals.css";
 
 const montserrat = Montserrat({
@@ -21,6 +21,12 @@ const robotoMono = Roboto_Mono({
   weight: ["400", "500", "700"],
 });
 
+const pixelify = Pixelify_Sans({
+  variable: "--font-pixel",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+});
+
 export const metadata: Metadata = {
   title: "Vayu Drifters — Go Kart Racing Team | VIT Bhopal",
   description:
@@ -38,9 +44,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${montserrat.variable} ${inter.variable} ${robotoMono.variable} h-full antialiased`}
+      className={`${montserrat.variable} ${inter.variable} ${robotoMono.variable} ${pixelify.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-black text-white flex flex-col selection:bg-[#FF4F00] selection:text-white">
+      <body className="min-h-full flex flex-col selection:bg-[#FF4F00] selection:text-white">
         {children}
       </body>
     </html>
