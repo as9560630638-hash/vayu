@@ -73,17 +73,30 @@ export default function ScrollSpiralHero({
         // We want normal = (cos angle, 0, sin angle) → θ = π/2 - angle.
         const billboardY = Math.PI / 2 - angle;
 
-        // Only ~3 front cards visible at once (strict front-half cutoff)
-        if (nz < Z_VISIBILITY) {
-          el.style.opacity       = "0";
+        // Three-tier visibility — BACK cards go BEHIND the car via z-index
+        if (nz < -0.25) {
+          // Clearly behind the car — dim, blurred, placed UNDER the WebGL canvas
+          const dim = Math.max(0, (nz + 0.6) / 0.35); // 0..1 as nz goes from -0.6 to -0.25
+          el.style.opacity       = String(0.08 + dim * 0.15);
+          el.style.filter        = "blur(2.5px)";
           el.style.pointerEvents = "none";
+          el.style.zIndex        = "5";                // < canvas (which sits at 10)
+        } else if (nz < Z_VISIBILITY) {
+          // Edge / side — half visible, no interaction
+          const k = (nz + 0.25) / (Z_VISIBILITY + 0.25);
+          el.style.opacity       = String(0.18 + k * 0.4);
+          el.style.filter        = `blur(${(1 - k) * 1.5}px)`;
+          el.style.pointerEvents = nz > 0.2 ? "auto" : "none";
+          el.style.zIndex        = String(20 + Math.round(nz * 20));
         } else {
+          // Front — crisp, interactive, above canvas
           const k = (nz - Z_VISIBILITY) / (1 - Z_VISIBILITY);
-          el.style.opacity       = String(0.4 + k * 0.6);
+          el.style.opacity       = String(0.55 + k * 0.45);
+          el.style.filter        = "none";
           el.style.pointerEvents = "auto";
+          el.style.zIndex        = String(100 + Math.round(k * 50));
         }
         el.style.transform = `translate(-50%, -50%) translate3d(${x}px, 0px, ${z}px) rotateY(${billboardY}rad)`;
-        el.style.zIndex    = String(Math.round(nz * 100) + 100);
       }
     };
     applyCardTransforms();
@@ -237,7 +250,7 @@ export default function ScrollSpiralHero({
         const size   = new THREE.Vector3(); box.getSize(size);
         const center = new THREE.Vector3(); box.getCenter(center);
         const maxDim = Math.max(size.x, size.y, size.z) || 1;
-        const scale  = 3.3 / maxDim;
+        const scale  = 2.64 / maxDim;  // -20% from 3.3
         obj.position.sub(center);
         const wrap = new THREE.Group();
         wrap.add(obj);
@@ -323,10 +336,12 @@ export default function ScrollSpiralHero({
         />
 
         {/* ── Liquid-glass spiral card ring ── */}
+        {/* Note: NO z-index on spiral-root → children's per-card z-index competes
+            directly with the canvas layer, so back cards can render behind the car */}
         <div
           ref={spiralLayerRef}
           className="vd-spiral-root"
-          style={{ top: "66%", left: "50%", width: 0, height: 0, zIndex: 20 }}
+          style={{ top: "66%", left: "50%", width: 0, height: 0 }}
         >
           {cards.map((card, i) => {
             const Icon = ICONS[card.icon] ?? CircleDot;

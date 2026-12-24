@@ -76,6 +76,7 @@ export default function HomePage() {
 
       {/* ── ABOUT ──────────────────────────────────────────────────────── */}
       <section
+        id="about"
         className="vd-section"
         style={{
           borderBottom: "1px solid var(--line)",
@@ -192,6 +193,7 @@ export default function HomePage() {
 
       {/* ── KART SPECS ─────────────────────────────────────────────────── */}
       <section
+        id="specs"
         className="vd-section"
         style={{
           background: "var(--surface)",
@@ -299,6 +301,7 @@ export default function HomePage() {
 
       {/* ── FEATURED TEAM ──────────────────────────────────────────────── */}
       <section
+        id="team"
         className="vd-section"
         style={{
           borderBottom: "1px solid var(--line)",
