@@ -33,11 +33,9 @@ type Props = {
   wordmarkPixel: string;
 };
 
-const RING_RADIUS       = 520;   // wider — cards orbit OUTSIDE the vehicle silhouette
-const HELIX_PITCH       = 54;    // slightly bigger vertical step for continuous spiral
-const CLIMB_DISTANCE    = 260;
-const TOTAL_ROTATION    = Math.PI * 1.6;
-const FRONT_THRESHOLD   = 0.48;
+const RING_RADIUS       = 440;   // horizontal cylinder radius around the car
+const TOTAL_ROTATION    = Math.PI * 2;
+const Z_VISIBILITY      = 0.55;
 const WHEEL_SENSITIVITY = 1400;
 
 export default function ScrollSpiralHero({
@@ -57,35 +55,35 @@ export default function ScrollSpiralHero({
   useEffect(() => {
     const applyCardTransforms = () => {
       const theta = rotationRef.current;
-      const climb = progressRef.current * CLIMB_DISTANCE;
       const layer = spiralLayerRef.current;
       if (!layer) return;
       const nodes = layer.children;
       const n = cards.length;
       for (let i = 0; i < nodes.length && i < n; i++) {
         const el = nodes[i] as HTMLElement;
+        // Pure horizontal ring — all cards at same Y, evenly distributed around cylinder
         const baseAngle = (i / n) * Math.PI * 2;
-        const baseY     = (i - n / 2) * HELIX_PITCH;
         const angle = baseAngle + theta;
         const x = Math.cos(angle) * RING_RADIUS;
         const z = Math.sin(angle) * RING_RADIUS;
-        const y = baseY - climb;
-        const front = (z + RING_RADIUS) / (RING_RADIUS * 2);
+        const nz = z / RING_RADIUS; // -1 (back) to +1 (front)
 
-        let opacity: number;
-        let scale: number;
-        if (front < FRONT_THRESHOLD) {
-          opacity = 0;
-          scale   = 0.7;
+        // Billboard: card normal points radially outward from cylinder axis
+        // Local card faces +Z. rotateY(θ) → normal = (sin θ, 0, cos θ).
+        // We want normal = (cos angle, 0, sin angle) → θ = π/2 - angle.
+        const billboardY = Math.PI / 2 - angle;
+
+        // Only ~3 front cards visible at once (strict front-half cutoff)
+        if (nz < Z_VISIBILITY) {
+          el.style.opacity       = "0";
+          el.style.pointerEvents = "none";
         } else {
-          const k = (front - FRONT_THRESHOLD) / (1 - FRONT_THRESHOLD);
-          opacity = 0.45 + k * 0.55;
-          scale   = 0.88 + k * 0.12;
+          const k = (nz - Z_VISIBILITY) / (1 - Z_VISIBILITY);
+          el.style.opacity       = String(0.4 + k * 0.6);
+          el.style.pointerEvents = "auto";
         }
-        el.style.transform     = `translate(-50%, -50%) translate3d(${x}px, ${y}px, ${z}px) scale(${scale})`;
-        el.style.opacity       = String(opacity);
-        el.style.zIndex        = String(Math.round(front * 100));
-        el.style.pointerEvents = opacity < 0.1 ? "none" : "auto";
+        el.style.transform = `translate(-50%, -50%) translate3d(${x}px, 0px, ${z}px) rotateY(${billboardY}rad)`;
+        el.style.zIndex    = String(Math.round(nz * 100) + 100);
       }
     };
     applyCardTransforms();
@@ -141,10 +139,9 @@ export default function ScrollSpiralHero({
     const h = host.clientHeight || 600;
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(32, w / h, 0.1, 100);
-    // Closer camera so the vehicle is the hero of the composition
-    camera.position.set(0, 0.6, 6.2);
-    camera.lookAt(0, -0.25, 0);
+    const camera = new THREE.PerspectiveCamera(28, w / h, 0.1, 100);
+    camera.position.set(0, 0.55, 4.5);  // closer — car becomes the hero (40–50% viewport)
+    camera.lookAt(0, -0.15, 0);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -160,20 +157,39 @@ export default function ScrollSpiralHero({
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
-    // ─── Studio lights ────────────────────────────────────────────
-    scene.add(new THREE.AmbientLight(0xffffff, 0.45));
-    const key = new THREE.DirectionalLight(0xffffff, 2.8);
+    // ─── Studio lights — warm key + ORANGE RIM GLOWS ──────────────
+    scene.add(new THREE.AmbientLight(0xffffff, 0.4));
+    const key = new THREE.DirectionalLight(0xffffff, 2.6);
     key.position.set(5, 9, 6);
     scene.add(key);
-    const fill = new THREE.DirectionalLight(0xffeedd, 1.0);
+    const fill = new THREE.DirectionalLight(0xffeedd, 0.9);
     fill.position.set(-6, 3, 4);
     scene.add(fill);
-    const rim  = new THREE.DirectionalLight(0xff4f00, 1.8);
-    rim.position.set(-4, 2, -6);
-    scene.add(rim);
+    // Two orange rim lights — one back-left, one front-right — for racing hot-metal glow
+    const rimL = new THREE.DirectionalLight(0xff4f00, 2.4);
+    rimL.position.set(-5, 2, -5);
+    scene.add(rimL);
+    const rimR = new THREE.DirectionalLight(0xff6520, 1.6);
+    rimR.position.set(6, 1.5, -3);
+    scene.add(rimR);
+    // Warm orange point glow near the floor — bounces up onto the car underside
+    const underGlow = new THREE.PointLight(0xff4f00, 2.2, 6, 2);
+    underGlow.position.set(0, -0.5, 1.4);
+    scene.add(underGlow);
 
-    // ─── Shadow: soft painted blob (no hard directional shadow) ────
-    // Directional shadows on an irregular mesh look boxy — fake radial pool is cleaner.
+    // ─── Floor ──────────────────────────────────────────────────
+    const floorMat = new THREE.MeshStandardMaterial({
+      color: 0xefede6,   // matches page bg
+      roughness: 0.78,
+      metalness: 0.05,
+      envMapIntensity: 0.4,
+    });
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(5.5, 64), floorMat);
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -0.82;
+    scene.add(floor);
+
+    // ─── Shadow: soft painted blob on top of floor ─────────────
     const blobCanvas = document.createElement("canvas");
     blobCanvas.width = blobCanvas.height = 512;
     const bctx = blobCanvas.getContext("2d")!;
@@ -189,7 +205,7 @@ export default function ScrollSpiralHero({
     const blobMat = new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false });
     const blob = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 2.4), blobMat);
     blob.rotation.x = -Math.PI / 2;
-    blob.position.y = -0.81;
+    blob.position.y = -0.805;
     scene.add(blob);
 
     // ─── Load GLB ─────────────────────────────────────────────────
@@ -221,7 +237,7 @@ export default function ScrollSpiralHero({
         const size   = new THREE.Vector3(); box.getSize(size);
         const center = new THREE.Vector3(); box.getCenter(center);
         const maxDim = Math.max(size.x, size.y, size.z) || 1;
-        const scale  = 2.8 / maxDim;
+        const scale  = 3.3 / maxDim;
         obj.position.sub(center);
         const wrap = new THREE.Group();
         wrap.add(obj);
@@ -310,7 +326,7 @@ export default function ScrollSpiralHero({
         <div
           ref={spiralLayerRef}
           className="vd-spiral-root"
-          style={{ top: "56%", left: "50%", width: 0, height: 0, zIndex: 20 }}
+          style={{ top: "66%", left: "50%", width: 0, height: 0, zIndex: 20 }}
         >
           {cards.map((card, i) => {
             const Icon = ICONS[card.icon] ?? CircleDot;

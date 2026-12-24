@@ -4,6 +4,7 @@ import PublicFooter from "@/components/PublicFooter";
 import FbxViewer from "@/components/FbxViewer";
 import AnimateOnScroll from "@/components/AnimateOnScroll";
 import ScrollSpiralHero, { type SpiralCardDef } from "@/components/ScrollSpiralHero";
+import FloatingSideMenu from "@/components/FloatingSideMenu";
 import brochure from "@/data/brochure_data.json";
 import { resolveTeamImage } from "@/lib/brochureAssets";
 import { ArrowRight, Download, Lock, Zap } from "lucide-react";
@@ -28,14 +29,17 @@ export default function HomePage() {
   return (
     <div className="min-h-screen flex flex-col" style={{ background: "var(--bg)", color: "var(--ink)" }}>
       <PublicNavbar />
+      <FloatingSideMenu />
 
       {/* ── HERO — scroll-driven 3D spiral of glass cards + GLB vehicle ── */}
-      <ScrollSpiralHero
-        modelUrl="/models/batmobile.glb"
-        cards={SPIRAL_CARDS}
-        wordmarkTop="VAYU"
-        wordmarkPixel="DRIFTERS"
-      />
+      <div id="hero">
+        <ScrollSpiralHero
+          modelUrl="/models/batmobile.glb"
+          cards={SPIRAL_CARDS}
+          wordmarkTop="VAYU"
+          wordmarkPixel="DRIFTERS"
+        />
+      </div>
 
       {/* ── SHORT INTRO STRIP (bridge from hero to about) ──────────────── */}
       <section
