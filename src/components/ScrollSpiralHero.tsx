@@ -257,17 +257,37 @@ export default function ScrollSpiralHero({
     underGlow.position.set(0, -0.5, 1.4);
     scene.add(underGlow);
 
-    // ─── Floor ──────────────────────────────────────────────────
+    // ─── Floor + Car Reflection ────────────────────────────────
+    // Base floor plane in the warm page color — shows where reflection isn't
     const floorMat = new THREE.MeshStandardMaterial({
-      color: 0xefede6,   // matches page bg
-      roughness: 0.78,
+      color: 0xefede6,
+      roughness: 0.82,
       metalness: 0.05,
       envMapIntensity: 0.4,
     });
     const floor = new THREE.Mesh(new THREE.CircleGeometry(5.5, 64), floorMat);
     floor.rotation.x = -Math.PI / 2;
-    floor.position.y = -0.82;
+    floor.position.y = -0.84;  // slightly below reflector
     scene.add(floor);
+
+    // Mirror reflector just above the floor — renders the car reflected
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const reflector = new Reflector(
+      new THREE.CircleGeometry(4.6, 64),
+      {
+        textureWidth: 1024 * dpr,
+        textureHeight: 1024 * dpr,
+        color: 0x888880,       // dims the reflection
+        clipBias: 0.003,
+      }
+    );
+    reflector.rotation.x = -Math.PI / 2;
+    reflector.position.y = -0.83;
+    // Fade out the reflection so the warm floor shows through
+    (reflector.material as THREE.Material).transparent = true;
+    (reflector.material as THREE.Material).opacity = 0.42;
+    (reflector.material as THREE.Material).depthWrite = false;
+    scene.add(reflector);
 
     // ─── Shadow: soft painted blob on top of floor ─────────────
     const blobCanvas = document.createElement("canvas");
