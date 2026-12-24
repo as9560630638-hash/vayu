@@ -33,8 +33,8 @@ type Props = {
   wordmarkPixel: string;
 };
 
-const RING_RADIUS       = 340;   // smaller — cards hug the model
-const HELIX_PITCH       = 48;    // vertical step per card index
+const RING_RADIUS       = 520;   // wider — cards orbit OUTSIDE the vehicle silhouette
+const HELIX_PITCH       = 54;    // slightly bigger vertical step for continuous spiral
 const CLIMB_DISTANCE    = 260;
 const TOTAL_ROTATION    = Math.PI * 1.6;
 const FRONT_THRESHOLD   = 0.48;
@@ -152,8 +152,7 @@ export default function ScrollSpiralHero({
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.35;
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.enabled = false; // using painted contact shadow instead
     host.innerHTML = "";
     host.appendChild(renderer.domElement);
 
@@ -165,16 +164,6 @@ export default function ScrollSpiralHero({
     scene.add(new THREE.AmbientLight(0xffffff, 0.45));
     const key = new THREE.DirectionalLight(0xffffff, 2.8);
     key.position.set(5, 9, 6);
-    key.castShadow = true;
-    key.shadow.mapSize.set(2048, 2048);
-    key.shadow.camera.near = 0.5;
-    key.shadow.camera.far  = 20;
-    key.shadow.camera.left   = -3;
-    key.shadow.camera.right  =  3;
-    key.shadow.camera.top    =  3;
-    key.shadow.camera.bottom = -3;
-    key.shadow.bias = -0.0003;
-    key.shadow.radius = 4;
     scene.add(key);
     const fill = new THREE.DirectionalLight(0xffeedd, 1.0);
     fill.position.set(-6, 3, 4);
@@ -183,27 +172,22 @@ export default function ScrollSpiralHero({
     rim.position.set(-4, 2, -6);
     scene.add(rim);
 
-    // ─── Shadow: real receive-shadow floor + painted soft blob ────
-    const floorMat = new THREE.ShadowMaterial({ opacity: 0.22 });
-    const floor    = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), floorMat);
-    floor.rotation.x = -Math.PI / 2;
-    floor.position.y = -0.82;
-    floor.receiveShadow = true;
-    scene.add(floor);
-
-    // Extra soft "contact shadow" blob directly under the car (radial gradient canvas)
+    // ─── Shadow: soft painted blob (no hard directional shadow) ────
+    // Directional shadows on an irregular mesh look boxy — fake radial pool is cleaner.
     const blobCanvas = document.createElement("canvas");
     blobCanvas.width = blobCanvas.height = 512;
     const bctx = blobCanvas.getContext("2d")!;
-    const grad = bctx.createRadialGradient(256, 256, 20, 256, 256, 240);
-    grad.addColorStop(0, "rgba(10,10,10,0.55)");
-    grad.addColorStop(0.5, "rgba(10,10,10,0.18)");
-    grad.addColorStop(1, "rgba(10,10,10,0)");
+    // Ellipse-shaped soft shadow (flatter horizontally — matches car silhouette)
+    const grad = bctx.createRadialGradient(256, 256, 10, 256, 256, 240);
+    grad.addColorStop(0,    "rgba(10,10,10,0.42)");
+    grad.addColorStop(0.35, "rgba(10,10,10,0.22)");
+    grad.addColorStop(0.7,  "rgba(10,10,10,0.07)");
+    grad.addColorStop(1,    "rgba(10,10,10,0)");
     bctx.fillStyle = grad;
     bctx.fillRect(0, 0, 512, 512);
     const blobTex = new THREE.CanvasTexture(blobCanvas);
     const blobMat = new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false });
-    const blob = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 2.1), blobMat);
+    const blob = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 2.4), blobMat);
     blob.rotation.x = -Math.PI / 2;
     blob.position.y = -0.81;
     scene.add(blob);
@@ -219,7 +203,7 @@ export default function ScrollSpiralHero({
         obj.traverse((child) => {
           const mesh = child as THREE.Mesh;
           if (!mesh.isMesh) return;
-          mesh.castShadow = true;
+          mesh.castShadow = false;
           mesh.receiveShadow = false;
           const mat = mesh.material as THREE.MeshStandardMaterial | THREE.MeshStandardMaterial[];
           const apply = (m: THREE.MeshStandardMaterial) => {
@@ -243,6 +227,7 @@ export default function ScrollSpiralHero({
         wrap.add(obj);
         wrap.scale.setScalar(scale);
         wrap.position.y = -0.1;
+        wrap.rotation.y = -Math.PI / 4; // classic 3/4 hero angle
         scene.add(wrap);
         modelWrapRef.current = wrap;
       },
@@ -271,7 +256,7 @@ export default function ScrollSpiralHero({
       if (cancelled) return;
       animId = requestAnimationFrame(tick);
       if (modelWrapRef.current) {
-        modelWrapRef.current.rotation.y = rotationRef.current;
+        modelWrapRef.current.rotation.y = -Math.PI / 4 + rotationRef.current;
       }
       renderer.render(scene, camera);
     };
