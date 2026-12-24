@@ -13,8 +13,9 @@ import {
 export type SpiralCardDef = {
   label: string;
   icon: keyof typeof ICONS;
+  tagline?: string;   // multi-line spec text under the icon
   href?: string;
-  image?: string;   // optional — if set, card renders as image/achievement card
+  image?: string;
 };
 
 const ICONS = {
@@ -32,20 +33,13 @@ type Props = {
   wordmarkPixel: string;
 };
 
-const RING_RADIUS     = 460;
-const HELIX_PITCH     = 62;    // significant vertical spread → true spiral, not ring
-const CLIMB_DISTANCE  = 320;
-const TOTAL_ROTATION  = Math.PI * 1.6;
-const FRONT_THRESHOLD = 0.42;
-const WHEEL_SENSITIVITY = 1400; // px of wheel delta to complete full rotation
+const RING_RADIUS       = 340;   // smaller — cards hug the model
+const HELIX_PITCH       = 48;    // vertical step per card index
+const CLIMB_DISTANCE    = 260;
+const TOTAL_ROTATION    = Math.PI * 1.6;
+const FRONT_THRESHOLD   = 0.48;
+const WHEEL_SENSITIVITY = 1400;
 
-/**
- * Minimal scroll-driven 3D spiral:
- *  · WebGL vehicle at center with PMREM-based image-based lighting
- *  · HTML liquid-glass card ring layered above (CSS 3D transforms)
- *  · Same scroll-derived rotation drives model + cards
- *  · Back-half cards are culled, front cards fade in with scale
- */
 export default function ScrollSpiralHero({
   modelUrl,
   cards,
@@ -59,7 +53,7 @@ export default function ScrollSpiralHero({
   const rotationRef    = useRef(0);
   const progressRef    = useRef(0);
 
-  // ─── Wheel → rotation (scroll-jacked while hero is at top) ─────────
+  // ─── Wheel → rotation (scroll-jacked while at top) ─────────────
   useEffect(() => {
     const applyCardTransforms = () => {
       const theta = rotationRef.current;
@@ -82,11 +76,11 @@ export default function ScrollSpiralHero({
         let scale: number;
         if (front < FRONT_THRESHOLD) {
           opacity = 0;
-          scale   = 0.75;
+          scale   = 0.7;
         } else {
           const k = (front - FRONT_THRESHOLD) / (1 - FRONT_THRESHOLD);
-          opacity = 0.35 + k * 0.65;
-          scale   = 0.86 + k * 0.14;
+          opacity = 0.45 + k * 0.55;
+          scale   = 0.88 + k * 0.12;
         }
         el.style.transform     = `translate(-50%, -50%) translate3d(${x}px, ${y}px, ${z}px) scale(${scale})`;
         el.style.opacity       = String(opacity);
@@ -94,27 +88,20 @@ export default function ScrollSpiralHero({
         el.style.pointerEvents = opacity < 0.1 ? "none" : "auto";
       }
     };
-    // Initial placement (progress=0)
     applyCardTransforms();
 
     const onWheel = (e: WheelEvent) => {
-      // Only scroll-jack while the page is at the hero (top of document)
       if (window.scrollY > 4) return;
-
       const delta = e.deltaY;
       const next  = progressRef.current + delta / WHEEL_SENSITIVITY;
-
-      // Let normal scroll take over at the boundaries
-      if (delta > 0 && progressRef.current >= 1) return;  // past end → scroll down page
-      if (delta < 0 && progressRef.current <= 0) return;  // past start → bounce
-
+      if (delta > 0 && progressRef.current >= 1) return;
+      if (delta < 0 && progressRef.current <= 0) return;
       e.preventDefault();
       progressRef.current = Math.max(0, Math.min(1, next));
       rotationRef.current = progressRef.current * TOTAL_ROTATION;
       applyCardTransforms();
     };
 
-    // Touch support (mobile)
     let lastTouchY = 0;
     const onTouchStart = (e: TouchEvent) => { lastTouchY = e.touches[0].clientY; };
     const onTouchMove  = (e: TouchEvent) => {
@@ -143,7 +130,7 @@ export default function ScrollSpiralHero({
     };
   }, [cards.length]);
 
-  // ─── Three.js scene + PMREM environment + model ───────────────────
+  // ─── Three.js scene — large model, real soft shadow ──────────────
   useEffect(() => {
     const host = canvasHostRef.current;
     if (!host) return;
@@ -154,59 +141,74 @@ export default function ScrollSpiralHero({
     const h = host.clientHeight || 600;
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(36, w / h, 0.1, 100);
-    // Pulled back so the model fits in the lower-center only (leaves room for wordmark above)
-    camera.position.set(0, 0.6, 8.8);
-    camera.lookAt(0, -0.5, 0);
+    const camera = new THREE.PerspectiveCamera(32, w / h, 0.1, 100);
+    // Closer camera so the vehicle is the hero of the composition
+    camera.position.set(0, 0.6, 6.2);
+    camera.lookAt(0, -0.25, 0);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(w, h);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.4;
+    renderer.toneMappingExposure = 1.35;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     host.innerHTML = "";
     host.appendChild(renderer.domElement);
 
-    // ─── Image-based lighting via PMREM + RoomEnvironment ───────
-    // Gives the metallic paint REAL reflections (the glossy pop)
+    // ─── PMREM environment IBL ────────────────────────────────────
     const pmrem = new THREE.PMREMGenerator(renderer);
-    pmrem.compileEquirectangularShader();
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
-    // ─── Studio key + fill + orange rim ─────────────────────────
-    scene.add(new THREE.AmbientLight(0xffffff, 0.35));
-    const key = new THREE.DirectionalLight(0xffffff, 3.2);
-    key.position.set(5, 8, 6);
+    // ─── Studio lights ────────────────────────────────────────────
+    scene.add(new THREE.AmbientLight(0xffffff, 0.45));
+    const key = new THREE.DirectionalLight(0xffffff, 2.8);
+    key.position.set(5, 9, 6);
     key.castShadow = true;
     key.shadow.mapSize.set(2048, 2048);
     key.shadow.camera.near = 0.5;
     key.shadow.camera.far  = 20;
+    key.shadow.camera.left   = -3;
+    key.shadow.camera.right  =  3;
+    key.shadow.camera.top    =  3;
+    key.shadow.camera.bottom = -3;
     key.shadow.bias = -0.0003;
+    key.shadow.radius = 4;
     scene.add(key);
-    const fill = new THREE.DirectionalLight(0xffeedd, 1.1);
+    const fill = new THREE.DirectionalLight(0xffeedd, 1.0);
     fill.position.set(-6, 3, 4);
     scene.add(fill);
-    const rim  = new THREE.DirectionalLight(0xff4f00, 2.4);
+    const rim  = new THREE.DirectionalLight(0xff4f00, 1.8);
     rim.position.set(-4, 2, -6);
     scene.add(rim);
-    const back = new THREE.DirectionalLight(0xffffff, 0.8);
-    back.position.set(0, 5, -5);
-    scene.add(back);
 
-    // ─── Soft shadow catcher ground disc ────────────────────────
-    const groundMat = new THREE.MeshStandardMaterial({
-      color: 0xefede6, roughness: 0.95, metalness: 0,
-    });
-    const ground = new THREE.Mesh(new THREE.CircleGeometry(4.5, 64), groundMat);
-    ground.rotation.x = -Math.PI / 2;
-    ground.position.y = -1.35;
-    ground.receiveShadow = true;
-    scene.add(ground);
+    // ─── Shadow: real receive-shadow floor + painted soft blob ────
+    const floorMat = new THREE.ShadowMaterial({ opacity: 0.22 });
+    const floor    = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), floorMat);
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -0.82;
+    floor.receiveShadow = true;
+    scene.add(floor);
 
-    // ─── Load GLB ────────────────────────────────────────────────
+    // Extra soft "contact shadow" blob directly under the car (radial gradient canvas)
+    const blobCanvas = document.createElement("canvas");
+    blobCanvas.width = blobCanvas.height = 512;
+    const bctx = blobCanvas.getContext("2d")!;
+    const grad = bctx.createRadialGradient(256, 256, 20, 256, 256, 240);
+    grad.addColorStop(0, "rgba(10,10,10,0.55)");
+    grad.addColorStop(0.5, "rgba(10,10,10,0.18)");
+    grad.addColorStop(1, "rgba(10,10,10,0)");
+    bctx.fillStyle = grad;
+    bctx.fillRect(0, 0, 512, 512);
+    const blobTex = new THREE.CanvasTexture(blobCanvas);
+    const blobMat = new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false });
+    const blob = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 2.1), blobMat);
+    blob.rotation.x = -Math.PI / 2;
+    blob.position.y = -0.81;
+    scene.add(blob);
+
+    // ─── Load GLB ─────────────────────────────────────────────────
     const loader = new GLTFLoader();
     loader.load(
       modelUrl,
@@ -218,39 +220,40 @@ export default function ScrollSpiralHero({
           const mesh = child as THREE.Mesh;
           if (!mesh.isMesh) return;
           mesh.castShadow = true;
-          mesh.receiveShadow = true;
+          mesh.receiveShadow = false;
           const mat = mesh.material as THREE.MeshStandardMaterial | THREE.MeshStandardMaterial[];
           const apply = (m: THREE.MeshStandardMaterial) => {
             if (!m || !("isMeshStandardMaterial" in m) || !m.isMeshStandardMaterial) return;
-            // Glossy metallic paint look for body panels
             m.metalness = Math.min(1, (m.metalness ?? 0) + 0.5);
             m.roughness = Math.max(0.15, (m.roughness ?? 1) - 0.45);
-            m.envMapIntensity = 1.4;
+            m.envMapIntensity = 1.5;
             m.needsUpdate = true;
           };
           if (Array.isArray(mat)) mat.forEach(apply); else apply(mat);
         });
 
-        // Center + scale
+        // ─── MUCH LARGER model — fits ~65% viewport width ─────────
         const box    = new THREE.Box3().setFromObject(obj);
         const size   = new THREE.Vector3(); box.getSize(size);
         const center = new THREE.Vector3(); box.getCenter(center);
         const maxDim = Math.max(size.x, size.y, size.z) || 1;
-        const scale  = 3.4 / maxDim;
+        const scale  = 2.8 / maxDim;
         obj.position.sub(center);
         const wrap = new THREE.Group();
         wrap.add(obj);
         wrap.scale.setScalar(scale);
-        wrap.position.y = -0.4;
+        wrap.position.y = -0.1;
         scene.add(wrap);
         modelWrapRef.current = wrap;
       },
       undefined,
       () => {
-        // Fallback: small polished sphere so the hero isn't empty
         const geo = new THREE.SphereGeometry(1, 48, 48);
-        const mat = new THREE.MeshStandardMaterial({ color: 0x151515, metalness: 1, roughness: 0.15, envMapIntensity: 1.4 });
+        const mat = new THREE.MeshStandardMaterial({
+          color: 0x151515, metalness: 1, roughness: 0.15, envMapIntensity: 1.5,
+        });
         const sphere = new THREE.Mesh(geo, mat);
+        sphere.castShadow = true;
         scene.add(sphere);
         modelWrapRef.current = sphere;
       }
@@ -291,37 +294,38 @@ export default function ScrollSpiralHero({
       style={{ height: "100vh", background: "transparent" }}
     >
       <div className="relative w-full h-full overflow-hidden">
-        {/* ── Pixel wordmark — BIG, anchored high so only its feet get covered ── */}
+        {/* ── Wordmark: VAYU small above, DRIFTERS pixel moderate ── */}
         <div
           className="absolute left-0 right-0 flex flex-col items-center pointer-events-none z-0 text-center"
-          style={{ top: "11%" }}
+          style={{ top: "9%" }}
         >
           <div
-            className="vd-wordmark-thin mb-2 opacity-80"
-            style={{ fontSize: "clamp(1rem,1.9vw,1.4rem)" }}
+            className="vd-wordmark-thin mb-1"
+            style={{ fontSize: "clamp(0.85rem,1.4vw,1.15rem)" }}
           >
             {wordmarkTop}
+            <span className="vd-pixel-dots" />
           </div>
           <div
             className="vd-wordmark-pixel"
-            style={{ fontSize: "clamp(3.5rem,13vw,10rem)", lineHeight: "0.86" }}
+            style={{ fontSize: "clamp(2.4rem,7.5vw,5.8rem)", lineHeight: 0.92 }}
           >
             {wordmarkPixel}
           </div>
         </div>
 
-        {/* ── Three.js canvas (model) ──────────────────── */}
+        {/* ── Three.js canvas ── */}
         <div
           ref={canvasHostRef}
           className="absolute inset-0 w-full h-full z-10"
           aria-label="Interactive 3D vehicle model"
         />
 
-        {/* ── Liquid-glass card ring (HTML CSS 3D) ──────── */}
+        {/* ── Liquid-glass spiral card ring ── */}
         <div
           ref={spiralLayerRef}
           className="vd-spiral-root"
-          style={{ top: "50%", left: "50%", width: 0, height: 0, zIndex: 20 }}
+          style={{ top: "56%", left: "50%", width: 0, height: 0, zIndex: 20 }}
         >
           {cards.map((card, i) => {
             const Icon = ICONS[card.icon] ?? CircleDot;
@@ -346,8 +350,13 @@ export default function ScrollSpiralHero({
               >
                 <div className="vd-lg-card-pill">{card.label}</div>
                 <div className="vd-lg-card-icon">
-                  <Icon className="w-[18px] h-[18px]" strokeWidth={1.8} style={{ color: "var(--ink)" }} />
+                  <Icon className="w-[20px] h-[20px]" strokeWidth={1.75} style={{ color: "var(--ink)" }} />
                 </div>
+                {card.tagline && (
+                  <div className="vd-lg-card-tagline">
+                    {card.tagline}
+                  </div>
+                )}
               </div>
             );
             return interactive ? (
@@ -357,7 +366,7 @@ export default function ScrollSpiralHero({
                 aria-label={card.label}
                 style={{
                   position: "absolute",
-                  top: "50%", left: "50%",
+                  top: "0", left: "0",
                   transformStyle: "preserve-3d",
                   willChange: "transform, opacity",
                 }}
@@ -370,7 +379,7 @@ export default function ScrollSpiralHero({
                 aria-hidden
                 style={{
                   position: "absolute",
-                  top: "50%", left: "50%",
+                  top: "0", left: "0",
                   transformStyle: "preserve-3d",
                   willChange: "transform, opacity",
                 }}
@@ -379,25 +388,6 @@ export default function ScrollSpiralHero({
               </div>
             );
           })}
-        </div>
-
-        {/* ── Scroll hint ───────────────────────────────── */}
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-30 pointer-events-none">
-          <div
-            className="px-3.5 py-1.5 rounded-full flex items-center gap-2"
-            style={{
-              background: "rgba(255,255,255,0.65)",
-              backdropFilter: "blur(14px) saturate(1.8)",
-              WebkitBackdropFilter: "blur(14px) saturate(1.8)",
-              border: "1px solid rgba(255,255,255,0.9)",
-              boxShadow: "0 2px 8px rgba(10,10,10,0.06)",
-            }}
-          >
-            <span className="font-mono-tech text-[0.58rem] uppercase tracking-widest" style={{ color: "var(--ink-muted)" }}>
-              Scroll
-            </span>
-            <span className="w-1 h-1 rounded-full" style={{ background: "var(--orange)" }} />
-          </div>
         </div>
       </div>
     </section>

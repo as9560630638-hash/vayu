@@ -45,6 +45,10 @@
 }
 
 /* ─── BASE ───────────────────────────────────────────────────────────────── */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 20px;
+}
 html, body {
   background: var(--bg);
   color: var(--ink);
@@ -100,25 +104,34 @@ body::before {
   letter-spacing: -0.04em;
 }
 
-/* Pixelated DRIFTERS wordmark */
+/* Pixelated DRIFTERS wordmark — thin-weight pixel for sharp but not chunky */
 .vd-wordmark-pixel {
   font-family: var(--font-pixel), "Press Start 2P", monospace;
-  font-weight: 700;
-  letter-spacing: 0.01em;
+  font-weight: 500;
+  letter-spacing: 0.005em;
   color: var(--ink);
-  line-height: 0.88;
-  -webkit-font-smoothing: none;
-  font-smooth: never;
-  image-rendering: pixelated;
+  line-height: 0.92;
 }
 
-/* Thin "VAYU" uppercase over the pixel word */
+/* Thin "VAYU" uppercase with pixel mark — per mockup */
 .vd-wordmark-thin {
-  font-family: var(--font-display), sans-serif;
+  font-family: var(--font-sans), sans-serif;
   font-weight: 500;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.14em;
   color: var(--ink);
   text-transform: uppercase;
+}
+
+/* Tiny 2-dot pixel mark next to VAYU */
+.vd-pixel-dots {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 6px;
+  width: 14px;
+  height: 14px;
+  background:
+    linear-gradient(to bottom, var(--ink) 50%, transparent 50%) 0 0/7px 7px no-repeat,
+    linear-gradient(to bottom, transparent 50%, var(--ink) 50%) 7px 7px/7px 7px no-repeat;
 }
 
 /* ─── BACKGROUND TEXTURES (subtle on light) ──────────────────────────────── */
@@ -227,6 +240,17 @@ body::before {
   border: 0.5px solid rgba(10,10,10,0.05);
   border-radius: 14px;
   box-shadow: 0 1px 0 rgba(255,255,255,0.8) inset, 0 1px 4px rgba(10,10,10,0.04);
+}
+.vd-lg-card-tagline {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.56rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+  text-align: center;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  white-space: pre-line;
+  text-transform: uppercase;
 }
 
 /* Image/achievement variant */

@@ -9,17 +9,14 @@ import { resolveTeamImage } from "@/lib/brochureAssets";
 import { ArrowRight, Download, Lock, Zap } from "lucide-react";
 
 const SPIRAL_CARDS: SpiralCardDef[] = [
-  // ─── Technical specs ───
-  { label: "Braking",     icon: "Braking", href: "/specs" },
-  { label: "Engine",      icon: "Engine" },
-  { label: "Top Speed",   icon: "Speed" },
-  { label: "Chassis",     icon: "Chassis", href: "/specs" },
-  // ─── Team / navigation ───
-  { label: "About Team",  icon: "UserPlus", href: "/team" },
-  { label: "Departments", icon: "Layers",   href: "/departments" },
-  { label: "Timeline",    icon: "Clock" },
-  { label: "Crew",        icon: "UserPlus", href: "/team" },
-  // ─── Achievements (image slots — user to supply photos) ───
+  { label: "Braking",     icon: "Braking", tagline: "180MM\nHYDRAULIC DISC",            href: "/specs" },
+  { label: "Engine",      icon: "Engine",  tagline: "166CC 4-STROKE\n16.9 PS @ 8,500 RPM" },
+  { label: "Top Speed",   icon: "Speed",   tagline: "120 KM/H\n0-100 IN 4.2S" },
+  { label: "Chassis",     icon: "Chassis", tagline: "CHROMOLY STEEL\n85 KG FRAME",       href: "/specs" },
+  { label: "About Team",  icon: "UserPlus",tagline: "VIT BHOPAL\nMOTORSPORT",            href: "/team" },
+  { label: "Departments", icon: "Layers",  tagline: "CV + EV BUILD\n45+ ENGINEERS",     href: "/departments" },
+  { label: "Timeline",    icon: "Clock",   tagline: "FROM 2024\nTO IKR 2025" },
+  { label: "Crew",        icon: "UserPlus",tagline: "15 LEADS\nFULL ROSTER",             href: "/team" },
   { label: "Achievement I",   icon: "Trophy", image: "/achievements/01.jpg" },
   { label: "Achievement II",  icon: "Trophy", image: "/achievements/02.jpg" },
   { label: "Achievement III", icon: "Trophy", image: "/achievements/03.jpg" },
