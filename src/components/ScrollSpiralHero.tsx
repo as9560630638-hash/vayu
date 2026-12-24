@@ -150,12 +150,18 @@ export default function ScrollSpiralHero({
         const frontEl = frontNodes[i] as HTMLElement | undefined;
         const backEl  = backNodes[i]  as HTMLElement | undefined;
 
+        // FRONT visibility: only cards in the clear-front arc. Cards near
+        // nz=0 are nearly edge-on and would show as thin blurred slivers;
+        // raising the cutoff means ONE clean continuous arc, nothing floating
+        // off to the side.
+        const FRONT_VIS = 0.28;
         if (frontEl) {
           frontEl.style.transform = transform;
-          if (nz >= 0) {
-            frontEl.style.opacity       = String((0.55 + nz * 0.45) * yFade);
+          if (nz > FRONT_VIS) {
+            const k = (nz - FRONT_VIS) / (1 - FRONT_VIS);
+            frontEl.style.opacity       = String((0.6 + k * 0.4) * yFade);
             frontEl.style.filter        = yBlur > 0 ? `blur(${yBlur}px)` : "none";
-            frontEl.style.pointerEvents = (nz > 0.25 && yFade > 0.5) ? "auto" : "none";
+            frontEl.style.pointerEvents = (nz > 0.5 && yFade > 0.5) ? "auto" : "none";
           } else {
             frontEl.style.opacity       = "0";
             frontEl.style.pointerEvents = "none";
