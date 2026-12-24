@@ -34,10 +34,14 @@ type Props = {
 };
 
 const RING_RADIUS       = 400;
-const HELIX_PITCH       = 0;     // FLAT horizontal ellipse per reference drawing — no helix
-const CLIMB_DISTANCE    = 60;
+const HELIX_PITCH       = 14;    // bring back the helix — cards at different heights = real slinky shape
+const CLIMB_DISTANCE    = 380;   // cards PHYSICALLY RISE this much from initial to end-of-scroll
 const TOTAL_ROTATION    = Math.PI * 2;
 const WHEEL_SENSITIVITY = 1400;
+// Y threshold (in CSS px, above the ring center) at which cards start blurring out
+// as they approach the wordmark zone.
+const FADE_Y_START = -140;
+const FADE_Y_END   = -340;
 // Starting angular offset — picks which card index sits at front-center on
 // mount. We center on i=5 (middle of the helix) so visible cards are at
 // balanced vertical positions around the viewport center, instead of all on
@@ -135,15 +139,23 @@ export default function ScrollSpiralHero({
         // them in DOM, so the opaque car pixels naturally occlude whichever
         // half of the ring is behind the car. Smooth linear crossfade at nz=0
         // so the ring reads as ONE continuous mathematical ellipse. ───
+        // Y-based fade: as cards climb toward the wordmark, they blur and vanish.
+        // totalY is the card's Y relative to the ring center (negative = higher on screen).
+        let yFade = 1;
+        if (y < FADE_Y_START) {
+          yFade = Math.max(0, (y - FADE_Y_END) / (FADE_Y_START - FADE_Y_END));
+        }
+        const yBlur = (1 - yFade) * 4; // extra blur as they fade toward the wordmark
+
         const frontEl = frontNodes[i] as HTMLElement | undefined;
         const backEl  = backNodes[i]  as HTMLElement | undefined;
 
         if (frontEl) {
           frontEl.style.transform = transform;
           if (nz >= 0) {
-            frontEl.style.opacity       = String(0.55 + nz * 0.45);
-            frontEl.style.filter        = "none";
-            frontEl.style.pointerEvents = nz > 0.25 ? "auto" : "none";
+            frontEl.style.opacity       = String((0.55 + nz * 0.45) * yFade);
+            frontEl.style.filter        = yBlur > 0 ? `blur(${yBlur}px)` : "none";
+            frontEl.style.pointerEvents = (nz > 0.25 && yFade > 0.5) ? "auto" : "none";
           } else {
             frontEl.style.opacity       = "0";
             frontEl.style.pointerEvents = "none";
@@ -152,9 +164,9 @@ export default function ScrollSpiralHero({
         if (backEl) {
           backEl.style.transform = transform;
           if (nz < 0) {
-            const k = -nz; // 0..1 as nz goes from 0 to -1
-            backEl.style.opacity       = String(0.55 - k * 0.3);
-            backEl.style.filter        = `blur(${k * 1.4}px)`;
+            const k = -nz; // 0..1
+            backEl.style.opacity       = String((0.55 - k * 0.25) * yFade);
+            backEl.style.filter        = `blur(${k * 1.2 + yBlur}px)`;
             backEl.style.pointerEvents = "none";
           } else {
             backEl.style.opacity       = "0";
@@ -429,7 +441,7 @@ export default function ScrollSpiralHero({
           <div
             ref={backLayerRef}
             className="vd-spiral-root pointer-events-auto"
-            style={{ top: "50%", left: "50%", width: 0, height: 0, zIndex: 1 }}
+            style={{ top: "76%", left: "50%", width: 0, height: 0, zIndex: 1 }}
             aria-hidden
           >
             {cards.map((card, i) => (
@@ -447,7 +459,7 @@ export default function ScrollSpiralHero({
           <div
             ref={spiralLayerRef}
             className="vd-spiral-root pointer-events-auto"
-            style={{ top: "50%", left: "50%", width: 0, height: 0, zIndex: 20 }}
+            style={{ top: "76%", left: "50%", width: 0, height: 0, zIndex: 20 }}
           >
             {cards.map((card, i) => (
               <SpiralCardShell key={`front-${i}`} card={card} interactive />
