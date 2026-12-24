@@ -33,9 +33,9 @@ type Props = {
   wordmarkPixel: string;
 };
 
-const RING_RADIUS       = 400;
-const HELIX_PITCH       = 14;    // bring back the helix — cards at different heights = real slinky shape
-const CLIMB_DISTANCE    = 380;   // cards PHYSICALLY RISE this much from initial to end-of-scroll
+const RING_RADIUS       = 540;   // bigger ring per request
+const HELIX_PITCH       = 14;
+const CLIMB_DISTANCE    = 380;
 const TOTAL_ROTATION    = Math.PI * 2;
 const WHEEL_SENSITIVITY = 1400;
 // Y threshold (in CSS px, above the ring center) at which cards start blurring out
@@ -161,17 +161,13 @@ export default function ScrollSpiralHero({
             frontEl.style.pointerEvents = "none";
           }
         }
+        // BACK LAYER DISABLED — user explicitly wants only ONE visible arc.
+        // Keeping the DOM structure so the single-layer code can be re-enabled
+        // later, but opacity is forced to 0 so no "second part" is drawn.
         if (backEl) {
-          backEl.style.transform = transform;
-          if (nz < 0) {
-            const k = -nz; // 0..1
-            backEl.style.opacity       = String((0.55 - k * 0.25) * yFade);
-            backEl.style.filter        = `blur(${k * 1.2 + yBlur}px)`;
-            backEl.style.pointerEvents = "none";
-          } else {
-            backEl.style.opacity       = "0";
-            backEl.style.pointerEvents = "none";
-          }
+          backEl.style.transform     = transform;
+          backEl.style.opacity       = "0";
+          backEl.style.pointerEvents = "none";
         }
       }
     };
@@ -279,7 +275,7 @@ export default function ScrollSpiralHero({
       metalness: 0.0,
       envMapIntensity: 0.15,
     });
-    const floor = new THREE.Mesh(new THREE.CircleGeometry(24, 96), floorMat);
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(7.5, 96), floorMat);
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = -0.56;
     scene.add(floor);
@@ -332,7 +328,7 @@ export default function ScrollSpiralHero({
         const size   = new THREE.Vector3(); box.getSize(size);
         const center = new THREE.Vector3(); box.getCenter(center);
         const maxDim = Math.max(size.x, size.y, size.z) || 1;
-        const scale  = 2.5 / maxDim;   // +5% per request
+        const scale  = 2.625 / maxDim; // another +5%
         obj.position.sub(center);
         const wrap = new THREE.Group();
         wrap.add(obj);
