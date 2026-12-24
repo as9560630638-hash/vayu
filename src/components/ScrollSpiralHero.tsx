@@ -5,6 +5,7 @@ import Link from "next/link";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 import {
   CircleDot, Gauge, Plus, Hexagon, Cog, Wind, Flame, Trophy,
   Layers, UserPlus, Circle, Clock,
@@ -33,10 +34,19 @@ type Props = {
   wordmarkPixel: string;
 };
 
-const RING_RADIUS       = 440;   // cylinder radius around the car
-const HELIX_PITCH       = 22;    // subtle slinky — cards cluster around the tire band
+const RING_RADIUS       = 484;   // +10% spacing per request
+const HELIX_PITCH       = 24;    // +10% spacing
 const TOTAL_ROTATION    = Math.PI * 2;
 const WHEEL_SENSITIVITY = 1400;
+// Starting angular offset — picks which card index sits at front-center on
+// mount. We center on i=5 (middle of the helix) so visible cards are at
+// balanced vertical positions around the viewport center, instead of all on
+// the low-baseY half (which pushed them off-screen bottom).
+// Formula: offset = π/2 − (center_i / n) · 2π  →  puts card `center_i` at angle π/2.
+const CARDS_PER_HELIX    = 11;
+const INITIAL_CENTER_IDX = 5;
+const INITIAL_RING_OFFSET =
+  Math.PI / 2 - (INITIAL_CENTER_IDX / CARDS_PER_HELIX) * Math.PI * 2;
 
 // ─── Inline card renderer — one shell used for both layers ─────────────
 function SpiralCardShell({
@@ -111,9 +121,8 @@ export default function ScrollSpiralHero({
         // ─── Slinky coords: angular + vertical helix ───
         const baseAngle = (i / n) * Math.PI * 2;
         // Vertical helix — NEGATED so the slinky climbs UP as index increases
-        // (the visible front-arc goes from bottom-LEFT up to top-RIGHT)
         const baseY = -((i - (n - 1) / 2) * HELIX_PITCH);
-        const angle = baseAngle + theta;
+        const angle = baseAngle + theta + INITIAL_RING_OFFSET;
         const x = Math.cos(angle) * RING_RADIUS;
         const z = Math.sin(angle) * RING_RADIUS;
         const nz = z / RING_RADIUS;
@@ -127,13 +136,17 @@ export default function ScrollSpiralHero({
         const frontEl = frontNodes[i] as HTMLElement | undefined;
         const backEl  = backNodes[i]  as HTMLElement | undefined;
 
+        // Visibility cutoffs — hide super edge-on cards that would render as slivers
+        const FRONT_MIN = 0.22;   // below this = too edge-on, fade out
+        const BACK_MIN  = -0.22;
+
         if (frontEl) {
           frontEl.style.transform = transform;
-          if (nz > 0) {
-            const k = nz; // 0..1
-            frontEl.style.opacity       = String(0.55 + k * 0.45);
+          if (nz > FRONT_MIN) {
+            const k = (nz - FRONT_MIN) / (1 - FRONT_MIN); // 0..1
+            frontEl.style.opacity       = String(0.65 + k * 0.35);
             frontEl.style.filter        = "none";
-            frontEl.style.pointerEvents = nz > 0.3 ? "auto" : "none";
+            frontEl.style.pointerEvents = nz > 0.4 ? "auto" : "none";
           } else {
             frontEl.style.opacity       = "0";
             frontEl.style.pointerEvents = "none";
@@ -141,10 +154,10 @@ export default function ScrollSpiralHero({
         }
         if (backEl) {
           backEl.style.transform = transform;
-          if (nz <= 0) {
-            const k = -nz; // 0..1 as it goes from front→back
-            backEl.style.opacity       = String(0.4 - k * 0.15); // 0.4 at side → 0.25 at pure back
-            backEl.style.filter        = `blur(${0.8 + k * 1.2}px)`;
+          if (nz < BACK_MIN) {
+            const k = (BACK_MIN - nz) / (1 + BACK_MIN); // 0..1 as nz goes from BACK_MIN→-1
+            backEl.style.opacity       = String(0.32 - k * 0.14);
+            backEl.style.filter        = `blur(${1 + k * 1.4}px)`;
             backEl.style.pointerEvents = "none";
           } else {
             backEl.style.opacity       = "0";
@@ -386,7 +399,7 @@ export default function ScrollSpiralHero({
         <div
           ref={backLayerRef}
           className="vd-spiral-root"
-          style={{ top: "60%", left: "50%", width: 0, height: 0, zIndex: 1 }}
+          style={{ top: "50%", left: "50%", width: 0, height: 0, zIndex: 1 }}
           aria-hidden
         >
           {cards.map((card, i) => (
@@ -406,7 +419,7 @@ export default function ScrollSpiralHero({
         <div
           ref={spiralLayerRef}
           className="vd-spiral-root"
-          style={{ top: "60%", left: "50%", width: 0, height: 0, zIndex: 20 }}
+          style={{ top: "50%", left: "50%", width: 0, height: 0, zIndex: 20 }}
         >
           {cards.map((card, i) => (
             <SpiralCardShell key={`front-${i}`} card={card} interactive />

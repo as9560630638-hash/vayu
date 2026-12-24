@@ -189,9 +189,9 @@ body::before {
 /* ─── LIQUID-GLASS SPIRAL CARD (ref: glass-morphism pack) ─────────────────── */
 .vd-lg-card {
   position: relative;
-  width: 140px;
-  min-height: 182px;        /* tall card proportions per reference */
-  padding: 14px 12px 18px;
+  width: 150px;
+  min-height: 188px;        /* tall card proportions per reference */
+  padding: 16px 18px 22px;  /* roomier horizontal padding for small tagline text */
   background:
     linear-gradient(135deg,
       rgba(255,255,255,0.78) 0%,
