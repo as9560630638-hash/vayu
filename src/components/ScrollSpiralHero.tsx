@@ -110,8 +110,9 @@ export default function ScrollSpiralHero({
       for (let i = 0; i < n; i++) {
         // ─── Slinky coords: angular + vertical helix ───
         const baseAngle = (i / n) * Math.PI * 2;
-        // Vertical helix — each card at its own height along the car's axis
-        const baseY = (i - (n - 1) / 2) * HELIX_PITCH;
+        // Vertical helix — NEGATED so the slinky climbs UP as index increases
+        // (the visible front-arc goes from bottom-LEFT up to top-RIGHT)
+        const baseY = -((i - (n - 1) / 2) * HELIX_PITCH);
         const angle = baseAngle + theta;
         const x = Math.cos(angle) * RING_RADIUS;
         const z = Math.sin(angle) * RING_RADIUS;
@@ -309,7 +310,7 @@ export default function ScrollSpiralHero({
         wrap.add(obj);
         wrap.scale.setScalar(scale);
         wrap.position.y = -0.1;
-        wrap.rotation.y = -Math.PI / 4; // classic 3/4 hero angle
+        wrap.rotation.y = Math.PI * 0.75; // front-right 3/4 hero angle
         scene.add(wrap);
         modelWrapRef.current = wrap;
       },
@@ -338,7 +339,7 @@ export default function ScrollSpiralHero({
       if (cancelled) return;
       animId = requestAnimationFrame(tick);
       if (modelWrapRef.current) {
-        modelWrapRef.current.rotation.y = -Math.PI / 4 + rotationRef.current;
+        modelWrapRef.current.rotation.y = Math.PI * 0.75 + rotationRef.current;
       }
       renderer.render(scene, camera);
     };
