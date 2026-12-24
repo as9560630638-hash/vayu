@@ -265,7 +265,7 @@ export default function ScrollSpiralHero({
       metalness: 0.04,
       envMapIntensity: 0.3,
     });
-    const floor = new THREE.Mesh(new THREE.CircleGeometry(7, 64), floorMat);
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(24, 96), floorMat);
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = -0.56;
     scene.add(floor);
