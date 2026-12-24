@@ -9,16 +9,12 @@ import { resolveTeamImage } from "@/lib/brochureAssets";
 import { ArrowRight, Download, Lock, Zap } from "lucide-react";
 
 const SPIRAL_CARDS: SpiralCardDef[] = [
-  { label: "Braking",      tagline: "180MM\nHYDRAULIC DISC",       icon: "Braking",  href: "/specs" },
-  { label: "Engine",       tagline: "166CC 4-STROKE\n16.9 PS @ 8,500 RPM", icon: "Engine" },
-  { label: "Top Speed",    tagline: "120 KM/H\n0-100 IN 4.2S",     icon: "Speed" },
-  { label: "Chassis",      tagline: "CHROMOLY STEEL\n85 KG FRAME", icon: "Chassis",  href: "/specs" },
-  { label: "Transmission", tagline: "CVT · SEAMLESS\nDRIVE",       icon: "Cog" },
-  { label: "Divisions",    tagline: "CV + EV BUILD\n45+ ENGINEERS", icon: "Layers",  href: "/departments" },
-  { label: "Downforce",    tagline: "AERO TUNED\nFLOOR PAN",       icon: "Wind" },
-  { label: "Combustion",   tagline: "4-STROKE PETROL\nTEAM CV",    icon: "Flame" },
-  { label: "Crew",         tagline: "MEET THE TEAM\n15 LEADS",     icon: "UserPlus", href: "/team" },
-  { label: "Wins",         tagline: "IKR 2025\nTRACK READY",       icon: "Trophy" },
+  { label: "Braking",    icon: "Braking", href: "/specs" },
+  { label: "Engine",     icon: "Engine" },
+  { label: "Top Speed",  icon: "Speed" },
+  { label: "Chassis",    icon: "Chassis", href: "/specs" },
+  { label: "Divisions",  icon: "Layers",  href: "/departments" },
+  { label: "Crew",       icon: "UserPlus", href: "/team" },
 ];
 
 export default function HomePage() {
