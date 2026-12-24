@@ -33,10 +33,54 @@ type Props = {
   wordmarkPixel: string;
 };
 
-const RING_RADIUS       = 440;   // horizontal cylinder radius around the car
+const RING_RADIUS       = 440;   // cylinder radius around the car
+const HELIX_PITCH       = 42;    // vertical step per card — slinky height variation
 const TOTAL_ROTATION    = Math.PI * 2;
-const Z_VISIBILITY      = 0.55;
 const WHEEL_SENSITIVITY = 1400;
+
+// ─── Inline card renderer — one shell used for both layers ─────────────
+function SpiralCardShell({
+  card, interactive,
+}: {
+  card: SpiralCardDef;
+  interactive: boolean;
+}) {
+  const Icon = ICONS[card.icon] ?? CircleDot;
+  const inner = card.image ? (
+    <div className="vd-lg-card vd-lg-card-image" data-interactive={interactive ? "true" : "false"}>
+      <div
+        className="vd-lg-card-photo"
+        style={{
+          backgroundImage: `linear-gradient(135deg, rgba(255,79,0,0.14), rgba(10,10,10,0.3)), url(${card.image})`,
+        }}
+      />
+      <div className="vd-lg-card-pill">{card.label}</div>
+    </div>
+  ) : (
+    <div className="vd-lg-card" data-interactive={interactive ? "true" : "false"}>
+      <div className="vd-lg-card-pill">{card.label}</div>
+      <div className="vd-lg-card-icon">
+        <Icon className="w-[20px] h-[20px]" strokeWidth={1.75} style={{ color: "var(--ink)" }} />
+      </div>
+      {card.tagline && <div className="vd-lg-card-tagline">{card.tagline}</div>}
+    </div>
+  );
+  const sharedStyle: React.CSSProperties = {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    transformStyle: "preserve-3d",
+    willChange: "transform, opacity",
+  };
+  if (interactive && card.href) {
+    return (
+      <Link href={card.href} aria-label={card.label} style={sharedStyle}>
+        {inner}
+      </Link>
+    );
+  }
+  return <div aria-hidden style={sharedStyle}>{inner}</div>;
+}
 
 export default function ScrollSpiralHero({
   modelUrl,
@@ -44,59 +88,68 @@ export default function ScrollSpiralHero({
   wordmarkTop,
   wordmarkPixel,
 }: Props) {
-  const containerRef   = useRef<HTMLDivElement | null>(null);
-  const canvasHostRef  = useRef<HTMLDivElement | null>(null);
-  const spiralLayerRef = useRef<HTMLDivElement | null>(null);
-  const modelWrapRef   = useRef<THREE.Object3D | null>(null);
-  const rotationRef    = useRef(0);
-  const progressRef    = useRef(0);
+  const containerRef    = useRef<HTMLDivElement | null>(null);
+  const canvasHostRef   = useRef<HTMLDivElement | null>(null);
+  const spiralLayerRef  = useRef<HTMLDivElement | null>(null);   // FRONT layer (above canvas)
+  const backLayerRef    = useRef<HTMLDivElement | null>(null);   // BACK layer (below canvas)
+  const modelWrapRef    = useRef<THREE.Object3D | null>(null);
+  const rotationRef     = useRef(0);
+  const progressRef     = useRef(0);
 
   // ─── Wheel → rotation (scroll-jacked while at top) ─────────────
   useEffect(() => {
     const applyCardTransforms = () => {
       const theta = rotationRef.current;
-      const layer = spiralLayerRef.current;
-      if (!layer) return;
-      const nodes = layer.children;
+      const front = spiralLayerRef.current;
+      const back  = backLayerRef.current;
+      if (!front || !back) return;
       const n = cards.length;
-      for (let i = 0; i < nodes.length && i < n; i++) {
-        const el = nodes[i] as HTMLElement;
-        // Pure horizontal ring — all cards at same Y, evenly distributed around cylinder
+      const frontNodes = front.children;
+      const backNodes  = back.children;
+
+      for (let i = 0; i < n; i++) {
+        // ─── Slinky coords: angular + vertical helix ───
         const baseAngle = (i / n) * Math.PI * 2;
+        // Vertical helix — each card at its own height along the car's axis
+        const baseY = (i - (n - 1) / 2) * HELIX_PITCH;
         const angle = baseAngle + theta;
         const x = Math.cos(angle) * RING_RADIUS;
         const z = Math.sin(angle) * RING_RADIUS;
-        const nz = z / RING_RADIUS; // -1 (back) to +1 (front)
-
-        // Billboard: card normal points radially outward from cylinder axis
-        // Local card faces +Z. rotateY(θ) → normal = (sin θ, 0, cos θ).
-        // We want normal = (cos angle, 0, sin angle) → θ = π/2 - angle.
+        const nz = z / RING_RADIUS;
         const billboardY = Math.PI / 2 - angle;
+        const transform = `translate(-50%, -50%) translate3d(${x}px, ${baseY}px, ${z}px) rotateY(${billboardY}rad)`;
 
-        // Depth fade: back cards soft/blurred, front cards crisp
-        if (nz < -0.1) {
-          // Back half — faded + blurred (visually "behind" the car via blur/opacity)
-          const dim = Math.max(0, (nz + 0.9) / 0.8); // 0..1 as nz goes from -0.9 to -0.1
-          el.style.opacity       = String(0.12 + dim * 0.2);
-          el.style.filter        = "blur(3px)";
-          el.style.pointerEvents = "none";
-          el.style.zIndex        = String(Math.round(nz * 10) + 10);
-        } else if (nz < Z_VISIBILITY) {
-          // Side — half visible
-          const k = (nz + 0.1) / (Z_VISIBILITY + 0.1);
-          el.style.opacity       = String(0.35 + k * 0.25);
-          el.style.filter        = `blur(${(1 - k) * 1.2}px)`;
-          el.style.pointerEvents = nz > 0.25 ? "auto" : "none";
-          el.style.zIndex        = String(30 + Math.round(nz * 30));
-        } else {
-          // Front — crisp and interactive
-          const k = (nz - Z_VISIBILITY) / (1 - Z_VISIBILITY);
-          el.style.opacity       = String(0.75 + k * 0.25);
-          el.style.filter        = "none";
-          el.style.pointerEvents = "auto";
-          el.style.zIndex        = String(100 + Math.round(k * 50));
+        // ─── Two-layer system: card is ALWAYS written to both layers ───
+        // Front-layer shows it when nz > 0; back-layer shows it when nz <= 0.
+        // Canvas sits between the two in DOM, so back cards get occluded
+        // by the car's OPAQUE WebGL pixels. True depth via browser compositing.
+        const frontEl = frontNodes[i] as HTMLElement | undefined;
+        const backEl  = backNodes[i]  as HTMLElement | undefined;
+
+        if (frontEl) {
+          frontEl.style.transform = transform;
+          if (nz > 0) {
+            const k = nz; // 0..1
+            frontEl.style.opacity       = String(0.55 + k * 0.45);
+            frontEl.style.filter        = "none";
+            frontEl.style.pointerEvents = nz > 0.3 ? "auto" : "none";
+          } else {
+            frontEl.style.opacity       = "0";
+            frontEl.style.pointerEvents = "none";
+          }
         }
-        el.style.transform = `translate(-50%, -50%) translate3d(${x}px, 0px, ${z}px) rotateY(${billboardY}rad)`;
+        if (backEl) {
+          backEl.style.transform = transform;
+          if (nz <= 0) {
+            const k = -nz; // 0..1 as it goes from front→back
+            backEl.style.opacity       = String(0.4 - k * 0.15); // 0.4 at side → 0.25 at pure back
+            backEl.style.filter        = `blur(${0.8 + k * 1.2}px)`;
+            backEl.style.pointerEvents = "none";
+          } else {
+            backEl.style.opacity       = "0";
+            backEl.style.pointerEvents = "none";
+          }
+        }
       }
     };
     applyCardTransforms();
@@ -328,80 +381,35 @@ export default function ScrollSpiralHero({
           </div>
         </div>
 
-        {/* ── Three.js canvas (no z-index — DOM order decides stacking) ── */}
+        {/* ── BACK layer — cards behind the car, UNDER the canvas ── */}
+        <div
+          ref={backLayerRef}
+          className="vd-spiral-root"
+          style={{ top: "66%", left: "50%", width: 0, height: 0, zIndex: 1 }}
+          aria-hidden
+        >
+          {cards.map((card, i) => (
+            <SpiralCardShell key={`back-${i}`} card={card} interactive={false} />
+          ))}
+        </div>
+
+        {/* ── Three.js canvas (opaque car pixels occlude the back layer) ── */}
         <div
           ref={canvasHostRef}
           className="absolute inset-0 w-full h-full"
+          style={{ zIndex: 10 }}
           aria-label="Interactive 3D vehicle model"
         />
 
-        {/* ── Liquid-glass spiral card ring (painted after canvas = on top) ── */}
+        {/* ── FRONT layer — cards in front of the car, ABOVE the canvas ── */}
         <div
           ref={spiralLayerRef}
           className="vd-spiral-root"
           style={{ top: "66%", left: "50%", width: 0, height: 0, zIndex: 20 }}
         >
-          {cards.map((card, i) => {
-            const Icon = ICONS[card.icon] ?? CircleDot;
-            const interactive = Boolean(card.href);
-            const inner = card.image ? (
-              <div
-                className="vd-lg-card vd-lg-card-image"
-                data-interactive={interactive ? "true" : "false"}
-              >
-                <div
-                  className="vd-lg-card-photo"
-                  style={{
-                    backgroundImage: `linear-gradient(135deg, rgba(255,79,0,0.14), rgba(10,10,10,0.3)), url(${card.image})`,
-                  }}
-                />
-                <div className="vd-lg-card-pill">{card.label}</div>
-              </div>
-            ) : (
-              <div
-                className="vd-lg-card"
-                data-interactive={interactive ? "true" : "false"}
-              >
-                <div className="vd-lg-card-pill">{card.label}</div>
-                <div className="vd-lg-card-icon">
-                  <Icon className="w-[20px] h-[20px]" strokeWidth={1.75} style={{ color: "var(--ink)" }} />
-                </div>
-                {card.tagline && (
-                  <div className="vd-lg-card-tagline">
-                    {card.tagline}
-                  </div>
-                )}
-              </div>
-            );
-            return interactive ? (
-              <Link
-                key={i}
-                href={card.href as string}
-                aria-label={card.label}
-                style={{
-                  position: "absolute",
-                  top: "0", left: "0",
-                  transformStyle: "preserve-3d",
-                  willChange: "transform, opacity",
-                }}
-              >
-                {inner}
-              </Link>
-            ) : (
-              <div
-                key={i}
-                aria-hidden
-                style={{
-                  position: "absolute",
-                  top: "0", left: "0",
-                  transformStyle: "preserve-3d",
-                  willChange: "transform, opacity",
-                }}
-              >
-                {inner}
-              </div>
-            );
-          })}
+          {cards.map((card, i) => (
+            <SpiralCardShell key={`front-${i}`} card={card} interactive />
+          ))}
         </div>
       </div>
     </section>
