@@ -5,7 +5,6 @@ import Link from "next/link";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 import {
   CircleDot, Gauge, Plus, Hexagon, Cog, Wind, Flame, Trophy,
   Layers, UserPlus, Circle, Clock,
@@ -256,37 +255,22 @@ export default function ScrollSpiralHero({
     underGlow.position.set(0, -0.5, 1.4);
     scene.add(underGlow);
 
-    // ─── Floor + soft marble-like reflection ───────────────────
-    // Big warm floor disc — stays visible everywhere so the "ground" reads WHITE,
-    // never black, even where the reflector shows nothing above.
+    // ─── Floor — warm with a soft marble-like PBR reflection ───────
+    // Semi-shiny MeshStandardMaterial. The PMREM RoomEnvironment set as
+    // scene.environment feeds reflections through envMapIntensity, so the
+    // floor will show a blurred (roughness-softened) reflection of the car
+    // — exactly the "marble / polished tile" look. Zero black-horizon risk
+    // because the plane itself is always warm.
     const floorMat = new THREE.MeshStandardMaterial({
       color: 0xf2f0ea,
-      roughness: 0.78,
-      metalness: 0.04,
-      envMapIntensity: 0.3,
+      roughness: 0.38,       // gloss but not a mirror — marble-like
+      metalness: 0.55,       // enables env-map reflection of the car
+      envMapIntensity: 0.9,
     });
     const floor = new THREE.Mesh(new THREE.CircleGeometry(24, 96), floorMat);
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = -0.56;
     scene.add(floor);
-
-    // Soft reflector just above — LOW resolution for a marble/tile blur look
-    // (instead of a sharp mirror). Low opacity so the warm floor shows through.
-    const reflector = new Reflector(
-      new THREE.CircleGeometry(3.6, 64),
-      {
-        textureWidth: 256,    // deliberately low = natural blur
-        textureHeight: 256,
-        color: 0xbbb8b0,      // warm multiplier, not a dim gray
-        clipBias: 0.003,
-      }
-    );
-    reflector.rotation.x = -Math.PI / 2;
-    reflector.position.y = -0.555;  // just above floor, pulled HIGHER per request
-    (reflector.material as THREE.Material).transparent = true;
-    (reflector.material as THREE.Material).opacity = 0.32;
-    (reflector.material as THREE.Material).depthWrite = false;
-    scene.add(reflector);
 
     // ─── Shadow: soft painted blob on top of floor ─────────────
     const blobCanvas = document.createElement("canvas");
