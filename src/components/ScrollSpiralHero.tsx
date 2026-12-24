@@ -36,6 +36,7 @@ type Props = {
 
 const RING_RADIUS       = 484;   // +10% spacing per request
 const HELIX_PITCH       = 24;    // +10% spacing
+const CLIMB_DISTANCE    = 420;   // slinky PHYSICALLY CLIMBS up by this many px per full scroll
 const TOTAL_ROTATION    = Math.PI * 2;
 const WHEEL_SENSITIVITY = 1400;
 // Starting angular offset — picks which card index sits at front-center on
@@ -109,36 +110,34 @@ export default function ScrollSpiralHero({
   // ─── Wheel → rotation (scroll-jacked while at top) ─────────────
   useEffect(() => {
     const applyCardTransforms = () => {
-      const theta = rotationRef.current;
-      const front = spiralLayerRef.current;
-      const back  = backLayerRef.current;
+      const theta  = rotationRef.current;
+      // The whole slinky PHYSICALLY CLIMBS UP as scroll progresses, instead of
+      // just rotating in place. Scroll 0 → cards under car; scroll 1 → cards above.
+      const climbY = -(progressRef.current * CLIMB_DISTANCE);
+      const front  = spiralLayerRef.current;
+      const back   = backLayerRef.current;
       if (!front || !back) return;
       const n = cards.length;
       const frontNodes = front.children;
       const backNodes  = back.children;
 
       for (let i = 0; i < n; i++) {
-        // ─── Slinky coords: angular + vertical helix ───
         const baseAngle = (i / n) * Math.PI * 2;
-        // Vertical helix — NEGATED so the slinky climbs UP as index increases
         const baseY = -((i - (n - 1) / 2) * HELIX_PITCH);
         const angle = baseAngle + theta + INITIAL_RING_OFFSET;
         const x = Math.cos(angle) * RING_RADIUS;
         const z = Math.sin(angle) * RING_RADIUS;
+        const y = baseY + climbY;   // helix height + global climb
         const nz = z / RING_RADIUS;
         const billboardY = Math.PI / 2 - angle;
-        const transform = `translate(-50%, -50%) translate3d(${x}px, ${baseY}px, ${z}px) rotateY(${billboardY}rad)`;
+        const transform = `translate(-50%, -50%) translate3d(${x}px, ${y}px, ${z}px) rotateY(${billboardY}rad)`;
 
-        // ─── Two-layer system: card is ALWAYS written to both layers ───
-        // Front-layer shows it when nz > 0; back-layer shows it when nz <= 0.
-        // Canvas sits between the two in DOM, so back cards get occluded
-        // by the car's OPAQUE WebGL pixels. True depth via browser compositing.
         const frontEl = frontNodes[i] as HTMLElement | undefined;
         const backEl  = backNodes[i]  as HTMLElement | undefined;
 
-        // Visibility cutoffs — hide super edge-on cards that would render as slivers
-        const FRONT_MIN = 0.22;   // below this = too edge-on, fade out
-        const BACK_MIN  = -0.22;
+        // Smoother bands — reduce the hidden gap between back & front layers
+        const FRONT_MIN = 0.08;
+        const BACK_MIN  = -0.08;
 
         if (frontEl) {
           frontEl.style.transform = transform;
@@ -257,35 +256,35 @@ export default function ScrollSpiralHero({
     underGlow.position.set(0, -0.5, 1.4);
     scene.add(underGlow);
 
-    // ─── Floor + Car Reflection ────────────────────────────────
-    // Base floor plane in the warm page color — shows where reflection isn't
+    // ─── Floor + soft marble-like reflection ───────────────────
+    // Big warm floor disc — stays visible everywhere so the "ground" reads WHITE,
+    // never black, even where the reflector shows nothing above.
     const floorMat = new THREE.MeshStandardMaterial({
-      color: 0xefede6,
-      roughness: 0.82,
-      metalness: 0.05,
-      envMapIntensity: 0.4,
+      color: 0xf2f0ea,
+      roughness: 0.78,
+      metalness: 0.04,
+      envMapIntensity: 0.3,
     });
-    const floor = new THREE.Mesh(new THREE.CircleGeometry(5.5, 64), floorMat);
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(7, 64), floorMat);
     floor.rotation.x = -Math.PI / 2;
-    floor.position.y = -0.84;  // slightly below reflector
+    floor.position.y = -0.56;
     scene.add(floor);
 
-    // Mirror reflector just above the floor — renders the car reflected
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // Soft reflector just above — LOW resolution for a marble/tile blur look
+    // (instead of a sharp mirror). Low opacity so the warm floor shows through.
     const reflector = new Reflector(
-      new THREE.CircleGeometry(4.6, 64),
+      new THREE.CircleGeometry(3.6, 64),
       {
-        textureWidth: 1024 * dpr,
-        textureHeight: 1024 * dpr,
-        color: 0x888880,       // dims the reflection
+        textureWidth: 256,    // deliberately low = natural blur
+        textureHeight: 256,
+        color: 0xbbb8b0,      // warm multiplier, not a dim gray
         clipBias: 0.003,
       }
     );
     reflector.rotation.x = -Math.PI / 2;
-    reflector.position.y = -0.83;
-    // Fade out the reflection so the warm floor shows through
+    reflector.position.y = -0.555;  // just above floor, pulled HIGHER per request
     (reflector.material as THREE.Material).transparent = true;
-    (reflector.material as THREE.Material).opacity = 0.42;
+    (reflector.material as THREE.Material).opacity = 0.32;
     (reflector.material as THREE.Material).depthWrite = false;
     scene.add(reflector);
 
@@ -305,7 +304,7 @@ export default function ScrollSpiralHero({
     const blobMat = new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false });
     const blob = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 2.4), blobMat);
     blob.rotation.x = -Math.PI / 2;
-    blob.position.y = -0.805;
+    blob.position.y = -0.545; // matches new floor+reflector height
     scene.add(blob);
 
     // ─── Load GLB ─────────────────────────────────────────────────
@@ -337,12 +336,12 @@ export default function ScrollSpiralHero({
         const size   = new THREE.Vector3(); box.getSize(size);
         const center = new THREE.Vector3(); box.getCenter(center);
         const maxDim = Math.max(size.x, size.y, size.z) || 1;
-        const scale  = 2.64 / maxDim;  // -20% from 3.3
+        const scale  = 2.51 / maxDim;  // -5% more from 2.64
         obj.position.sub(center);
         const wrap = new THREE.Group();
         wrap.add(obj);
         wrap.scale.setScalar(scale);
-        wrap.position.y = -0.1;
+        wrap.position.y = 0.18;  // push the car up a bit
         wrap.rotation.y = Math.PI * 0.75; // front-right 3/4 hero angle
         scene.add(wrap);
         modelWrapRef.current = wrap;
@@ -395,23 +394,34 @@ export default function ScrollSpiralHero({
       style={{ height: "100vh", background: "transparent" }}
     >
       <div className="relative w-full h-full overflow-hidden">
-        {/* ── Wordmark: VAYU small above, DRIFTERS pixel moderate ── */}
+        {/* ── Wordmark: VAYU left-aligned above DRIFTERS, slightly smaller ── */}
         <div
-          className="absolute left-0 right-0 flex flex-col items-center pointer-events-none z-0 text-center"
+          className="absolute left-0 right-0 flex justify-center pointer-events-none z-0"
           style={{ top: "9%" }}
         >
-          <div
-            className="vd-wordmark-thin mb-1"
-            style={{ fontSize: "clamp(0.85rem,1.4vw,1.15rem)" }}
-          >
-            {wordmarkTop}
-            <span className="vd-pixel-dots" />
-          </div>
-          <div
-            className="vd-wordmark-pixel"
-            style={{ fontSize: "clamp(2.4rem,7.5vw,5.8rem)", lineHeight: 0.92 }}
-          >
-            {wordmarkPixel}
+          {/* Inline-block so the inner column sizes itself to DRIFTERS width.
+              VAYU is absolute-positioned inside, pinned to the LEFT edge of
+              DRIFTERS instead of being centered over it. */}
+          <div style={{ position: "relative", display: "inline-block" }}>
+            <div
+              className="vd-wordmark-thin"
+              style={{
+                position: "absolute",
+                left: 0,
+                bottom: "calc(100% + 2px)",
+                fontSize: "clamp(0.85rem,1.4vw,1.15rem)",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {wordmarkTop}
+              <span className="vd-pixel-dots" />
+            </div>
+            <div
+              className="vd-wordmark-pixel"
+              style={{ fontSize: "clamp(2.1rem,6.4vw,5rem)", lineHeight: 0.92 }}
+            >
+              {wordmarkPixel}
+            </div>
           </div>
         </div>
 
@@ -419,7 +429,7 @@ export default function ScrollSpiralHero({
         <div
           ref={backLayerRef}
           className="vd-spiral-root"
-          style={{ top: "50%", left: "50%", width: 0, height: 0, zIndex: 1 }}
+          style={{ top: "72%", left: "50%", width: 0, height: 0, zIndex: 1 }}
           aria-hidden
         >
           {cards.map((card, i) => (
@@ -439,7 +449,7 @@ export default function ScrollSpiralHero({
         <div
           ref={spiralLayerRef}
           className="vd-spiral-root"
-          style={{ top: "50%", left: "50%", width: 0, height: 0, zIndex: 20 }}
+          style={{ top: "72%", left: "50%", width: 0, height: 0, zIndex: 20 }}
         >
           {cards.map((card, i) => (
             <SpiralCardShell key={`front-${i}`} card={card} interactive />
