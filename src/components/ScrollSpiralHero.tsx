@@ -7,13 +7,14 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import {
   CircleDot, Gauge, Plus, Hexagon, Cog, Wind, Flame, Trophy,
-  Layers, UserPlus, Circle,
+  Layers, UserPlus, Circle, Clock,
 } from "lucide-react";
 
 export type SpiralCardDef = {
   label: string;
   icon: keyof typeof ICONS;
   href?: string;
+  image?: string;   // optional — if set, card renders as image/achievement card
 };
 
 const ICONS = {
@@ -21,7 +22,7 @@ const ICONS = {
   Speed: Gauge,
   Engine: Plus,
   Chassis: Hexagon,
-  Cog, Wind, Flame, Trophy, Layers, UserPlus, Circle,
+  Cog, Wind, Flame, Trophy, Layers, UserPlus, Circle, Clock,
 } as const;
 
 type Props = {
@@ -32,10 +33,11 @@ type Props = {
 };
 
 const RING_RADIUS     = 460;
-const HELIX_PITCH     = 14;
-const CLIMB_DISTANCE  = 380;
+const HELIX_PITCH     = 62;    // significant vertical spread → true spiral, not ring
+const CLIMB_DISTANCE  = 320;
 const TOTAL_ROTATION  = Math.PI * 1.6;
 const FRONT_THRESHOLD = 0.42;
+const WHEEL_SENSITIVITY = 1400; // px of wheel delta to complete full rotation
 
 /**
  * Minimal scroll-driven 3D spiral:
@@ -57,7 +59,7 @@ export default function ScrollSpiralHero({
   const rotationRef    = useRef(0);
   const progressRef    = useRef(0);
 
-  // ─── Scroll → rotation/climb for HTML card ring ─────────────────
+  // ─── Wheel → rotation (scroll-jacked while hero is at top) ─────────
   useEffect(() => {
     const applyCardTransforms = () => {
       const theta = rotationRef.current;
@@ -92,26 +94,52 @@ export default function ScrollSpiralHero({
         el.style.pointerEvents = opacity < 0.1 ? "none" : "auto";
       }
     };
+    // Initial placement (progress=0)
+    applyCardTransforms();
 
-    const onScroll = () => {
-      const el = containerRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const vh = window.innerHeight;
-      const total = rect.height - vh;
-      const scrolled = Math.max(0, -rect.top);
-      const p = total > 0 ? Math.max(0, Math.min(1, scrolled / total)) : 0;
-      progressRef.current = p;
-      rotationRef.current = p * TOTAL_ROTATION;
+    const onWheel = (e: WheelEvent) => {
+      // Only scroll-jack while the page is at the hero (top of document)
+      if (window.scrollY > 4) return;
+
+      const delta = e.deltaY;
+      const next  = progressRef.current + delta / WHEEL_SENSITIVITY;
+
+      // Let normal scroll take over at the boundaries
+      if (delta > 0 && progressRef.current >= 1) return;  // past end → scroll down page
+      if (delta < 0 && progressRef.current <= 0) return;  // past start → bounce
+
+      e.preventDefault();
+      progressRef.current = Math.max(0, Math.min(1, next));
+      rotationRef.current = progressRef.current * TOTAL_ROTATION;
       applyCardTransforms();
     };
 
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    // Touch support (mobile)
+    let lastTouchY = 0;
+    const onTouchStart = (e: TouchEvent) => { lastTouchY = e.touches[0].clientY; };
+    const onTouchMove  = (e: TouchEvent) => {
+      if (window.scrollY > 4) return;
+      const y = e.touches[0].clientY;
+      const delta = (lastTouchY - y) * 2.6;
+      lastTouchY = y;
+      const next = progressRef.current + delta / WHEEL_SENSITIVITY;
+      if (delta > 0 && progressRef.current >= 1) return;
+      if (delta < 0 && progressRef.current <= 0) return;
+      e.preventDefault();
+      progressRef.current = Math.max(0, Math.min(1, next));
+      rotationRef.current = progressRef.current * TOTAL_ROTATION;
+      applyCardTransforms();
+    };
+
+    window.addEventListener("wheel",      onWheel,      { passive: false });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove",  onTouchMove,  { passive: false });
+    window.addEventListener("resize",     applyCardTransforms);
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("wheel",      onWheel);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove",  onTouchMove);
+      window.removeEventListener("resize",     applyCardTransforms);
     };
   }, [cards.length]);
 
@@ -126,9 +154,10 @@ export default function ScrollSpiralHero({
     const h = host.clientHeight || 600;
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(38, w / h, 0.1, 100);
-    camera.position.set(0, 1.3, 6.2);
-    camera.lookAt(0, 0.1, 0);
+    const camera = new THREE.PerspectiveCamera(36, w / h, 0.1, 100);
+    // Pulled back so the model fits in the lower-center only (leaves room for wordmark above)
+    camera.position.set(0, 0.6, 8.8);
+    camera.lookAt(0, -0.5, 0);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -173,7 +202,7 @@ export default function ScrollSpiralHero({
     });
     const ground = new THREE.Mesh(new THREE.CircleGeometry(4.5, 64), groundMat);
     ground.rotation.x = -Math.PI / 2;
-    ground.position.y = -1.05;
+    ground.position.y = -1.35;
     ground.receiveShadow = true;
     scene.add(ground);
 
@@ -207,12 +236,12 @@ export default function ScrollSpiralHero({
         const size   = new THREE.Vector3(); box.getSize(size);
         const center = new THREE.Vector3(); box.getCenter(center);
         const maxDim = Math.max(size.x, size.y, size.z) || 1;
-        const scale  = 4.4 / maxDim;
+        const scale  = 3.4 / maxDim;
         obj.position.sub(center);
         const wrap = new THREE.Group();
         wrap.add(obj);
         wrap.scale.setScalar(scale);
-        wrap.position.y = -0.12;
+        wrap.position.y = -0.4;
         scene.add(wrap);
         modelWrapRef.current = wrap;
       },
@@ -258,28 +287,26 @@ export default function ScrollSpiralHero({
   return (
     <section
       ref={containerRef}
-      className="relative"
-      style={{ height: "260vh" }}
+      className="relative overflow-hidden vd-spiral-stage"
+      style={{ height: "100vh", background: "transparent" }}
     >
-      <div
-        className="sticky top-0 w-full h-screen vd-spiral-stage overflow-hidden"
-        style={{ background: "transparent" }}
-      >
-        {/* ── Pixel wordmark — small, behind the model ─── */}
-        <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-0">
-          <div className="text-center" style={{ transform: "translateY(-14%)" }}>
-            <div
-              className="vd-wordmark-thin mb-1 opacity-80"
-              style={{ fontSize: "clamp(0.85rem,1.6vw,1.1rem)" }}
-            >
-              {wordmarkTop}
-            </div>
-            <div
-              className="vd-wordmark-pixel"
-              style={{ fontSize: "clamp(2.2rem,6.5vw,5.2rem)" }}
-            >
-              {wordmarkPixel}
-            </div>
+      <div className="relative w-full h-full overflow-hidden">
+        {/* ── Pixel wordmark — BIG, anchored high so only its feet get covered ── */}
+        <div
+          className="absolute left-0 right-0 flex flex-col items-center pointer-events-none z-0 text-center"
+          style={{ top: "11%" }}
+        >
+          <div
+            className="vd-wordmark-thin mb-2 opacity-80"
+            style={{ fontSize: "clamp(1rem,1.9vw,1.4rem)" }}
+          >
+            {wordmarkTop}
+          </div>
+          <div
+            className="vd-wordmark-pixel"
+            style={{ fontSize: "clamp(3.5rem,13vw,10rem)", lineHeight: "0.86" }}
+          >
+            {wordmarkPixel}
           </div>
         </div>
 
@@ -299,7 +326,20 @@ export default function ScrollSpiralHero({
           {cards.map((card, i) => {
             const Icon = ICONS[card.icon] ?? CircleDot;
             const interactive = Boolean(card.href);
-            const inner = (
+            const inner = card.image ? (
+              <div
+                className="vd-lg-card vd-lg-card-image"
+                data-interactive={interactive ? "true" : "false"}
+              >
+                <div
+                  className="vd-lg-card-photo"
+                  style={{
+                    backgroundImage: `linear-gradient(135deg, rgba(255,79,0,0.14), rgba(10,10,10,0.3)), url(${card.image})`,
+                  }}
+                />
+                <div className="vd-lg-card-pill">{card.label}</div>
+              </div>
+            ) : (
               <div
                 className="vd-lg-card"
                 data-interactive={interactive ? "true" : "false"}

@@ -9,12 +9,20 @@ import { resolveTeamImage } from "@/lib/brochureAssets";
 import { ArrowRight, Download, Lock, Zap } from "lucide-react";
 
 const SPIRAL_CARDS: SpiralCardDef[] = [
-  { label: "Braking",    icon: "Braking", href: "/specs" },
-  { label: "Engine",     icon: "Engine" },
-  { label: "Top Speed",  icon: "Speed" },
-  { label: "Chassis",    icon: "Chassis", href: "/specs" },
-  { label: "Divisions",  icon: "Layers",  href: "/departments" },
-  { label: "Crew",       icon: "UserPlus", href: "/team" },
+  // ─── Technical specs ───
+  { label: "Braking",     icon: "Braking", href: "/specs" },
+  { label: "Engine",      icon: "Engine" },
+  { label: "Top Speed",   icon: "Speed" },
+  { label: "Chassis",     icon: "Chassis", href: "/specs" },
+  // ─── Team / navigation ───
+  { label: "About Team",  icon: "UserPlus", href: "/team" },
+  { label: "Departments", icon: "Layers",   href: "/departments" },
+  { label: "Timeline",    icon: "Clock" },
+  { label: "Crew",        icon: "UserPlus", href: "/team" },
+  // ─── Achievements (image slots — user to supply photos) ───
+  { label: "Achievement I",   icon: "Trophy", image: "/achievements/01.jpg" },
+  { label: "Achievement II",  icon: "Trophy", image: "/achievements/02.jpg" },
+  { label: "Achievement III", icon: "Trophy", image: "/achievements/03.jpg" },
 ];
 
 export default function HomePage() {
