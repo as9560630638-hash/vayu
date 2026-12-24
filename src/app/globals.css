@@ -186,23 +186,32 @@ body::before {
   border-radius: var(--r-sm);
 }
 
-/* ─── LIQUID GLASS SPIRAL CARD (minimal) ─────────────────────────────────── */
+/* ─── LIQUID-GLASS SPIRAL CARD (ref: glass-morphism pack) ─────────────────── */
 .vd-lg-card {
   position: relative;
-  width: 132px;
-  padding: 10px 10px 14px;
-  background: linear-gradient(180deg,
-    rgba(255,255,255,0.72) 0%,
-    rgba(255,255,255,0.55) 100%);
-  backdrop-filter: blur(22px) saturate(1.9) brightness(1.04);
-  -webkit-backdrop-filter: blur(22px) saturate(1.9) brightness(1.04);
-  border: 1px solid rgba(255,255,255,0.75);
-  border-radius: 22px;
+  width: 140px;
+  min-height: 182px;        /* tall card proportions per reference */
+  padding: 14px 12px 18px;
+  background:
+    linear-gradient(135deg,
+      rgba(255,255,255,0.78) 0%,
+      rgba(255,255,255,0.52) 45%,
+      rgba(255,255,255,0.42) 100%);
+  backdrop-filter: blur(28px) saturate(2) brightness(1.06);
+  -webkit-backdrop-filter: blur(28px) saturate(2) brightness(1.06);
+  border: 1px solid rgba(255,255,255,0.85);
+  border-radius: 26px;
   box-shadow:
-    0 1px 0 rgba(255,255,255,0.95) inset,
-    0 0 0 0.5px rgba(10,10,10,0.04),
-    0 4px 14px rgba(10,10,10,0.06),
-    0 18px 40px rgba(10,10,10,0.08);
+    /* bright inset top-edge — simulates glass bevel */
+    0 1.5px 0 rgba(255,255,255,1) inset,
+    /* subtle inner-left bright edge */
+    1.5px 0 0 rgba(255,255,255,0.65) inset,
+    /* hairline darker edge */
+    0 0 0 0.5px rgba(10,10,10,0.05),
+    /* ambient halo */
+    0 2px 10px rgba(10,10,10,0.04),
+    /* main soft drop */
+    0 18px 44px rgba(10,10,10,0.1);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -210,15 +219,56 @@ body::before {
   transition: box-shadow 0.25s ease, transform 0.22s ease;
   user-select: none;
   cursor: default;
+  overflow: hidden;
+  isolation: isolate;
 }
+
+/* Top-left specular highlight — the signature "wet glass" glint from the ref */
+.vd-lg-card::before {
+  content: "";
+  position: absolute;
+  top: -40%;
+  left: -30%;
+  width: 90%;
+  height: 90%;
+  background: radial-gradient(ellipse at center,
+    rgba(255,255,255,0.75) 0%,
+    rgba(255,255,255,0.15) 35%,
+    transparent 65%);
+  pointer-events: none;
+  z-index: 0;
+  filter: blur(6px);
+}
+
+/* Soft orange blob bleeding through from behind the glass (brand accent) */
+.vd-lg-card::after {
+  content: "";
+  position: absolute;
+  bottom: -35%;
+  right: -25%;
+  width: 95%;
+  height: 80%;
+  background: radial-gradient(ellipse at center,
+    rgba(255,79,0,0.22) 0%,
+    rgba(255,79,0,0.1) 40%,
+    transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+  filter: blur(10px);
+}
+
+/* Put card content above the ::before / ::after decorative layers */
+.vd-lg-card > * { position: relative; z-index: 1; }
+
 .vd-lg-card[data-interactive="true"] { cursor: pointer; }
 .vd-lg-card[data-interactive="true"]:hover {
   transform: translateY(-3px);
   box-shadow:
-    0 1px 0 rgba(255,255,255,1) inset,
-    0 0 0 0.5px rgba(255,79,0,0.14),
-    0 6px 20px rgba(255,79,0,0.14),
-    0 22px 48px rgba(10,10,10,0.1);
+    0 1.5px 0 rgba(255,255,255,1) inset,
+    1.5px 0 0 rgba(255,255,255,0.75) inset,
+    0 0 0 0.5px rgba(255,79,0,0.18),
+    0 6px 20px rgba(255,79,0,0.18),
+    0 24px 52px rgba(10,10,10,0.12);
 }
 .vd-lg-card-pill {
   padding: 4px 11px;
