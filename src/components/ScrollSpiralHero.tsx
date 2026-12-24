@@ -73,25 +73,25 @@ export default function ScrollSpiralHero({
         // We want normal = (cos angle, 0, sin angle) → θ = π/2 - angle.
         const billboardY = Math.PI / 2 - angle;
 
-        // Three-tier visibility — BACK cards go BEHIND the car via z-index
-        if (nz < -0.25) {
-          // Clearly behind the car — dim, blurred, placed UNDER the WebGL canvas
-          const dim = Math.max(0, (nz + 0.6) / 0.35); // 0..1 as nz goes from -0.6 to -0.25
-          el.style.opacity       = String(0.08 + dim * 0.15);
-          el.style.filter        = "blur(2.5px)";
+        // Depth fade: back cards soft/blurred, front cards crisp
+        if (nz < -0.1) {
+          // Back half — faded + blurred (visually "behind" the car via blur/opacity)
+          const dim = Math.max(0, (nz + 0.9) / 0.8); // 0..1 as nz goes from -0.9 to -0.1
+          el.style.opacity       = String(0.12 + dim * 0.2);
+          el.style.filter        = "blur(3px)";
           el.style.pointerEvents = "none";
-          el.style.zIndex        = "5";                // < canvas (which sits at 10)
+          el.style.zIndex        = String(Math.round(nz * 10) + 10);
         } else if (nz < Z_VISIBILITY) {
-          // Edge / side — half visible, no interaction
-          const k = (nz + 0.25) / (Z_VISIBILITY + 0.25);
-          el.style.opacity       = String(0.18 + k * 0.4);
-          el.style.filter        = `blur(${(1 - k) * 1.5}px)`;
-          el.style.pointerEvents = nz > 0.2 ? "auto" : "none";
-          el.style.zIndex        = String(20 + Math.round(nz * 20));
+          // Side — half visible
+          const k = (nz + 0.1) / (Z_VISIBILITY + 0.1);
+          el.style.opacity       = String(0.35 + k * 0.25);
+          el.style.filter        = `blur(${(1 - k) * 1.2}px)`;
+          el.style.pointerEvents = nz > 0.25 ? "auto" : "none";
+          el.style.zIndex        = String(30 + Math.round(nz * 30));
         } else {
-          // Front — crisp, interactive, above canvas
+          // Front — crisp and interactive
           const k = (nz - Z_VISIBILITY) / (1 - Z_VISIBILITY);
-          el.style.opacity       = String(0.55 + k * 0.45);
+          el.style.opacity       = String(0.75 + k * 0.25);
           el.style.filter        = "none";
           el.style.pointerEvents = "auto";
           el.style.zIndex        = String(100 + Math.round(k * 50));
@@ -328,20 +328,18 @@ export default function ScrollSpiralHero({
           </div>
         </div>
 
-        {/* ── Three.js canvas ── */}
+        {/* ── Three.js canvas (no z-index — DOM order decides stacking) ── */}
         <div
           ref={canvasHostRef}
-          className="absolute inset-0 w-full h-full z-10"
+          className="absolute inset-0 w-full h-full"
           aria-label="Interactive 3D vehicle model"
         />
 
-        {/* ── Liquid-glass spiral card ring ── */}
-        {/* Note: NO z-index on spiral-root → children's per-card z-index competes
-            directly with the canvas layer, so back cards can render behind the car */}
+        {/* ── Liquid-glass spiral card ring (painted after canvas = on top) ── */}
         <div
           ref={spiralLayerRef}
           className="vd-spiral-root"
-          style={{ top: "66%", left: "50%", width: 0, height: 0 }}
+          style={{ top: "66%", left: "50%", width: 0, height: 0, zIndex: 20 }}
         >
           {cards.map((card, i) => {
             const Icon = ICONS[card.icon] ?? CircleDot;

@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   Home, Gauge, Users, Building2, Image as ImageIcon, Send, Mail, Trophy,
 } from "lucide-react";
+
+const CLOSE_DELAY_MS = 220;
 
 type Item = {
   label: string;
@@ -26,6 +28,22 @@ const ITEMS: Item[] = [
 export default function FloatingSideMenu() {
   const [active, setActive] = useState<number | null>(null);
   const expanded = active !== null;
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const cancelClose = () => {
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  };
+  const scheduleClose = () => {
+    cancelClose();
+    closeTimerRef.current = setTimeout(() => setActive(null), CLOSE_DELAY_MS);
+  };
+  const setItemActive = (i: number) => {
+    cancelClose();
+    setActive(i);
+  };
 
   const handleClick = (e: React.MouseEvent, href: string) => {
     if (!href.startsWith("#")) return;
@@ -38,7 +56,15 @@ export default function FloatingSideMenu() {
     <aside
       className="fixed left-5 top-1/2 -translate-y-1/2 z-40 hidden md:block"
       aria-label="Brochure navigation"
-      onMouseLeave={() => setActive(null)}
+      /* Extended hit area — invisible padding around the pill and labels so the
+         menu doesn't collapse if the cursor dips through the gap between the
+         pill and the floating label. Negative margin keeps visual position. */
+      style={{
+        padding: "16px 220px 16px 12px",
+        margin: "-16px -220px -16px -12px",
+      }}
+      onMouseEnter={cancelClose}
+      onMouseLeave={scheduleClose}
     >
       <nav
         className="flex flex-col items-center gap-0.5 py-2"
@@ -63,7 +89,7 @@ export default function FloatingSideMenu() {
             <div
               key={item.label}
               className="relative w-full"
-              onMouseEnter={() => setActive(i)}
+              onMouseEnter={() => setItemActive(i)}
             >
               {needsSeparator && (
                 <div
@@ -94,7 +120,7 @@ export default function FloatingSideMenu() {
               <a
                 href={item.href}
                 onClick={(e) => handleClick(e, item.href)}
-                onMouseEnter={() => setActive(i)}
+                onMouseEnter={() => setItemActive(i)}
                 className="absolute whitespace-nowrap font-medium text-[0.76rem] px-3 py-1.5 rounded-full"
                 style={{
                   left: "calc(100% + 12px)",
