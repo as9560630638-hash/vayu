@@ -179,16 +179,10 @@ export default function ScrollSpiralHero({
     const rimR = new THREE.DirectionalLight(0xff6520, 1.6); rimR.position.set(6, 1.5,-3);scene.add(rimR);
     const under= new THREE.PointLight(0xff4f00, 2.2, 6, 2); under.position.set(0,-0.5,1.4);scene.add(under);
 
-    /* Floor */
-    const floorMat = new THREE.MeshStandardMaterial({
-      color: 0xf2f0ea, roughness: 0.92, metalness: 0, envMapIntensity: 0.15,
-    });
-    const floor = new THREE.Mesh(new THREE.CircleGeometry(7.5, 96), floorMat);
-    floor.rotation.x = -Math.PI / 2;
-    floor.position.y = -0.56;
-    scene.add(floor);
+    /* Floor removed — was clipping card edges + overlapping back cards.
+       The warm page background (#efede6) now reads through cleanly. */
 
-    /* Painted contact shadow */
+    /* Painted contact shadow (kept — just a soft blob under the car) */
     const blobCanvas = document.createElement("canvas");
     blobCanvas.width = blobCanvas.height = 512;
     const bctx = blobCanvas.getContext("2d")!;
@@ -282,6 +276,9 @@ export default function ScrollSpiralHero({
     };
     window.addEventListener("resize", onResize);
 
+    /* Reused vector for NDC projection inside the render loop */
+    const _proj = new THREE.Vector3();
+
     /* Loop — helix-v3 coupling + two-layer visibility toggle */
     let theta = 0;
     const tick = () => {
@@ -312,21 +309,28 @@ export default function ScrollSpiralHero({
         const backEl  = backBeads[i].element  as HTMLElement;
         const frontEl = frontBeads[i].element as HTMLElement;
         const outOfBand = Math.abs(wy) > VISIBLE_HALF;
-        const nz = z / HELIX_R;
+        const nz = z / HELIX_R;  // sin(angle): +1 = front, -1 = back
+
+        // NDC-y cull: project to screen and hide any back card whose center
+        // lands above NDC y=0 (top half of screen), where the WebGL canvas
+        // is transparent and the car silhouette cannot occlude it.
+        _proj.set(x, y, z).project(camera);
+        // Tighter cull: hide back cards projecting anywhere in the upper half of
+        // viewport (above the car's silhouette) to kill ghost cards above the wheel.
+        const aboveCarTop = _proj.y > -0.15;
+
         if (outOfBand) {
           backEl.style.visibility  = "hidden";
           frontEl.style.visibility = "hidden";
         } else if (nz >= 0) {
-          // Front half — overlaps car
           backEl.style.visibility  = "hidden";
           frontEl.style.visibility = "visible";
-        } else if (nz > -0.1) {
-          // Side-of-ring cards — still partly in view beside the car, car
-          // silhouette occludes where overlapping
+        } else if (!aboveCarTop) {
+          // Back card projecting at/below car body — car pixels occlude naturally
           backEl.style.visibility  = "visible";
           frontEl.style.visibility = "hidden";
         } else {
-          // Deep back of ring — hide completely so no cards float above the car
+          // Back card projecting above car top — canvas transparent there, hide it
           backEl.style.visibility  = "hidden";
           frontEl.style.visibility = "hidden";
         }
