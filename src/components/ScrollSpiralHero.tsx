@@ -337,7 +337,8 @@ export default function ScrollSpiralHero({
       }
 
       if (modelWrapRef.current) {
-        modelWrapRef.current.rotation.y = -Math.PI * 0.75;  // car static
+        // Base pose (3/4 view) + scroll-driven rotation, matching the helix angle.
+        modelWrapRef.current.rotation.y = -Math.PI * 0.75 + theta;
       }
 
       renderer.render(scene, camera);
