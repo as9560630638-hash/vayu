@@ -50,10 +50,12 @@ type Props = {
 };
 
 /* ─── Helix geometry (Three.js world units) ────────────────────────────── */
-const HELIX_RADIUS      = 2.6;    // radius of helical path
-const HELIX_HEIGHT      = 0.3;    // VERY subtle total height variation
-const HELIX_TURNS       = 1;      // one full turn around the car
-const HELIX_Y_OFFSET    = -0.25;  // sits at the car's waist/tire line, not above it
+// At camera distance 4.5 with FOV 28°, visible world width at origin is
+// ~2.24 units. Keep HELIX_RADIUS < 1.1 so cards stay inside the viewport.
+const HELIX_RADIUS      = 1.3;
+const HELIX_HEIGHT      = 0.3;
+const HELIX_TURNS       = 1;
+const HELIX_Y_OFFSET    = -0.25;
 const TOTAL_ROTATIONS   = 1.4;    // scroll turns per full progress
 const WHEEL_SENSITIVITY = 1400;
 const BASE_SCALE        = 1.0;    // scale at camera distance ~ 4.5
