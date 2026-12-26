@@ -337,8 +337,8 @@ export default function ScrollSpiralHero({
       }
 
       if (modelWrapRef.current) {
-        // Base pose (3/4 view) + scroll-driven rotation, matching the helix angle.
-        modelWrapRef.current.rotation.y = -Math.PI * 0.75 + theta;
+        // Base pose: front-left 3/4 view. Scroll-driven rotation added on top.
+        modelWrapRef.current.rotation.y = -Math.PI * 0.25 + theta;
       }
 
       renderer.render(scene, camera);
