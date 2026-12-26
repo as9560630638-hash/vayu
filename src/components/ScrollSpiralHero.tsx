@@ -52,15 +52,20 @@ type Props = {
   wordmarkPixel: string;
 };
 
-/* ─── Helix geometry — sized for the Vayu camera (z=4.5 / FOV 28) ─── */
-const HELIX_R        = 1.8;
-const HELIX_PITCH    = 0.7;
-const HELIX_BPR      = 12;
-const HELIX_REVS     = 3;
-const HELIX_TOTAL    = HELIX_BPR * HELIX_REVS;      // 36 beads
-const HELIX_H        = HELIX_PITCH * HELIX_REVS;    // 2.1 — wrap period
+/* ─── Single-ring geometry — the user wants ONE ring, not stacked ───
+   PITCH=0 → flat horizontal ring (no vertical spread, no stacked rings).
+   REVS=1, BPR=11 → exactly one card per SPIRAL_CARDS entry.
+   The screw-illusion coupling collapses to zero here (no lift needed), but
+   the explainer's architecture still applies: cards live directly in scene,
+   positions written each frame, per-bead wrap is a no-op when H=0. */
+const HELIX_R        = 1.5;
+const HELIX_PITCH    = 0;
+const HELIX_BPR      = 11;
+const HELIX_REVS     = 1;
+const HELIX_TOTAL    = HELIX_BPR * HELIX_REVS;      // 11 cards, one per label
+const HELIX_H        = Math.max(0.001, HELIX_PITCH * HELIX_REVS);  // guard /0
 const COUPLING       = 1.0;
-const CARD_SCALE_3D  = 0.0045;
+const CARD_SCALE_3D  = 0.0015;
 
 /* ─── Scroll-jack tuning ─── */
 const TOTAL_ROTATIONS   = 2.0;
@@ -270,11 +275,24 @@ export default function ScrollSpiralHero({
 
       for (let i = 0; i < HELIX_TOTAL; i++) {
         let wy = initY[i] + totalLift;
-        while (wy >  HELIX_H / 2) { initY[i] -= HELIX_H; wy -= HELIX_H; }
-        while (wy < -HELIX_H / 2) { initY[i] += HELIX_H; wy += HELIX_H; }
+        // Per-bead wrap — no-op when PITCH=0 but kept for structure
+        if (HELIX_PITCH > 0) {
+          while (wy >  HELIX_H / 2) { initY[i] -= HELIX_H; wy -= HELIX_H; }
+          while (wy < -HELIX_H / 2) { initY[i] += HELIX_H; wy += HELIX_H; }
+        }
         const angle = 2 * Math.PI * (i / HELIX_BPR) + theta;
-        beadObjs[i].position.set(HELIX_R * Math.cos(angle), wy, HELIX_R * Math.sin(angle));
-        beadObjs[i].rotation.y = angle + Math.PI / 2;
+        const zWorld = HELIX_R * Math.sin(angle);
+        beadObjs[i].position.set(HELIX_R * Math.cos(angle), wy, zWorld);
+        // Billboard: always face camera so text is readable.
+        beadObjs[i].lookAt(camera.position);
+
+        // Depth cue: cards on the back half of the ring (sin(angle) < 0)
+        // read as "behind the car" with dimmed opacity. Smooth interp
+        // across the front↔back horizon so there's no popping.
+        const el = beadObjs[i].element as HTMLElement;
+        const t = (zWorld / HELIX_R + 1) * 0.5;   // 0 at back, 1 at front
+        const opacity = 0.2 + 0.8 * t;              // 0.2 → 1.0
+        el.style.opacity = String(opacity);
       }
 
       // Car counter-rotates so it appears to sit still while cards orbit.
@@ -362,24 +380,27 @@ export default function ScrollSpiralHero({
   );
 }
 
-/* Minimal frosted-glass card markup matching .vd-lg-card style */
+/* Minimal frosted-glass card markup matching .vd-lg-card style.
+   backface-visibility:hidden so cards on the far side of the ring do NOT
+   render their mirrored backs — only the half facing the camera shows. */
 function cardMarkup(card: SpiralCardDef): string {
   const label = escapeHtml(card.label);
   const tagline = card.tagline ? escapeHtml(card.tagline).replace(/\n/g, "<br/>") : "";
   return `
     <div style="
-      width:140px;height:170px;padding:14px 12px;
-      background:rgba(255,255,255,0.78);
-      border:1px solid rgba(255,255,255,0.9);border-radius:20px;
-      box-shadow:0 8px 28px rgba(10,10,10,0.1), inset 0 1px 0 rgba(255,255,255,0.8);
-      backdrop-filter:blur(14px) saturate(1.6);
-      -webkit-backdrop-filter:blur(14px) saturate(1.6);
+      width:160px;height:200px;padding:18px 14px;
+      background:rgba(255,255,255,0.82);
+      border:1px solid rgba(255,255,255,0.9);border-radius:22px;
+      box-shadow:0 12px 36px rgba(10,10,10,0.14), inset 0 1px 0 rgba(255,255,255,0.8);
+      backdrop-filter:blur(16px) saturate(1.7);
+      -webkit-backdrop-filter:blur(16px) saturate(1.7);
       display:flex;flex-direction:column;align-items:center;justify-content:space-between;
-      color:#1a1a1a;font-family:-apple-system,Segoe UI,Roboto,sans-serif;">
-      <div style="padding:3px 10px;background:rgba(255,255,255,0.9);border:0.5px solid rgba(10,10,10,0.06);border-radius:999px;font:600 11px/1 -apple-system;color:#1a1a1a;">
+      color:#1a1a1a;font-family:-apple-system,Segoe UI,Roboto,sans-serif;
+      backface-visibility:hidden;-webkit-backface-visibility:hidden;">
+      <div style="padding:5px 14px;background:rgba(255,255,255,0.95);border:0.5px solid rgba(10,10,10,0.06);border-radius:999px;font:600 15px/1 -apple-system;color:#1a1a1a;">
         ${label}
       </div>
-      <div style="font-family:ui-monospace,Menlo,monospace;font-size:9px;line-height:1.5;color:rgba(10,10,10,0.55);text-align:center;text-transform:uppercase;letter-spacing:0.04em;">
+      <div style="font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.5;color:rgba(10,10,10,0.6);text-align:center;text-transform:uppercase;letter-spacing:0.04em;">
         ${tagline}
       </div>
     </div>
