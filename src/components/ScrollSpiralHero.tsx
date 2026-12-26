@@ -306,22 +306,32 @@ export default function ScrollSpiralHero({
         const perspScale = BASE_SCALE * (1.0 / (1.0 + 0.9 * vec.z));
         const clampedScale = Math.max(0.35, Math.min(1.25, perspScale));
 
-        // Depth cue via opacity + z-index ordering. All cards render ABOVE
-        // the canvas (z-index 20+) so the opaque floor + car pixels never
-        // visually hide them. Cards "behind" the car get dimmer + lower
-        // z-index within the above-canvas layer so they still read as
-        // further away, but they remain visible against the floor.
+        // Depth cue via opacity + z-index (all cards above canvas)
         const behindCar = cardZ < carZ - carDepthHalf;
         const occlusionAlpha = behindCar ? 0.45 : 1.0;
-        // z-index inside [20..40], higher = closer to camera (larger -cardZ)
         const depthZ = Math.round(30 + Math.min(10, Math.max(-10, -cardZ - 4.5)));
 
-        el.style.visibility    = "visible";
+        // Y-fade: cards climbing toward the wordmark fade and blur.
+        // Fade band is absolute pixels from the top of the host, matching
+        // where the DRIFTERS wordmark visually ends (~22% of viewport).
+        const yFadeStart = ph * 0.26;
+        const yFadeEnd   = ph * 0.16;
+        let yFade = 1;
+        let yBlur = 0;
+        if (py < yFadeStart) {
+          const t = Math.max(0, (py - yFadeEnd) / (yFadeStart - yFadeEnd));
+          yFade = t;
+          yBlur = (1 - t) * 6;
+        }
+
+        el.style.visibility    = yFade > 0.02 ? "visible" : "hidden";
         el.style.transform     =
           `translate3d(${px}px, ${py}px, 0) translate(-50%, -50%) scale(${clampedScale})`;
-        el.style.opacity       = String(occlusionAlpha);
+        el.style.opacity       = String(occlusionAlpha * yFade);
+        el.style.filter        = yBlur > 0.1 ? `blur(${yBlur}px)` : "none";
         el.style.zIndex        = String(depthZ);
-        el.style.pointerEvents = !behindCar && clampedScale > 0.55 ? "auto" : "none";
+        el.style.pointerEvents =
+          !behindCar && clampedScale > 0.55 && yFade > 0.7 ? "auto" : "none";
       }
     };
 
