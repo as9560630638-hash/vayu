@@ -38,10 +38,11 @@ const HELIX_PITCH       = 14;
 const CLIMB_DISTANCE    = 380;
 const TOTAL_ROTATION    = Math.PI * 2;
 const WHEEL_SENSITIVITY = 1400;
-// Y threshold (in CSS px, above the ring center) at which cards start blurring out
-// as they approach the wordmark zone.
-const FADE_Y_START = -140;
-const FADE_Y_END   = -340;
+// Y threshold (in CSS px, above the ring center) at which cards start blurring
+// out as they climb toward the wordmark zone. Aggressive values so cards
+// disappear well before overlapping any text.
+const FADE_Y_START = -80;
+const FADE_Y_END   = -200;
 // Starting angular offset — picks which card index sits at front-center on
 // mount. We center on i=5 (middle of the helix) so visible cards are at
 // balanced vertical positions around the viewport center, instead of all on
@@ -150,15 +151,14 @@ export default function ScrollSpiralHero({
         const frontEl = frontNodes[i] as HTMLElement | undefined;
         const backEl  = backNodes[i]  as HTMLElement | undefined;
 
-        // Hard threshold + narrow fade band + CSS visibility toggle.
-        // Cards below nz=0.38 get `visibility: hidden` so the browser does
-        // NOT paint them at all (not even as faded ghosts behind the car).
-        // Cards above fade up over a tight 0.15 band so they appear crisp.
-        // Result: only the clearly-front 3-4 cards are drawn, forming one
-        // continuous flowing arc of the helix as the ring rotates.
+        // Hard dual-gate visibility: nz AND yFade must BOTH be above threshold
+        // or the card gets visibility:hidden. opacity:0 is not enough — the
+        // browser still composites backdrop-filter on a 0-opacity card, which
+        // leaked a faint rectangle through for image-variant cards.
         if (frontEl) {
           frontEl.style.transform = transform;
-          if (nz > 0.38) {
+          const shouldShow = nz > 0.38 && yFade > 0.08;
+          if (shouldShow) {
             const k = Math.min(1, (nz - 0.38) / 0.15);
             frontEl.style.visibility    = "visible";
             frontEl.style.opacity       = String(k * yFade);
