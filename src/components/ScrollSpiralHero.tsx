@@ -150,20 +150,22 @@ export default function ScrollSpiralHero({
         const frontEl = frontNodes[i] as HTMLElement | undefined;
         const backEl  = backNodes[i]  as HTMLElement | undefined;
 
-        // Smooth continuous fade along the arc — no hard thresholds that
-        // create "phantom" cards at the edges. Cards fade in from the sides
-        // and out as they rotate past, so Achievement/Top-Speed/Engine etc.
-        // all live on ONE continuous mathematical helix with the main group.
+        // Hard threshold + narrow fade band + CSS visibility toggle.
+        // Cards below nz=0.38 get `visibility: hidden` so the browser does
+        // NOT paint them at all (not even as faded ghosts behind the car).
+        // Cards above fade up over a tight 0.15 band so they appear crisp.
+        // Result: only the clearly-front 3-4 cards are drawn, forming one
+        // continuous flowing arc of the helix as the ring rotates.
         if (frontEl) {
           frontEl.style.transform = transform;
-          if (nz > 0.05) {
-            // Quartic fade: nearly invisible at the edges, bright in front
-            const k = (nz - 0.05) / 0.95;
-            const curved = k * k;
-            frontEl.style.opacity       = String(curved * yFade);
+          if (nz > 0.38) {
+            const k = Math.min(1, (nz - 0.38) / 0.15);
+            frontEl.style.visibility    = "visible";
+            frontEl.style.opacity       = String(k * yFade);
             frontEl.style.filter        = yBlur > 0 ? `blur(${yBlur}px)` : "none";
-            frontEl.style.pointerEvents = (nz > 0.5 && yFade > 0.6) ? "auto" : "none";
+            frontEl.style.pointerEvents = (nz > 0.55 && yFade > 0.6) ? "auto" : "none";
           } else {
+            frontEl.style.visibility    = "hidden";
             frontEl.style.opacity       = "0";
             frontEl.style.pointerEvents = "none";
           }
