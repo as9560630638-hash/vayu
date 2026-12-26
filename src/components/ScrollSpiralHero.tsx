@@ -414,10 +414,9 @@ export default function ScrollSpiralHero({
             style={{
               position: "absolute",
               inset: 0,
-              WebkitMaskImage:
-                "linear-gradient(to bottom, transparent 0%, transparent 15%, black 30%)",
-              maskImage:
-                "linear-gradient(to bottom, transparent 0%, transparent 15%, black 30%)",
+              // Fade mask disabled while diagnosing card visibility; will re-enable once we confirm cards paint
+              // WebkitMaskImage: "linear-gradient(to bottom, transparent 0%, transparent 15%, black 30%)",
+              // maskImage:       "linear-gradient(to bottom, transparent 0%, transparent 15%, black 30%)",
             }}
           >
             {cards.map((card, i) => (
