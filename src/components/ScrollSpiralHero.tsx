@@ -11,22 +11,26 @@ import {
 } from "lucide-react";
 
 /* ══════════════════════════════════════════════════════════════════════════
-   Vayu Drifters — HELIX v5 (SPRING)
+   Vayu Drifters — HELIX v7 (TWO-LAYER TRUE OCCLUSION)
 
-   Direct port of the swarm winner `vayu-helix-v5.html`, which follows the
-   mathematically-verified pattern from `helix-v3.html` + helix-explainer.
+   Architecture per COLLAB.md + helix-explainer rules:
 
-   Architecture:
-   · CSS3DRenderer stacked over WebGLRenderer, SHARED camera
-   · Cards are CSS3DObject instances positioned on a true helical path in
-     Three.js world coords. Added DIRECTLY to scene (no transform group).
-   · Scroll drives totalAngle; totalLift = totalAngle · PITCH/(2π) · COUPLING.
-     At COUPLING=1.0 beads appear stationary in height while only rotating —
-     the screw-thread illusion. New cards enter one end as cards leave the other.
-   · Per-bead seamless wrap when |wy| > H/2 via initY[i] ±= H
-   · Vayu scene stays as it was: camera (0,0.55,4.5) FOV 28, car scaled
-     2.625/maxDim, Vayu lights, floor, shadow blob, wordmark, scale(0.9)
-     wrapper. Only the card system changed.
+   · Scene stack (DOM order defines visual z):
+       back-CSS3DRenderer   zIndex 1    (below WebGL)
+       WebGL canvas         zIndex 10   (car + floor + shadow, alpha:true)
+       front-CSS3DRenderer  zIndex 20   (above WebGL)
+
+   · Each bead has TWO CSS3DObjects (one per scene). Back copy is only
+     visible when nz = sin(angle) < 0; front copy only when nz >= 0.
+     Where the back card overlaps the opaque car pixels, the browser hides
+     it naturally — TRUE depth occlusion, no manual masking, no fading.
+
+   · Beads added DIRECTLY to each scene (no transform group — per explainer).
+   · COUPLING = 1.0, dLift = dAngle · PITCH/(2π) — the screw illusion.
+   · Per-bead seamless wrap when |wy| > H/2 via initY[i] ±= H.
+
+   · Vayu scene unchanged: camera (0,0.55,4.5) FOV 28, car scale 2.625/maxDim,
+     lights, floor, shadow blob, wordmark, scale(0.9) wrapper.
    ══════════════════════════════════════════════════════════════════════════ */
 
 export type SpiralCardDef = {
@@ -52,22 +56,24 @@ type Props = {
   wordmarkPixel: string;
 };
 
-/* ─── Single-ring geometry — the user wants ONE ring, not stacked ───
-   PITCH=0 → flat horizontal ring (no vertical spread, no stacked rings).
-   REVS=1, BPR=11 → exactly one card per SPIRAL_CARDS entry.
-   The screw-illusion coupling collapses to zero here (no lift needed), but
-   the explainer's architecture still applies: cards live directly in scene,
-   positions written each frame, per-bead wrap is a no-op when H=0. */
-const HELIX_R        = 1.5;
-const HELIX_PITCH    = 0;
-const HELIX_BPR      = 11;
-const HELIX_REVS     = 1;
-const HELIX_TOTAL    = HELIX_BPR * HELIX_REVS;      // 11 cards, one per label
-const HELIX_H        = Math.max(0.001, HELIX_PITCH * HELIX_REVS);  // guard /0
-const COUPLING       = 1.0;
-const CARD_SCALE_3D  = 0.0015;
+/* Helix params tuned for Vayu camera + reference composition.
+   REVS=3 provides buffer for the screw-illusion wrap, but VISIBLE_HALF
+   limits the visible band to just ONE ring height (matches reference). */
+const HELIX_R            = 1.4;        // tighter ring — cards closer to camera, appear bigger
+const HELIX_PITCH        = 0.4;
+const HELIX_BPR          = 11;
+const HELIX_REVS         = 3;
+const HELIX_TOTAL        = HELIX_BPR * HELIX_REVS;      // 33 beads
+const HELIX_H            = HELIX_PITCH * HELIX_REVS;    // 1.2 — wrap period
+const HELIX_Y_OFFSET     = -0.28;                        // wheel/tire level — car's silhouette occludes back cards
+const COUPLING           = 1.0;
+const CARD_SCALE_3D      = 0.002;                        // bumped — matches ~180px card width in reference
+// Only beads within ±VISIBLE_HALF of the ring center are rendered.
+// = PITCH/2 gives exactly 1 ring visible at a time; beads outside wrap
+// invisibly in the buffer so the "one enters, one leaves" illusion works.
+const VISIBLE_HALF       = HELIX_PITCH / 2;
 
-/* ─── Scroll-jack tuning ─── */
+/* Scroll-jack tuning */
 const TOTAL_ROTATIONS   = 2.0;
 const WHEEL_SENSITIVITY = 1400;
 
@@ -79,12 +85,13 @@ export default function ScrollSpiralHero({
 }: Props) {
   const containerRef   = useRef<HTMLDivElement | null>(null);
   const canvasHostRef  = useRef<HTMLDivElement | null>(null);
-  const cssHostRef     = useRef<HTMLDivElement | null>(null);
+  const cssBackRef     = useRef<HTMLDivElement | null>(null);
+  const cssFrontRef    = useRef<HTMLDivElement | null>(null);
   const modelWrapRef   = useRef<THREE.Object3D | null>(null);
   const progressRef    = useRef(0);
   const rotationRef    = useRef(0);
 
-  /* ─── Scroll-jack ─── */
+  /* Scroll-jack */
   useEffect(() => {
     const onWheel = (e: WheelEvent) => {
       if (window.scrollY > 4) return;
@@ -122,23 +129,24 @@ export default function ScrollSpiralHero({
     };
   }, []);
 
-  /* ─── Three.js scene + spring helix ─── */
+  /* Three.js scene + two-layer CSS3D helix */
   useEffect(() => {
-    const host    = canvasHostRef.current;
-    const cssHost = cssHostRef.current;
-    if (!host || !cssHost) return;
+    const host      = canvasHostRef.current;
+    const cssBack   = cssBackRef.current;
+    const cssFront  = cssFrontRef.current;
+    if (!host || !cssBack || !cssFront) return;
     let cancelled = false;
     let animId = 0;
 
     const w = host.clientWidth  || 800;
     const h = host.clientHeight || 600;
 
-    const scene  = new THREE.Scene();
+    const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(28, w / h, 0.1, 100);
     camera.position.set(0, 0.55, 4.5);
     camera.lookAt(0, -0.15, 0);
 
-    /* WebGL renderer — car/floor/shadow. alpha:true so page bg shows through */
+    /* WebGL renderer — car/floor/shadow. alpha:true so transparent outside geometry. */
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(w, h);
@@ -148,13 +156,19 @@ export default function ScrollSpiralHero({
     host.innerHTML = "";
     host.appendChild(renderer.domElement);
 
-    /* CSS3D renderer — cards as true 3D objects in the same scene */
-    const css3d = new CSS3DRenderer();
-    css3d.setSize(w, h);
-    cssHost.innerHTML = "";
-    cssHost.appendChild(css3d.domElement);
+    /* Two CSS3DRenderers sharing the same camera */
+    const sceneBack  = new THREE.Scene();
+    const sceneFront = new THREE.Scene();
+    const rBack  = new CSS3DRenderer();
+    const rFront = new CSS3DRenderer();
+    rBack.setSize(w, h);
+    rFront.setSize(w, h);
+    cssBack.innerHTML = "";
+    cssFront.innerHTML = "";
+    cssBack.appendChild(rBack.domElement);
+    cssFront.appendChild(rFront.domElement);
 
-    /* Env + lights unchanged */
+    /* Env + lights */
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
@@ -165,7 +179,7 @@ export default function ScrollSpiralHero({
     const rimR = new THREE.DirectionalLight(0xff6520, 1.6); rimR.position.set(6, 1.5,-3);scene.add(rimR);
     const under= new THREE.PointLight(0xff4f00, 2.2, 6, 2); under.position.set(0,-0.5,1.4);scene.add(under);
 
-    /* Floor unchanged */
+    /* Floor */
     const floorMat = new THREE.MeshStandardMaterial({
       color: 0xf2f0ea, roughness: 0.92, metalness: 0, envMapIntensity: 0.15,
     });
@@ -174,7 +188,7 @@ export default function ScrollSpiralHero({
     floor.position.y = -0.56;
     scene.add(floor);
 
-    /* Painted contact shadow unchanged */
+    /* Painted contact shadow */
     const blobCanvas = document.createElement("canvas");
     blobCanvas.width = blobCanvas.height = 512;
     const bctx = blobCanvas.getContext("2d")!;
@@ -192,7 +206,7 @@ export default function ScrollSpiralHero({
     blob.position.y = -0.545;
     scene.add(blob);
 
-    /* GLB loader — car size/position UNCHANGED from Vayu baseline */
+    /* GLB — unchanged */
     const loader = new GLTFLoader();
     loader.load(
       modelUrl,
@@ -229,25 +243,33 @@ export default function ScrollSpiralHero({
       },
     );
 
-    /* ─── SPRING HELIX — V5 code, ported ───────────────────────────────── */
-    // Beads live DIRECTLY in scene (no group — per the explainer).
+    /* Helix — two CSS3DObjects per bead (back + front copy) */
     const initY: Float32Array = new Float32Array(HELIX_TOTAL);
-    const beadObjs: CSS3DObject[] = [];
+    const backBeads:  CSS3DObject[] = [];
+    const frontBeads: CSS3DObject[] = [];
 
     for (let i = 0; i < HELIX_TOTAL; i++) {
       initY[i] = HELIX_PITCH * (i / HELIX_BPR) - HELIX_H / 2;
       const angle = 2 * Math.PI * (i / HELIX_BPR);
-
       const card = cards[i % cards.length];
-      const el = document.createElement("div");
-      el.innerHTML = cardMarkup(card);
 
-      const obj = new CSS3DObject(el);
-      obj.position.set(HELIX_R * Math.cos(angle), initY[i], HELIX_R * Math.sin(angle));
-      obj.rotation.y = angle + Math.PI / 2;
-      obj.scale.setScalar(CARD_SCALE_3D);
-      scene.add(obj);
-      beadObjs.push(obj);
+      // Back-scene element
+      const elB = document.createElement("div");
+      elB.innerHTML = cardMarkup(card);
+      const objB = new CSS3DObject(elB);
+      objB.position.set(HELIX_R * Math.cos(angle), initY[i] + HELIX_Y_OFFSET, HELIX_R * Math.sin(angle));
+      objB.scale.setScalar(CARD_SCALE_3D);
+      sceneBack.add(objB);
+      backBeads.push(objB);
+
+      // Front-scene element (separate DOM node)
+      const elF = document.createElement("div");
+      elF.innerHTML = cardMarkup(card);
+      const objF = new CSS3DObject(elF);
+      objF.position.set(HELIX_R * Math.cos(angle), initY[i] + HELIX_Y_OFFSET, HELIX_R * Math.sin(angle));
+      objF.scale.setScalar(CARD_SCALE_3D);
+      sceneFront.add(objF);
+      frontBeads.push(objF);
     }
 
     const onResize = () => {
@@ -255,53 +277,68 @@ export default function ScrollSpiralHero({
       if (!wR || !hR) return;
       camera.aspect = wR / hR; camera.updateProjectionMatrix();
       renderer.setSize(wR, hR);
-      css3d.setSize(wR, hR);
+      rBack.setSize(wR, hR);
+      rFront.setSize(wR, hR);
     };
     window.addEventListener("resize", onResize);
 
-    /* ─── Loop — helix-v3.html coupling pattern ─── */
+    /* Loop — helix-v3 coupling + two-layer visibility toggle */
     let theta = 0;
-
     const tick = () => {
       if (cancelled) return;
       animId = requestAnimationFrame(tick);
 
-      // Smooth lerp toward target rotation so scroll feels fluid
-      const targetTheta = rotationRef.current;
-      theta += (targetTheta - theta) * 0.1;
-
-      // Coupling: totalLift = θ · PITCH/(2π) · C
+      theta += (rotationRef.current - theta) * 0.1;
       const totalLift = theta * (HELIX_PITCH / (2 * Math.PI)) * COUPLING;
 
       for (let i = 0; i < HELIX_TOTAL; i++) {
         let wy = initY[i] + totalLift;
-        // Per-bead wrap — no-op when PITCH=0 but kept for structure
-        if (HELIX_PITCH > 0) {
-          while (wy >  HELIX_H / 2) { initY[i] -= HELIX_H; wy -= HELIX_H; }
-          while (wy < -HELIX_H / 2) { initY[i] += HELIX_H; wy += HELIX_H; }
-        }
+        while (wy >  HELIX_H / 2) { initY[i] -= HELIX_H; wy -= HELIX_H; }
+        while (wy < -HELIX_H / 2) { initY[i] += HELIX_H; wy += HELIX_H; }
         const angle = 2 * Math.PI * (i / HELIX_BPR) + theta;
-        const zWorld = HELIX_R * Math.sin(angle);
-        beadObjs[i].position.set(HELIX_R * Math.cos(angle), wy, zWorld);
-        // Billboard: always face camera so text is readable.
-        beadObjs[i].lookAt(camera.position);
+        const x = HELIX_R * Math.cos(angle);
+        const z = HELIX_R * Math.sin(angle);
+        const y = wy + HELIX_Y_OFFSET;
 
-        // Depth cue: cards on the back half of the ring (sin(angle) < 0)
-        // read as "behind the car" with dimmed opacity. Smooth interp
-        // across the front↔back horizon so there's no popping.
-        const el = beadObjs[i].element as HTMLElement;
-        const t = (zWorld / HELIX_R + 1) * 0.5;   // 0 at back, 1 at front
-        const opacity = 0.2 + 0.8 * t;              // 0.2 → 1.0
-        el.style.opacity = String(opacity);
+        backBeads[i].position.set(x, y, z);
+        frontBeads[i].position.set(x, y, z);
+
+        // Carousel rotation — card faces outward from ring center (not billboard).
+        // rot = PI/2 - angle makes the card's CSS face point radially outward.
+        const rot = Math.PI / 2 - angle;
+        backBeads[i].rotation.y  = rot;
+        frontBeads[i].rotation.y = rot;
+
+        const backEl  = backBeads[i].element  as HTMLElement;
+        const frontEl = frontBeads[i].element as HTMLElement;
+        const outOfBand = Math.abs(wy) > VISIBLE_HALF;
+        const nz = z / HELIX_R;
+        if (outOfBand) {
+          backEl.style.visibility  = "hidden";
+          frontEl.style.visibility = "hidden";
+        } else if (nz >= 0) {
+          // Front half — overlaps car
+          backEl.style.visibility  = "hidden";
+          frontEl.style.visibility = "visible";
+        } else if (nz > -0.1) {
+          // Side-of-ring cards — still partly in view beside the car, car
+          // silhouette occludes where overlapping
+          backEl.style.visibility  = "visible";
+          frontEl.style.visibility = "hidden";
+        } else {
+          // Deep back of ring — hide completely so no cards float above the car
+          backEl.style.visibility  = "hidden";
+          frontEl.style.visibility = "hidden";
+        }
       }
 
-      // Car counter-rotates so it appears to sit still while cards orbit.
       if (modelWrapRef.current) {
-        modelWrapRef.current.rotation.y = -Math.PI * 0.75 + theta;
+        modelWrapRef.current.rotation.y = -Math.PI * 0.75;  // car static
       }
 
       renderer.render(scene, camera);
-      css3d.render(scene, camera);
+      rBack.render(sceneBack, camera);
+      rFront.render(sceneFront, camera);
     };
     tick();
 
@@ -312,7 +349,8 @@ export default function ScrollSpiralHero({
       pmrem.dispose();
       renderer.dispose();
       host.innerHTML = "";
-      cssHost.innerHTML = "";
+      cssBack.innerHTML = "";
+      cssFront.innerHTML = "";
     };
   }, [modelUrl, cards]);
 
@@ -323,7 +361,7 @@ export default function ScrollSpiralHero({
       style={{ height: "100vh", background: "transparent" }}
     >
       <div className="relative w-full h-full overflow-hidden">
-        {/* ── Wordmark unchanged ── */}
+        {/* Wordmark unchanged */}
         <div
           className="absolute left-0 right-0 flex justify-center pointer-events-none z-0"
           style={{ top: "9%" }}
@@ -351,7 +389,7 @@ export default function ScrollSpiralHero({
           </div>
         </div>
 
-        {/* ── Visual group — scaled as a unit, unchanged ── */}
+        {/* Scaled visual group */}
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
@@ -360,16 +398,23 @@ export default function ScrollSpiralHero({
             zIndex: 1,
           }}
         >
-          {/* WebGL canvas (car + floor + shadow) */}
+          {/* BACK CSS3D layer — below canvas → occluded by opaque car pixels */}
+          <div
+            ref={cssBackRef}
+            className="absolute inset-0 w-full h-full"
+            aria-hidden
+            style={{ zIndex: 1, pointerEvents: "none" }}
+          />
+          {/* WebGL canvas — car + floor + shadow */}
           <div
             ref={canvasHostRef}
             className="absolute inset-0 w-full h-full"
             aria-label="Interactive 3D vehicle model"
             style={{ zIndex: 10 }}
           />
-          {/* CSS3D layer above — cards orbit the car as a real 3D spring */}
+          {/* FRONT CSS3D layer — above canvas */}
           <div
-            ref={cssHostRef}
+            ref={cssFrontRef}
             className="absolute inset-0 w-full h-full"
             aria-hidden
             style={{ zIndex: 20, pointerEvents: "none" }}
@@ -380,27 +425,25 @@ export default function ScrollSpiralHero({
   );
 }
 
-/* Minimal frosted-glass card markup matching .vd-lg-card style.
-   backface-visibility:hidden so cards on the far side of the ring do NOT
-   render their mirrored backs — only the half facing the camera shows. */
+/* Card markup — frosted glass, 180x210 */
 function cardMarkup(card: SpiralCardDef): string {
   const label = escapeHtml(card.label);
   const tagline = card.tagline ? escapeHtml(card.tagline).replace(/\n/g, "<br/>") : "";
   return `
     <div style="
-      width:160px;height:200px;padding:18px 14px;
+      width:180px;height:210px;padding:18px 16px;
       background:rgba(255,255,255,0.82);
       border:1px solid rgba(255,255,255,0.9);border-radius:22px;
-      box-shadow:0 12px 36px rgba(10,10,10,0.14), inset 0 1px 0 rgba(255,255,255,0.8);
+      box-shadow:0 14px 42px rgba(10,10,10,0.14), inset 0 1px 0 rgba(255,255,255,0.8);
       backdrop-filter:blur(16px) saturate(1.7);
       -webkit-backdrop-filter:blur(16px) saturate(1.7);
       display:flex;flex-direction:column;align-items:center;justify-content:space-between;
       color:#1a1a1a;font-family:-apple-system,Segoe UI,Roboto,sans-serif;
       backface-visibility:hidden;-webkit-backface-visibility:hidden;">
-      <div style="padding:5px 14px;background:rgba(255,255,255,0.95);border:0.5px solid rgba(10,10,10,0.06);border-radius:999px;font:600 15px/1 -apple-system;color:#1a1a1a;">
+      <div style="padding:5px 16px;background:rgba(255,255,255,0.95);border:0.5px solid rgba(10,10,10,0.06);border-radius:999px;font:600 16px/1 -apple-system;color:#1a1a1a;">
         ${label}
       </div>
-      <div style="font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.5;color:rgba(10,10,10,0.6);text-align:center;text-transform:uppercase;letter-spacing:0.04em;">
+      <div style="font-family:ui-monospace,Menlo,monospace;font-size:13px;line-height:1.55;color:rgba(10,10,10,0.6);text-align:center;text-transform:uppercase;letter-spacing:0.05em;">
         ${tagline}
       </div>
     </div>
