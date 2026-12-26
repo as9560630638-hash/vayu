@@ -150,18 +150,19 @@ export default function ScrollSpiralHero({
         const frontEl = frontNodes[i] as HTMLElement | undefined;
         const backEl  = backNodes[i]  as HTMLElement | undefined;
 
-        // FRONT visibility: only cards in the clear-front arc. Cards near
-        // nz=0 are nearly edge-on and would show as thin blurred slivers;
-        // raising the cutoff means ONE clean continuous arc, nothing floating
-        // off to the side.
-        const FRONT_VIS = 0.28;
+        // Smooth continuous fade along the arc — no hard thresholds that
+        // create "phantom" cards at the edges. Cards fade in from the sides
+        // and out as they rotate past, so Achievement/Top-Speed/Engine etc.
+        // all live on ONE continuous mathematical helix with the main group.
         if (frontEl) {
           frontEl.style.transform = transform;
-          if (nz > FRONT_VIS) {
-            const k = (nz - FRONT_VIS) / (1 - FRONT_VIS);
-            frontEl.style.opacity       = String((0.6 + k * 0.4) * yFade);
+          if (nz > 0.05) {
+            // Quartic fade: nearly invisible at the edges, bright in front
+            const k = (nz - 0.05) / 0.95;
+            const curved = k * k;
+            frontEl.style.opacity       = String(curved * yFade);
             frontEl.style.filter        = yBlur > 0 ? `blur(${yBlur}px)` : "none";
-            frontEl.style.pointerEvents = (nz > 0.5 && yFade > 0.5) ? "auto" : "none";
+            frontEl.style.pointerEvents = (nz > 0.5 && yFade > 0.6) ? "auto" : "none";
           } else {
             frontEl.style.opacity       = "0";
             frontEl.style.pointerEvents = "none";
@@ -440,10 +441,13 @@ export default function ScrollSpiralHero({
           }}
         >
           {/* back cards, canvas, front cards all inherit the group transform */}
+          {/* NOTE: display:none kills the back layer at DOM level so no ghost
+              residue can leak through — belt-and-braces over the opacity=0 set
+              in applyCardTransforms. */}
           <div
             ref={backLayerRef}
             className="vd-spiral-root pointer-events-auto"
-            style={{ top: "76%", left: "50%", width: 0, height: 0, zIndex: 1 }}
+            style={{ top: "76%", left: "50%", width: 0, height: 0, zIndex: 1, display: "none" }}
             aria-hidden
           >
             {cards.map((card, i) => (
