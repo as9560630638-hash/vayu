@@ -11,18 +11,21 @@ import {
 } from "lucide-react";
 
 /* ══════════════════════════════════════════════════════════════════════════
-   Vayu Drifters — Scroll-Driven 3D Hero · HELIX v2 (clean rewrite)
+   Vayu Drifters — HELIX v3 (tilted ring)
 
-   Design:
-   · ONE DOM layer (no back/front split — no ghost-card bugs possible)
-   · Visibility is gated by ANGULAR DISTANCE from the front-center of the
-     cylinder, not by z-depth. Cards outside a fixed arc are display:none.
-   · Cards on the visible arc smoothly cosine-fade from edges to center.
-   · Helix shape: cards distributed at evenly-spaced angles AND evenly-spaced
-     heights, so the visible arc at any rotation is one monotonic diagonal.
-   · Scroll drives rotation (+ small vertical climb). No sky-escape.
-   · Three.js: GLB model + PMREM env + round floor disc. No Reflector
-     (previous one caused black-horizon). No shadow map (painted blob instead).
+   Mathematical model:
+   · Flat ring of N cards at angles θᵢ = i·2π/N
+   · Ring is tilted around the Z axis by angle α (right side DOWN, left UP)
+   · Scroll rotates all θ values by Δ around the vertical Y axis
+   · Visible arc: cards with sin(θ) > threshold (front half)
+
+   Position of card i at scroll angle θ_scroll:
+     θ = (i/N)·2π + θ_scroll
+     x = R · cos(θ) · cos(α)
+     y = R · cos(θ) · sin(α)   ← tilt: right-low, left-high
+     z = R · sin(θ)              (front/back depth)
+
+   Billboard: rotateY(π/2 − θ) so each card's face points radially outward.
    ══════════════════════════════════════════════════════════════════════════ */
 
 export type SpiralCardDef = {
@@ -48,15 +51,13 @@ type Props = {
   wordmarkPixel: string;
 };
 
-/* ─── Helix geometry constants ─────────────────────────────────────────── */
-const RING_RADIUS       = 520;     // px — horizontal cylinder radius
-const HELIX_PITCH       = 22;      // px — vertical step per card around the helix
-const FRONT_ARC_DEG     = 150;     // degrees — total angular span visible in front
-const CLIMB_ON_SCROLL   = 180;     // px — how much the helix rises across full scroll
-const TOTAL_ROTATIONS   = 1.4;     // turns of the helix across full scroll
-const WHEEL_SENSITIVITY = 1400;    // px wheel delta for full scroll
-const FADE_Y_START      = -60;     // y below which cards start fading (climbing up toward wordmark)
-const FADE_Y_END        = -220;    // y at which cards are fully hidden
+/* ─── Ring geometry ───────────────────────────────────────────────────── */
+const RING_RADIUS       = 520;                 // px
+const TILT_DEG          = 22;                  // ring tilt: right-low → left-high
+const FRONT_ARC_DEG     = 150;                 // degrees of visible front arc
+const TOTAL_ROTATIONS   = 1.4;                 // ring turns per full scroll
+const CLIMB_ON_SCROLL   = 60;                  // extra upward nudge on scroll
+const WHEEL_SENSITIVITY = 1400;
 
 export default function ScrollSpiralHero({
   modelUrl,
@@ -71,10 +72,13 @@ export default function ScrollSpiralHero({
   const progressRef   = useRef(0);
   const rotationRef   = useRef(0);
 
-  /* ─── Scroll / card transforms ─────────────────────────────────────── */
+  /* ─── Scroll / transforms ─────────────────────────────────────────── */
   useEffect(() => {
     const n = cards.length;
-    const arcLimit = (FRONT_ARC_DEG / 2) * Math.PI / 180;  // half-arc in radians
+    const tilt = TILT_DEG * Math.PI / 180;
+    const cosTilt = Math.cos(tilt);
+    const sinTilt = Math.sin(tilt);
+    const arcHalf = (FRONT_ARC_DEG / 2) * Math.PI / 180;
 
     const applyTransforms = () => {
       const layer = spiralRef.current;
@@ -87,63 +91,49 @@ export default function ScrollSpiralHero({
         const el = children[i] as HTMLElement | undefined;
         if (!el) continue;
 
-        // ─── Position on the helix ───
-        const baseAngle = (i / n) * Math.PI * 2;
-        // Angle around the Y axis (0 = +X, π/2 = +Z toward camera)
-        const angle = baseAngle + theta;
-        // Height: evenly along the helix, centered on 0
-        const baseY = (i - (n - 1) / 2) * HELIX_PITCH;
+        // Card's angle around the ring's vertical axis
+        const angle = (i / n) * Math.PI * 2 + theta;
 
-        // ─── Angular distance from front-center (+Z direction, angle=π/2) ───
-        // This is the KEY difference vs old code. Cards are gated by HOW FAR
-        // from the viewer-facing direction they are, not by their z value.
+        // Signed angular distance from front-center (angle = π/2)
         let diff = angle - Math.PI / 2;
-        // wrap to [-π, π]
         diff = ((diff + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
         const absDiff = Math.abs(diff);
 
-        // ─── Hide cards outside the front arc ───
-        if (absDiff > arcLimit) {
+        // Hide cards outside the front arc — no rendering = no ghosts
+        if (absDiff > arcHalf) {
           el.style.visibility = "hidden";
           continue;
         }
 
-        // ─── Compute position in 3D space ───
-        const x = Math.cos(angle) * RING_RADIUS;
-        const z = Math.sin(angle) * RING_RADIUS;
-        const y = baseY + climb;
+        // ─── Tilted-ring position ───
+        // x = R · cos(θ) · cos(α)   | tilt around Z axis
+        // y = R · cos(θ) · sin(α)   | right (cos>0) → +y (DOWN), left (cos<0) → −y (UP)
+        // z = R · sin(θ)
+        const cosA = Math.cos(angle);
+        const sinA = Math.sin(angle);
+        const x = RING_RADIUS * cosA * cosTilt;
+        const y = RING_RADIUS * cosA * sinTilt + climb;
+        const z = RING_RADIUS * sinA;
 
-        // ─── Y-based fade (climbing cards fade before touching the wordmark) ───
-        let yFade = 1;
-        if (y < FADE_Y_START) {
-          yFade = Math.max(0, (y - FADE_Y_END) / (FADE_Y_START - FADE_Y_END));
-        }
-        if (yFade < 0.08) {
-          el.style.visibility = "hidden";
-          continue;
-        }
-
-        // ─── Angular fade: cosine-eased from edges to center ───
-        // t = 1 at center of arc, 0 at edges. Squared for smoother ramp.
-        const t = 1 - absDiff / arcLimit;
-        const arcFade = t * t;
-
-        // ─── Billboard: card's face points radially outward ───
+        // Billboard: card face points radially outward in the XZ plane
         const billboardY = Math.PI / 2 - angle;
 
-        // ─── Apply ───
+        // Smooth fade by angular distance from front-center
+        const t = 1 - absDiff / arcHalf;         // 1 at center, 0 at edges
+        const opacity = t * t;                    // easeOut curve
+
         el.style.visibility    = "visible";
         el.style.transform     =
           `translate(-50%, -50%) translate3d(${x}px, ${y}px, ${z}px) rotateY(${billboardY}rad)`;
-        el.style.opacity       = String(arcFade * yFade);
+        el.style.opacity       = String(opacity);
         el.style.zIndex        = String(Math.round(z) + 1000);
-        el.style.pointerEvents = (arcFade > 0.6 && yFade > 0.6) ? "auto" : "none";
+        el.style.pointerEvents = t > 0.55 ? "auto" : "none";
       }
     };
 
     applyTransforms();
 
-    /* ─── Wheel → progress (scroll-jacked while at page top) ─────────── */
+    /* Wheel → progress, scroll-jacked at page top */
     const onWheel = (e: WheelEvent) => {
       if (window.scrollY > 4) return;
       const delta = e.deltaY;
@@ -156,7 +146,6 @@ export default function ScrollSpiralHero({
       applyTransforms();
     };
 
-    /* ─── Touch support ─────────────────────────────────────────────── */
     let lastTouchY = 0;
     const onTouchStart = (e: TouchEvent) => { lastTouchY = e.touches[0].clientY; };
     const onTouchMove  = (e: TouchEvent) => {
@@ -185,7 +174,7 @@ export default function ScrollSpiralHero({
     };
   }, [cards.length]);
 
-  /* ─── Three.js scene (car, floor, lighting) ──────────────────────── */
+  /* ─── Three.js scene ──────────────────────────────────────────────── */
   useEffect(() => {
     const host = canvasHostRef.current;
     if (!host) return;
@@ -206,23 +195,20 @@ export default function ScrollSpiralHero({
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.35;
-    renderer.shadowMap.enabled = false;
     host.innerHTML = "";
     host.appendChild(renderer.domElement);
 
-    /* PMREM environment for proper paint reflections */
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
-    /* Lights */
     scene.add(new THREE.AmbientLight(0xffffff, 0.4));
-    const key = new THREE.DirectionalLight(0xffffff, 2.6);  key.position.set(5, 9, 6);   scene.add(key);
-    const fill= new THREE.DirectionalLight(0xffeedd, 0.9);  fill.position.set(-6, 3, 4); scene.add(fill);
-    const rimL= new THREE.DirectionalLight(0xff4f00, 2.4);  rimL.position.set(-5, 2,-5); scene.add(rimL);
-    const rimR= new THREE.DirectionalLight(0xff6520, 1.6);  rimR.position.set(6, 1.5,-3);scene.add(rimR);
-    const under=new THREE.PointLight(0xff4f00, 2.2, 6, 2);  under.position.set(0,-0.5,1.4);scene.add(under);
+    const key  = new THREE.DirectionalLight(0xffffff, 2.6); key.position.set(5, 9, 6);   scene.add(key);
+    const fill = new THREE.DirectionalLight(0xffeedd, 0.9); fill.position.set(-6, 3, 4); scene.add(fill);
+    const rimL = new THREE.DirectionalLight(0xff4f00, 2.4); rimL.position.set(-5, 2,-5); scene.add(rimL);
+    const rimR = new THREE.DirectionalLight(0xff6520, 1.6); rimR.position.set(6, 1.5,-3);scene.add(rimR);
+    const under= new THREE.PointLight(0xff4f00, 2.2, 6, 2); under.position.set(0,-0.5,1.4);scene.add(under);
 
-    /* Round floor disc */
+    /* Round floor */
     const floorMat = new THREE.MeshStandardMaterial({
       color: 0xf2f0ea, roughness: 0.92, metalness: 0, envMapIntensity: 0.15,
     });
@@ -249,7 +235,6 @@ export default function ScrollSpiralHero({
     blob.position.y = -0.545;
     scene.add(blob);
 
-    /* Load GLB */
     const loader = new GLTFLoader();
     loader.load(
       modelUrl,
@@ -280,7 +265,7 @@ export default function ScrollSpiralHero({
         wrap.add(obj);
         wrap.scale.setScalar(scale);
         wrap.position.y = -0.1 * size.y * scale;
-        wrap.rotation.y = -Math.PI * 0.75;  // front-left 3/4
+        wrap.rotation.y = -Math.PI * 0.75;
         scene.add(wrap);
         modelWrapRef.current = wrap;
       },
@@ -349,7 +334,7 @@ export default function ScrollSpiralHero({
           </div>
         </div>
 
-        {/* ── Visual group (car + spiral, scaled as a unit) ── */}
+        {/* ── Visual group (car + ring) — scaled as a unit ── */}
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
@@ -364,11 +349,11 @@ export default function ScrollSpiralHero({
             aria-label="Interactive 3D vehicle model"
           />
 
-          {/* ONE spiral layer — above canvas, DOM z-index per card for depth sort */}
+          {/* ONE spiral layer, tilted ring */}
           <div
             ref={spiralRef}
             className="vd-spiral-root pointer-events-auto"
-            style={{ top: "75%", left: "50%", width: 0, height: 0, zIndex: 20 }}
+            style={{ top: "50%", left: "50%", width: 0, height: 0, zIndex: 20 }}
           >
             {cards.map((card, i) => (
               <SpiralCardShell key={i} card={card} />
@@ -411,7 +396,7 @@ function SpiralCardShell({ card }: { card: SpiralCardDef }) {
     left: 0,
     transformStyle: "preserve-3d",
     willChange: "transform, opacity",
-    visibility: "hidden", // default hidden; applyTransforms turns on visible ones
+    visibility: "hidden",
   };
 
   if (interactive && card.href) {
