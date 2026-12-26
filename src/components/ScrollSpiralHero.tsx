@@ -402,7 +402,26 @@ export default function ScrollSpiralHero({
             zIndex: 1,
           }}
         >
-          {/* BACK CSS3D layer — below canvas → occluded by opaque car pixels */}
+          {/* Floor — CSS elliptical gradient, sits BELOW everything (z-index 0)
+              so it never clips cards. Cards in back layer render above it. */}
+          <div
+            aria-hidden
+            style={{
+              position: "absolute",
+              left: "50%",
+              bottom: "6%",
+              transform: "translateX(-50%)",
+              width: "82%",
+              height: "28%",
+              background:
+                "radial-gradient(ellipse at 50% 50%, rgba(242,240,234,0.95) 0%, " +
+                "rgba(242,240,234,0.6) 45%, rgba(242,240,234,0) 75%)",
+              zIndex: 0,
+              pointerEvents: "none",
+              filter: "blur(2px)",
+            }}
+          />
+          {/* BACK CSS3D layer — above floor, below canvas → occluded by opaque car pixels */}
           <div
             ref={cssBackRef}
             className="absolute inset-0 w-full h-full"
