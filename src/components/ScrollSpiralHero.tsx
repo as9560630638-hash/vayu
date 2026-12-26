@@ -11,19 +11,20 @@ import {
 } from "lucide-react";
 
 /* ══════════════════════════════════════════════════════════════════════════
-   Vayu Drifters — HELIX v4 (Approach B: per-frame camera projection)
+   Vayu Drifters — HELIX V1 (projected-DOM, geometry-fixed)
 
-   Each card is an invisible Object3D marker on a helical path inside a
-   rotating Three.js group. Every frame we call `vec.project(camera)` on the
-   marker's world position to get NDC, convert to pixels, and apply a plain
-   2D `translate3d(px, py, 0) scale(persp)` on an HTML card div.
+   Same projected-DOM technique as the baseline ScrollSpiralHero, but with
+   the geometry corrected so cards orbit AROUND the car, never through it:
 
-   Depth-sort against the car's bounding-sphere Z (camera space):
-     · behind car  → z-index 5, reduced opacity  (canvas sits at z-index 10)
-     · in front    → z-index 20, full opacity
-
-   White gradient fog fade below the DRIFTERS wordmark via CSS mask-image on
-   the spiral-layer container — cards dissolve as they rise past it.
+     1. Measure the car's bounding sphere after GLB load.
+     2. Set HELIX_RADIUS = carRadius × 1.6 so cards sit well outside the
+        vehicle silhouette.
+     3. Camera pulled back to z=6.5 with FOV=25 to frame the wider ring.
+     4. Height variation is small (0.35 units total) — a gentle tilt rather
+        than a full staircase.
+     5. All cards render ABOVE the canvas (z-index 20..40 sorted by camera
+        Z); nothing is ever hidden behind the floor pixels.
+     6. JS-driven Y-fade at the top of the viewport instead of CSS mask.
    ══════════════════════════════════════════════════════════════════════════ */
 
 export type SpiralCardDef = {
@@ -49,16 +50,23 @@ type Props = {
   wordmarkPixel: string;
 };
 
-/* ─── Helix geometry (Three.js world units) ────────────────────────────── */
-// At camera distance 4.5 with FOV 28°, visible world width at origin is
-// ~2.24 units. Keep HELIX_RADIUS < 1.1 so cards stay inside the viewport.
-const HELIX_RADIUS      = 1.3;
-const HELIX_HEIGHT      = 0.3;
-const HELIX_TURNS       = 1;
-const HELIX_Y_OFFSET    = -0.25;
-const TOTAL_ROTATIONS   = 1.4;    // scroll turns per full progress
-const WHEEL_SENSITIVITY = 1400;
-const BASE_SCALE        = 1.0;    // scale at camera distance ~ 4.5
+/* ─── Helix geometry (world units) ─────────────────────────────────────── */
+// HELIX_RADIUS is a FALLBACK — the real value is recomputed from the car's
+// bounding sphere after the GLB loads (carRadius × RADIUS_SAFETY_MULT).
+const HELIX_RADIUS_FALLBACK = 2.1;
+const RADIUS_SAFETY_MULT    = 1.6;   // car bounding-sphere radius × 1.6
+const BBOX_SAFETY_MULT      = 1.3;   // bounding-sphere safety padding
+const HELIX_HEIGHT          = 0.35;  // total vertical spread (barely a tilt)
+const HELIX_TURNS           = 1;
+const HELIX_Y_OFFSET        = -0.15; // ring sits at the vehicle's waist
+const TOTAL_ROTATIONS       = 1.4;
+const WHEEL_SENSITIVITY     = 1400;
+const BASE_SCALE            = 1.0;
+
+/* ─── Camera (pulled back + narrower FOV to fit car + wider ring) ─────── */
+const CAM_FOV = 25;
+const CAM_POS: [number, number, number] = [0, 0.55, 6.5];
+const CAM_LOOKAT: [number, number, number] = [0, -0.15, 0];
 
 export default function ScrollSpiralHero({
   modelUrl,
@@ -77,8 +85,9 @@ export default function ScrollSpiralHero({
   const hostSizeRef    = useRef<{ w: number; h: number }>({ w: 0, h: 0 });
   const progressRef    = useRef(0);
   const rotationRef    = useRef(0);
+  const helixRadiusRef = useRef<number>(HELIX_RADIUS_FALLBACK);
 
-  /* ─── Scroll handlers ─────────────────────────────────────────────── */
+  /* ─── Scroll-jack (unchanged) ─────────────────────────────────────── */
   useEffect(() => {
     const onWheel = (e: WheelEvent) => {
       if (window.scrollY > 4) return;
@@ -116,7 +125,7 @@ export default function ScrollSpiralHero({
     };
   }, []);
 
-  /* ─── Three.js scene + helix markers + projection loop ────────────── */
+  /* ─── Scene + helix markers + projection loop ─────────────────────── */
   useEffect(() => {
     const host = canvasHostRef.current;
     if (!host) return;
@@ -128,9 +137,9 @@ export default function ScrollSpiralHero({
     hostSizeRef.current = { w, h };
 
     const scene  = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(28, w / h, 0.1, 100);
-    camera.position.set(0, 0.55, 4.5);
-    camera.lookAt(0, -0.15, 0);
+    const camera = new THREE.PerspectiveCamera(CAM_FOV, w / h, 0.1, 100);
+    camera.position.set(...CAM_POS);
+    camera.lookAt(...CAM_LOOKAT);
     cameraRef.current = camera;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -145,7 +154,7 @@ export default function ScrollSpiralHero({
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
-    /* Lights — copied from current file */
+    /* Lights (unchanged) */
     scene.add(new THREE.AmbientLight(0xffffff, 0.4));
     const key  = new THREE.DirectionalLight(0xffffff, 2.6); key.position.set(5, 9, 6);   scene.add(key);
     const fill = new THREE.DirectionalLight(0xffeedd, 0.9); fill.position.set(-6, 3, 4); scene.add(fill);
@@ -153,7 +162,7 @@ export default function ScrollSpiralHero({
     const rimR = new THREE.DirectionalLight(0xff6520, 1.6); rimR.position.set(6, 1.5,-3);scene.add(rimR);
     const under= new THREE.PointLight(0xff4f00, 2.2, 6, 2); under.position.set(0,-0.5,1.4);scene.add(under);
 
-    /* Floor */
+    /* Floor (unchanged) */
     const floorMat = new THREE.MeshStandardMaterial({
       color: 0xf2f0ea, roughness: 0.92, metalness: 0, envMapIntensity: 0.15,
     });
@@ -162,7 +171,7 @@ export default function ScrollSpiralHero({
     floor.position.y = -0.56;
     scene.add(floor);
 
-    /* Painted contact shadow */
+    /* Painted contact shadow (unchanged) */
     const blobCanvas = document.createElement("canvas");
     blobCanvas.width = blobCanvas.height = 512;
     const bctx = blobCanvas.getContext("2d")!;
@@ -180,29 +189,37 @@ export default function ScrollSpiralHero({
     blob.position.y = -0.545;
     scene.add(blob);
 
-    /* ─── Helix: invisible Object3D markers in a rotating group ─── */
-    const n = cards.length;
+    /* ─── Rotating helix group (markers added after GLB load so we can
+       use the real bounding-sphere radius). ────────────────────────── */
     const helixGroup = new THREE.Group();
-    helixGroup.position.y = HELIX_Y_OFFSET;  // park the ring at the car's waist
+    helixGroup.position.y = HELIX_Y_OFFSET;
     scene.add(helixGroup);
     helixGroupRef.current = helixGroup;
 
-    const markers: THREE.Object3D[] = [];
-    for (let i = 0; i < n; i++) {
-      const t = (i / n) * Math.PI * 2 * HELIX_TURNS;           // [0, 2π·TURNS]
-      const yNorm = (i / Math.max(1, n - 1)) - 0.5;            // [-0.5, 0.5]
-      const marker = new THREE.Object3D();
-      marker.position.set(
-        HELIX_RADIUS * Math.cos(t),
-        yNorm * HELIX_HEIGHT,                                   // very subtle tilt
-        HELIX_RADIUS * Math.sin(t),
-      );
-      helixGroup.add(marker);
-      markers.push(marker);
-    }
-    markersRef.current = markers;
+    const buildMarkers = (radius: number) => {
+      // Clean up any pre-existing markers (hot reload safety)
+      while (helixGroup.children.length) helixGroup.remove(helixGroup.children[0]);
+      markersRef.current = [];
+      const n = cards.length;
+      for (let i = 0; i < n; i++) {
+        const t = (i / n) * Math.PI * 2 * HELIX_TURNS;
+        const yNorm = (i / Math.max(1, n - 1)) - 0.5;
+        const marker = new THREE.Object3D();
+        marker.position.set(
+          radius * Math.cos(t),
+          yNorm * HELIX_HEIGHT,
+          radius * Math.sin(t),
+        );
+        helixGroup.add(marker);
+        markersRef.current.push(marker);
+      }
+    };
 
-    /* GLB load */
+    // Build with fallback radius first so cards have somewhere to live
+    // during the GLB load window.
+    buildMarkers(HELIX_RADIUS_FALLBACK);
+
+    /* GLB load + measure bounding sphere → rebuild helix at real radius */
     const loader = new GLTFLoader();
     loader.load(
       modelUrl,
@@ -236,6 +253,19 @@ export default function ScrollSpiralHero({
         wrap.rotation.y = -Math.PI * 0.75;
         scene.add(wrap);
         modelWrapRef.current = wrap;
+
+        // Recompute bounding sphere *after* the wrap transform is applied.
+        const worldBox = new THREE.Box3().setFromObject(wrap);
+        const worldSize = new THREE.Vector3(); worldBox.getSize(worldSize);
+        // "Car's silhouette radius" on the XZ plane = max of X/Z half-extents.
+        // We don't use Y because the helix orbits horizontally — vertical
+        // extent isn't what cards collide with.
+        const carRadius = Math.max(worldSize.x, worldSize.z) * 0.5 * BBOX_SAFETY_MULT;
+        const helixRadius = carRadius * RADIUS_SAFETY_MULT;
+        helixRadiusRef.current = helixRadius;
+
+        // Rebuild markers at the measured radius.
+        buildMarkers(helixRadius);
       },
     );
 
@@ -250,8 +280,6 @@ export default function ScrollSpiralHero({
 
     /* ─── Projection helpers ─── */
     const vec = new THREE.Vector3();
-    const carWorldPos = new THREE.Vector3();
-    const carCamSpace = new THREE.Vector3();
     const cardCamSpace = new THREE.Vector3();
 
     const projectCards = () => {
@@ -260,23 +288,20 @@ export default function ScrollSpiralHero({
       const { w: pw, h: ph } = hostSizeRef.current;
       if (!pw || !ph) return;
 
-      // Determine car's camera-space Z (negative Z = in front of camera)
-      // and its bounding-sphere half-depth so "behind the car" means
-      // beyond the far side of the car model.
-      let carZ = 0;
-      let carDepthHalf = 0.9; // fallback (car is roughly 1.8 units deep after scale)
-      if (modelWrapRef.current) {
-        modelWrapRef.current.getWorldPosition(carWorldPos);
-        carCamSpace.copy(carWorldPos).applyMatrix4(cam.matrixWorldInverse);
-        carZ = carCamSpace.z;
-        // Approximate the car's depth half-extent from its scaled bounding box:
-        const bbox = new THREE.Box3().setFromObject(modelWrapRef.current);
-        const bsz = new THREE.Vector3(); bbox.getSize(bsz);
-        carDepthHalf = Math.max(bsz.x, bsz.z) * 0.5;
-      }
-
       const centerX = pw / 2;
       const centerY = ph / 2;
+
+      // Collect projection data first so we can sort by camera-space Z and
+      // assign z-index 20..40 with the closest card on top.
+      const items: {
+        i: number;
+        el: HTMLDivElement | HTMLAnchorElement;
+        px: number;
+        py: number;
+        ndcZ: number;
+        camZ: number;
+        onScreen: boolean;
+      }[] = [];
 
       for (let i = 0; i < markersRef.current.length; i++) {
         const marker = markersRef.current[i];
@@ -284,54 +309,74 @@ export default function ScrollSpiralHero({
         if (!el) continue;
 
         marker.getWorldPosition(vec);
-
-        // Camera-space Z for depth sort
         cardCamSpace.copy(vec).applyMatrix4(cam.matrixWorldInverse);
-        const cardZ = cardCamSpace.z;
+        const camZ = cardCamSpace.z;
 
-        // NDC via projection
         vec.project(cam);
+        const onScreen = vec.z > -1 && vec.z < 1;
+        const px = centerX + vec.x * centerX;
+        const py = centerY - vec.y * centerY;
 
-        // Behind camera → hide
-        if (vec.z >= 1 || vec.z <= -1) {
+        items.push({ i, el, px, py, ndcZ: vec.z, camZ, onScreen });
+      }
+
+      // Depth sort: more-negative camZ = further away → lower z-index.
+      // Sort ascending so the closest card (largest camZ, i.e. closest to 0)
+      // gets the highest z-index.
+      const sorted = [...items].sort((a, b) => a.camZ - b.camZ);
+      const zBase = 20;
+      const zRange = sorted.length ? (sorted.length - 1) : 0;
+      sorted.forEach((it, rank) => {
+        // rank 0 = furthest; rank last = closest
+        const zIndex = zBase + Math.round((rank / Math.max(1, zRange)) * 20);
+        (it as typeof it & { zIndex: number }).zIndex = zIndex;
+      });
+
+      // Figure out camZ range for opacity ramp.
+      let minCamZ = Infinity, maxCamZ = -Infinity;
+      for (const it of items) {
+        if (it.camZ < minCamZ) minCamZ = it.camZ;
+        if (it.camZ > maxCamZ) maxCamZ = it.camZ;
+      }
+      const camZSpan = Math.max(0.001, maxCamZ - minCamZ);
+
+      for (const it of items) {
+        const { el, px, py, ndcZ, camZ, onScreen } = it;
+
+        if (!onScreen) {
           el.style.visibility = "hidden";
           continue;
         }
 
-        const px = centerX + vec.x * centerX;
-        const py = centerY - vec.y * centerY;
+        // Perspective scale from NDC-depth; nearer (smaller ndcZ) → bigger.
+        const perspScale = BASE_SCALE * (1.0 / (1.0 + 0.9 * ndcZ));
+        const clampedScale = Math.max(0.4, Math.min(1.25, perspScale));
 
-        // Perspective scale from NDC-depth; nearer (smaller vec.z) → bigger.
-        // vec.z is in [-1, 1]; map so center card is ~1.0.
-        const perspScale = BASE_SCALE * (1.0 / (1.0 + 0.9 * vec.z));
-        const clampedScale = Math.max(0.35, Math.min(1.25, perspScale));
+        // Opacity depth ramp: furthest → 0.45, closest → 1.0
+        const t = (camZ - minCamZ) / camZSpan; // 0 = furthest, 1 = closest
+        const depthAlpha = 0.45 + t * 0.55;
 
-        // Depth cue via opacity + z-index (all cards above canvas)
-        const behindCar = cardZ < carZ - carDepthHalf;
-        const occlusionAlpha = behindCar ? 0.45 : 1.0;
-        const depthZ = Math.round(30 + Math.min(10, Math.max(-10, -cardZ - 4.5)));
-
-        // Y-fade: cards climbing toward the wordmark fade and blur.
-        // Fade band is absolute pixels from the top of the host, matching
-        // where the DRIFTERS wordmark visually ends (~22% of viewport).
+        // Y-fade (blur ramp) near the wordmark band
         const yFadeStart = ph * 0.26;
         const yFadeEnd   = ph * 0.16;
         let yFade = 1;
         let yBlur = 0;
         if (py < yFadeStart) {
-          const t = Math.max(0, (py - yFadeEnd) / (yFadeStart - yFadeEnd));
-          yFade = t;
-          yBlur = (1 - t) * 6;
+          const k = Math.max(0, (py - yFadeEnd) / (yFadeStart - yFadeEnd));
+          yFade = k;
+          yBlur = (1 - k) * 6;
         }
+
+        const zIndex = (it as typeof it & { zIndex: number }).zIndex ?? 20;
 
         el.style.visibility    = yFade > 0.02 ? "visible" : "hidden";
         el.style.transform     =
           `translate3d(${px}px, ${py}px, 0) translate(-50%, -50%) scale(${clampedScale})`;
-        el.style.opacity       = String(occlusionAlpha * yFade);
+        el.style.opacity       = String(depthAlpha * yFade);
         el.style.filter        = yBlur > 0.1 ? `blur(${yBlur}px)` : "none";
-        el.style.zIndex        = String(depthZ);
+        el.style.zIndex        = String(zIndex);
         el.style.pointerEvents =
-          !behindCar && clampedScale > 0.55 && yFade > 0.7 ? "auto" : "none";
+          depthAlpha > 0.7 && clampedScale > 0.55 && yFade > 0.7 ? "auto" : "none";
       }
     };
 
@@ -339,7 +384,6 @@ export default function ScrollSpiralHero({
       if (cancelled) return;
       animId = requestAnimationFrame(tick);
 
-      // Rotate helix + car together via scroll progress
       if (helixGroupRef.current) {
         helixGroupRef.current.rotation.y = rotationRef.current;
       }
@@ -407,7 +451,7 @@ export default function ScrollSpiralHero({
             zIndex: 1,
           }}
         >
-          {/* Canvas sits between back cards (z 5) and front cards (z 20) */}
+          {/* Canvas sits BELOW every card (z-index 10). Cards are 20..40. */}
           <div
             ref={canvasHostRef}
             className="absolute inset-0 w-full h-full"
@@ -415,18 +459,13 @@ export default function ScrollSpiralHero({
             style={{ zIndex: 10 }}
           />
 
-          {/* Spiral layer: fog fade below wordmark via mask-image.
-              Uses `inset: 0` + absolute-positioned cards whose transform
-              places them at projected pixel coordinates. */}
+          {/* Spiral layer: no CSS mask — fade handled per-card in JS. */}
           <div
             ref={spiralRef}
             className="pointer-events-none"
             style={{
               position: "absolute",
               inset: 0,
-              // Fade mask disabled while diagnosing card visibility; will re-enable once we confirm cards paint
-              // WebkitMaskImage: "linear-gradient(to bottom, transparent 0%, transparent 15%, black 30%)",
-              // maskImage:       "linear-gradient(to bottom, transparent 0%, transparent 15%, black 30%)",
             }}
           >
             {cards.map((card, i) => (
@@ -474,9 +513,6 @@ function SpiralCardShell({
     </div>
   );
 
-  // Absolute-positioned shell. transform is set per-frame by the projection
-  // loop — we use top:0, left:0 and the transform includes translate(-50%,-50%)
-  // after the pixel translate to center the card on its projected point.
   const sharedStyle: React.CSSProperties = {
     position: "absolute",
     top: 0,
