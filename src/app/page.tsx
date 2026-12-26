@@ -4,6 +4,7 @@ import PublicFooter from "@/components/PublicFooter";
 import FbxViewer from "@/components/FbxViewer";
 import AnimateOnScroll from "@/components/AnimateOnScroll";
 import ScrollSpiralHero, { type SpiralCardDef } from "@/components/ScrollSpiralHero";
+import RacingSceneSection from "@/components/RacingSceneSection";
 import FloatingSideMenu from "@/components/FloatingSideMenu";
 import brochure from "@/data/brochure_data.json";
 import { resolveTeamImage } from "@/lib/brochureAssets";
@@ -40,6 +41,28 @@ export default function HomePage() {
           wordmarkPixel="DRIFTERS"
         />
       </div>
+
+      {/* ── RACING ENVIRONMENT — sticky R3F canvas + 60/40 panels ─────── */}
+      <RacingSceneSection
+        modelUrl="/models/batmobile.glb"
+        panels={[
+          {
+            eyebrow: "01 — Vision",
+            heading: "Fueling Innovation,\nEngineering Excellence",
+            body: "We design and build high-performance go-karts across combustion and electric drivetrains — fifteen leads, forty-five engineers, one chassis philosophy.",
+          },
+          {
+            eyebrow: "02 — Terrain",
+            heading: "Built for the\nFull Season",
+            body: "From rolling dirt to grip-asphalt sprints. Chromoly chassis, 180mm hydraulic discs, a 166cc four-stroke tuned for the mid-corner — the kart that shows up to IKR and leaves with a trophy.",
+          },
+          {
+            eyebrow: "03 — Crew",
+            heading: "Forty-Five Engineers,\nOne Garage",
+            body: "CV and EV builds, electronics, strategy, media — a cross-disciplinary crew turning midnight CAD sessions into podium finishes.",
+          },
+        ]}
+      />
 
       {/* ── SHORT INTRO STRIP (bridge from hero to about) ──────────────── */}
       <section
