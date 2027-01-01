@@ -75,6 +75,10 @@ export default function RpmDepartmentDial({
     const needleDeg = round2(targetIdx >= 0 ? START + targetIdx * STEP : START);
     const needleCss = round2(needleDeg + 90);
     const needleLen = round2(Math.max(30, OUTER_R - 8));
+    const compactSweepR = INNER_R + 5;
+    const compactSweepLen = round2(compactSweepR * ((SWEEP * Math.PI) / 180));
+    const compactFraction = count > 1 && targetIdx >= 0 ? targetIdx / (count - 1) : 0;
+    const compactDashOffset = round2(compactSweepLen * (1 - compactFraction));
 
     const minorSubSteps = Math.max(1, (count - 1) * 5);
     const ticks = Array.from({ length: minorSubSteps + 1 }, (_, i) => {
@@ -170,12 +174,17 @@ export default function RpmDepartmentDial({
               strokeLinecap="round"
             />
             <path
-              d={describeArc(CX, CY, INNER_R + 5, START, needleDeg)}
+              d={describeArc(CX, CY, compactSweepR, START, START + SWEEP)}
               fill="none"
               stroke="#FF4F00"
               strokeOpacity={0.88}
               strokeWidth={3.2}
               strokeLinecap="round"
+              strokeDasharray={`${compactSweepLen} ${compactSweepLen + 24}`}
+              style={{
+                strokeDashoffset: compactDashOffset,
+                transition: "stroke-dashoffset 420ms cubic-bezier(0.22, 1, 0.36, 1)",
+              }}
             />
 
             {ticks.map((t, idx) => {
@@ -283,16 +292,22 @@ export default function RpmDepartmentDial({
   const LABEL_RY = dialConfig.overviewLabelRy;
   const labelPx = dialConfig.overviewLabelPx;
 
-  const stepDeg = count > 1 ? SWEEP_DEG / (count - 1) : 0;
-  const targetAngle = round2(
-    targetIdx >= 0 ? START_DEG + targetIdx * stepDeg : START_DEG + 12
-  );
+  const safeSweepDeg = Math.min(359.5, Math.max(1, SWEEP_DEG));
+  const stepDeg = count > 1 ? safeSweepDeg / (count - 1) : 0;
+  const activeSpanDeg =
+    targetIdx >= 0 ? targetIdx * stepDeg : Math.min(12, safeSweepDeg);
+  const targetAngle = round2(START_DEG + activeSpanDeg);
   const needleRotateCss = round2(targetAngle + 90);
   const fullNeedleLen = round2(Math.max(24, OUTER_R - 8));
 
+  const sweepR = TRACK_INNER_R + 6;
+  const sweepTotalLen = round2(sweepR * ((safeSweepDeg * Math.PI) / 180));
+  const sweepFraction = Math.max(0, Math.min(1, activeSpanDeg / safeSweepDeg));
+  const sweepDashOffset = round2(sweepTotalLen * (1 - sweepFraction));
+
   const minorSteps = Math.max(1, (count - 1) * 6);
   const minorTicks = Array.from({ length: minorSteps + 1 }, (_, i) => {
-    const deg = round2(START_DEG + (i / minorSteps) * SWEEP_DEG);
+    const deg = round2(START_DEG + (i / minorSteps) * safeSweepDeg);
     const isMajor = i % 6 === 0;
     const majorIdx = Math.round(i / 6);
     const isRedline = i / minorSteps >= 0.78;
@@ -303,8 +318,8 @@ export default function RpmDepartmentDial({
     return { deg, isMajor, majorIdx, isRedline, p1, p2 };
   });
 
-  const redlineStart = START_DEG + SWEEP_DEG * 0.78;
-  const redlineEnd = START_DEG + SWEEP_DEG;
+  const redlineStart = START_DEG + safeSweepDeg * 0.78;
+  const redlineEnd = START_DEG + safeSweepDeg;
   const activeRayStart =
     targetIdx >= 0 ? polar(CX, CY, OUTER_R + 2.5, OUTER_R + 2.5, targetAngle) : null;
   const activeRayEnd =
@@ -341,14 +356,14 @@ export default function RpmDepartmentDial({
         <circle cx={CX} cy={CY} r={HUB_R + 24} fill="url(#rpmHubGlow)" />
 
         <path
-          d={describeArc(CX, CY, OUTER_R, START_DEG, START_DEG + SWEEP_DEG)}
+          d={describeArc(CX, CY, OUTER_R, START_DEG, START_DEG + safeSweepDeg)}
           fill="none"
           stroke="rgba(10,10,10,0.28)"
           strokeWidth={1.5}
           strokeLinecap="round"
         />
         <path
-          d={describeArc(CX, CY, TRACK_INNER_R, START_DEG, START_DEG + SWEEP_DEG)}
+          d={describeArc(CX, CY, TRACK_INNER_R, START_DEG, START_DEG + safeSweepDeg)}
           fill="none"
           stroke="rgba(10,10,10,0.14)"
           strokeWidth={1}
@@ -363,12 +378,16 @@ export default function RpmDepartmentDial({
           strokeLinecap="round"
         />
         <path
-          d={describeArc(CX, CY, TRACK_INNER_R + 6, START_DEG, targetAngle)}
+          d={describeArc(CX, CY, sweepR, START_DEG, START_DEG + safeSweepDeg)}
           fill="none"
           stroke="url(#rpmSweepOrange)"
           strokeWidth={3.6}
           strokeLinecap="round"
-          style={{ transition: "all 320ms cubic-bezier(0.22, 1, 0.36, 1)" }}
+          strokeDasharray={`${sweepTotalLen} ${sweepTotalLen + 24}`}
+          style={{
+            strokeDashoffset: sweepDashOffset,
+            transition: "stroke-dashoffset 440ms cubic-bezier(0.22, 1, 0.36, 1)",
+          }}
         />
 
         {minorTicks.map((t, idx) => {

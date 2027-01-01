@@ -25,8 +25,8 @@ export default function FeeDonutChart({
   const GAP = 3;
 
   const legend = [
-    { key: "paid"      as const, label: "Paid",      color: "#34d399", value: paid      },
-    { key: "remaining" as const, label: "Remaining",  color: "#FF4F00", value: remaining },
+    { key: "paid"      as const, label: "Paid",      color: "#0f766e", value: paid      },
+    { key: "remaining" as const, label: "Remaining", color: "#FF4F00", value: remaining },
   ];
 
   return (
@@ -35,7 +35,7 @@ export default function FeeDonutChart({
         <svg width={size} height={size} style={{ transform: "rotate(-90deg)" }}>
           {/* Track */}
           <circle cx={size / 2} cy={size / 2} r={r}
-            fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth={sw} />
+            fill="none" stroke="rgba(10,10,10,0.07)" strokeWidth={sw} />
           {/* Remaining arc (orange) — drawn first, underneath */}
           <circle cx={size / 2} cy={size / 2} r={r}
             fill="none"
@@ -48,7 +48,7 @@ export default function FeeDonutChart({
           {/* Paid arc (green) — drawn on top */}
           <circle cx={size / 2} cy={size / 2} r={r}
             fill="none"
-            stroke={hovered === "remaining" ? "rgba(52,211,153,0.4)" : "#34d399"}
+            stroke={hovered === "remaining" ? "rgba(16,185,129,0.4)" : "#10b981"}
             strokeWidth={sw}
             strokeLinecap="butt"
             strokeDasharray={`${Math.max(0, paidDash - GAP)} ${circ - Math.max(0, paidDash - GAP)}`}
@@ -63,7 +63,7 @@ export default function FeeDonutChart({
           <span style={{
             fontFamily: "var(--font-display, sans-serif)",
             fontSize: size * 0.13, fontWeight: 900,
-            color: "#fff", lineHeight: 1, letterSpacing: "-0.02em",
+            color: "#0a0a0a", lineHeight: 1, letterSpacing: "-0.02em",
           }}>
             {fmtAmt(total)}
           </span>
@@ -71,7 +71,7 @@ export default function FeeDonutChart({
             fontFamily: "var(--font-mono, monospace)",
             fontSize: size * 0.07, fontWeight: 600,
             letterSpacing: "0.18em", textTransform: "uppercase",
-            color: "var(--gray-2, #666)",
+            color: "#595959",
           }}>
             Total Fee
           </span>
@@ -92,7 +92,7 @@ export default function FeeDonutChart({
                 fontFamily: "var(--font-mono, monospace)",
                 fontSize: "0.6rem", fontWeight: 600,
                 letterSpacing: "0.14em", textTransform: "uppercase",
-                color: "var(--gray-2, #666)",
+                color: "#595959",
               }}>{label}</span>
             </div>
             <span style={{

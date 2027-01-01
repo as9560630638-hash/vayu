@@ -4,7 +4,7 @@
     "institution": "VIT Bhopal University",
     "location": "VIT Bhopal University, Bhopal-Indore Highway, Kothrikalan, Sehore, Madhya Pradesh",
     "email": "vayudrifters@vitbhopal.ac.in",
-    "phone": "+91 70533 77000",
+    "phone": "+91 93155 97772",
     "logo": "/newlogo.png",
     "pitchDeckPdf": "/VAYU-DRIFTERS-ENGINEERING-THE-FUTURE-OF-COLLEGIATE-RACING.pdf",
     "socials": {
@@ -73,16 +73,16 @@
       ],
       "metrics": [
         {
-          "number": "45+",
+          "number": "55+",
           "label": "Team Members"
         },
         {
-          "number": "150+",
-          "label": "Simulation Runs"
+          "number": "AIR 2",
+          "label": "Cost & Manufacturing"
         },
         {
-          "number": "1000+",
-          "label": "Man Hours"
+          "number": "AIR 4",
+          "label": "Engineering Design"
         }
       ]
     },
@@ -91,23 +91,23 @@
       "specs": [
         {
           "label": "Engine",
-          "value": "165cc 4-Stroke",
-          "detail": "Peak Power: 30 HP @ 12,000 RPM"
+          "value": "Hero Xtreme 163.2 cc",
+          "detail": "Air-Cooled 4-Stroke · ~15 PS"
         },
         {
-          "label": "Top Speed",
-          "value": "120 km/h",
-          "detail": "0-100: 4.2s"
+          "label": "Braking",
+          "value": "180 mm Hydraulic Disc",
+          "detail": "Single Rear · 2-Piston Caliper"
         },
         {
           "label": "Chassis",
-          "value": "Tubular Steel Frame",
-          "detail": "Weight: 85kg"
+          "value": "Mild Steel Spaceframe",
+          "detail": "20×40×1.5 mm · MIG Welded"
         },
         {
           "label": "Drivetrain",
-          "value": "Chain Drive",
-          "detail": "Ratio: 12:72"
+          "value": "420 Roller Chain",
+          "detail": "25 mm × 1.2 m Solid Rear Axle"
         }
       ]
     },
@@ -159,8 +159,8 @@
         "label": "Prize Purse"
       },
       {
-        "value": "45+",
-        "label": "Team Members"
+        "value": "55+",
+        "label": "Active Members"
       },
       {
         "value": "CV+EV",
@@ -171,62 +171,62 @@
   "departmentsPage": [
     {
       "name": "Corporate",
-      "description": "Sponsor partnerships, title collaborations, brand identity, finance, and outreach.",
+      "description": "Sponsor and vendor partnerships, vayudrifters.in web development, media production, graphic design, and team operations.",
       "roles": [
-        "Sponsorship & Partnerships",
-        "Finance & BOM Control",
-        "Brand & Outreach",
-        "Documentation & Audits"
+        "Software / Web Development",
+        "Sponsors & Vendor Contacts",
+        "Media & Video Production",
+        "Graphic Design & Social Media"
       ]
     },
     {
       "name": "CAD & CAE",
-      "description": "Full-vehicle 3D SolidWorks assemblies, FEA stress validation, and manufacturing drawings.",
+      "description": "SolidWorks & 3DEXPERIENCE full-vehicle 3D assemblies paired with ANSYS Workbench structural, impact, and thermal FEA.",
       "roles": [
         "SolidWorks Full-Kart CAD",
-        "Torsional Stiffness FEA",
-        "Kinematics Packaging",
-        "Billet Tolerance Blueprints"
+        "ANSYS Workbench 24R2 FEA",
+        "Static & Impact Simulation",
+        "Manufacturing Blueprints"
       ]
     },
     {
       "name": "Powertrain",
-      "description": "Engine calibration, intake, custom titanium exhaust fabrication, and drivetrain efficiency.",
+      "description": "Hero Xtreme 160 cc (163.2 cc) IC powertrain packaging, 420 roller chain drive, 12V CDI wiring loom, and scratch EV propulsion architecture.",
       "roles": [
-        "Hero Xtreme 160R 4V Tuning",
-        "Titanium Exhaust Header",
-        "Chain Drive & Gearing",
-        "Dyno & Thermal Testing"
+        "163.2 cc Air-Cooled Engine",
+        "420 Roller Chain & Sprockets",
+        "12V Ignition & Wiring Loom",
+        "EV Powertrain Integration"
       ]
     },
     {
       "name": "Vehicle Dynamics",
-      "description": "Steering geometry, suspension setup, corner weighting, and high-speed circuit handling.",
+      "description": "Ackermann steering geometry, VI-grade dynamics simulation, tie-rod & Heim joint linkages, and dry slick circuit grip.",
       "roles": [
-        "Ackermann & Steering Spec",
-        "Alignment & Corner Weights",
-        "Tire Slip & Grip Testing",
-        "Lap Time Calibration"
+        "VI-Grade Vehicle Simulation",
+        "Ackermann Steering Geometry",
+        "300–350 mm Wheel & Tie-Rods",
+        "Dry Slick Tire Calibration"
       ]
     },
     {
       "name": "Manufacturing",
-      "description": "4130 Chromoly TIG spaceframe fabrication, fixture jigging, CNC machining, and assembly.",
+      "description": "In-house 20×40×1.5 mm mild steel MIG spaceframe welding, 3D-printed jigs, conventional lathe & mill machining, and cost optimization.",
       "roles": [
-        "Chromoly TIG Welding",
-        "Fixture & Jig Fabrication",
-        "CNC 6061 Billet Hardware",
-        "Workshop Quality Control"
+        "MIG Tubular Frame Welding",
+        "3D-Printed Assembly Jigs",
+        "Lathe & Vertical Mill Machining",
+        "Value Engineering & Costing"
       ]
     },
     {
       "name": "Brakes",
-      "description": "Hydraulic dual-circuit braking calibration, custom SS304 rotors, and track stopping tests.",
+      "description": "Single rear 180 mm hydraulic disc system, 2-piston caliper calibration, 12–15 mm bore master cylinder, and thermal validation.",
       "roles": [
-        "180 mm SS304 Rotor Design",
-        "Hydraulic Line & Bleed Spec",
-        "Master Cylinder Ratioing",
-        "Scrutineering Brake Lock"
+        "180 mm Hydraulic Rear Disc",
+        "2-Piston Caliper & Line Setup",
+        "12–15 mm Master Cylinder",
+        "5 mm Steel Brake Pedal"
       ]
     }
   ],
@@ -236,108 +236,121 @@
     "engineFbx": "/engine.fbx",
     "braking": [
       {
-        "label": "Braking Distance",
-        "value": "3 meters @80kmph"
-      },
-      {
         "label": "Rear Brakes",
-        "value": "Hydraulic Disc (180 mm)"
+        "value": "Single 180 mm Hydraulic Disc"
       },
       {
-        "label": "Brake Lines",
-        "value": "Stainless Steel Braided"
+        "label": "Caliper",
+        "value": "2-Piston Hydraulic Caliper"
       },
       {
         "label": "Master Cylinder",
-        "value": "Dual Circuit 0.7\""
+        "value": "12–15 mm Bore Cylinder"
+      },
+      {
+        "label": "Pedal & Lines",
+        "value": "5 mm Steel Pedal · Braided Line"
       }
     ],
     "chassis": [
       {
         "label": "Frame Material",
-        "value": "Chromoly Steel Tubing"
+        "value": "20×40×1.5 mm Mild Steel Tube"
       },
       {
-        "label": "Wheelbase",
-        "value": "1050 mm"
+        "label": "Welding Process",
+        "value": "In-House MIG (5–6 hrs) + Jigs"
       },
       {
-        "label": "Torsional Rigidity",
-        "value": "Optimized Flex profile"
+        "label": "Rear Axle",
+        "value": "25 mm / 1.2 m Solid Steel"
       },
       {
-        "label": "Mounting Points",
-        "value": "CNC Machined Aluminum"
+        "label": "Wheels & Safety",
+        "value": "4× 5\" Al Rims · 5-Pt Harness"
       }
     ],
     "engine": [
       {
         "label": "Model",
-        "value": "Hero Xtreme 160R 4V"
+        "value": "Hero Xtreme 160 cc"
       },
       {
         "label": "Type",
-        "value": "4 Stroke, Air-Oil Cooled, 4 Valve"
+        "value": "Single-Cylinder Air-Cooled"
       },
       {
         "label": "Displacement",
         "value": "163.2 cc"
       },
       {
-        "label": "Max Power",
-        "value": "16.9 PS @ 8,500 rpm"
+        "label": "Power Output",
+        "value": "~15 PS"
       },
       {
-        "label": "Max Torque",
-        "value": "14.6 Nm @ 6,500 rpm"
+        "label": "Electrical",
+        "value": "12V (7–12 Ah) CDI · Kill Switch"
       },
       {
-        "label": "Transmission",
-        "value": "5-speed manual"
+        "label": "Final Drive",
+        "value": "420 / H-Type Roller Chain"
       }
     ]
   },
   "teamPage": [
     {
-      "name": "Akshak",
-      "role": "Co-Captain & Corporate HOD",
-      "image": "/departments/crew/member_06.png",
+      "name": "Dr. Pushpdant Jain",
+      "role": "Faculty Advisor",
+      "image": "/departments/crew/faculty_pushpdant.png?v=2",
+      "linkedin": "https://www.linkedin.com/in/dr-pushpdant-jain-02241711/",
+      "featuredOnHome": false
+    },
+    {
+      "name": "Akshaj Chaudhary",
+      "role": "Captain (CV) & HOD, Corporate",
+      "image": "/departments/crew/member_01.png",
       "deptSlug": "corporate",
       "featuredOnHome": false
     },
     {
-      "name": "Powertrain Lead",
-      "role": "Co-Captain & Powertrain HOD",
-      "image": "/departments/crew/member_01.png",
+      "name": "Manas Raturi",
+      "role": "Captain (EV), SPOC & HOD, Vehicle Dynamics",
+      "image": "/departments/crew/member_06.png",
+      "deptSlug": "vehicle-dynamics",
+      "featuredOnHome": false
+    },
+    {
+      "name": "Abhinav Pratap Singh",
+      "role": "Vice Captain (EV) & HOD, Powertrain",
+      "image": "/departments/crew/member_05.png",
       "deptSlug": "powertrain",
       "featuredOnHome": false
     },
     {
-      "name": "Yug",
-      "role": "Vice Captain CV & Manufacturing HOD",
-      "image": "/departments/crew/member_05.png",
+      "name": "Bhangle Yugandhar Deepak",
+      "role": "Vice Captain (CV) & HOD, Manufacturing",
+      "image": "/departments/crew/member_02.png",
       "deptSlug": "manufacturing",
       "featuredOnHome": false
     },
     {
-      "name": "Anushak",
-      "role": "General Manager CV & Brakes HOD",
-      "image": "/departments/crew/member_04.png",
+      "name": "Anushka Mudgal",
+      "role": "General Manager (CV) & HOD, Brakes",
+      "image": "/departments/crew/member_anushka.png",
       "deptSlug": "brakes",
       "featuredOnHome": false
     },
     {
-      "name": "Abdul",
-      "role": "CAD & CAE HOD",
-      "image": "/departments/crew/member_02.png",
-      "deptSlug": "cad-cae",
+      "name": "Khanak Lohana",
+      "role": "General Manager (EV)",
+      "image": "/departments/crew/member_03.png",
       "featuredOnHome": false
     },
     {
-      "name": "Khanak",
-      "role": "Vehicle Dynamics HOD",
-      "image": "/departments/crew/member_03.png",
-      "deptSlug": "vehicle-dynamics",
+      "name": "Abdur Rahman Usmani",
+      "role": "HOD, CAD & CAE",
+      "image": "/departments/crew/member_abdur_placeholder.png",
+      "deptSlug": "cad-cae",
       "featuredOnHome": false
     }
   ],

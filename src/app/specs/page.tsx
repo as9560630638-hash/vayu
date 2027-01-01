@@ -5,19 +5,12 @@ import FloatingSideMenu from "@/components/FloatingSideMenu";
 import FbxViewer from "@/components/FbxViewer";
 import SpecsShowcaseClient from "@/components/SpecsShowcaseClient";
 import brochure from "@/data/brochure_data.json";
-import { ArrowRight, Box, Cpu, Disc, Download, Flame, Lock, Wrench, Zap } from "lucide-react";
-
-const CAD_ASSETS = [
-  { name: "Full Kart Assembly",          file: brochure.home.kart3d.fbxModel, size: "56.6 MB" },
-  { name: "IKR 2025 Tubular Chassis",    file: brochure.specsPage.chassisFbx,     size: "1.6 MB"  },
-  { name: "Hero Xtreme 160R Powertrain", file: brochure.specsPage.engineFbx,      size: "3.7 MB"  },
-  { name: "SS304 Custom Rotor Plate",    file: brochure.specsPage.rotorFbx,       size: "264 KB"  },
-];
+import { ArrowRight, Disc, Flame, Wrench, Zap } from "lucide-react";
 
 const QUICK_HIGHLIGHTS = [
-  { label: "Rear Brakes",  value: "Hydraulic Disc — 180 mm" },
-  { label: "Frame",        value: "Chromoly Steel Tubular" },
-  { label: "Engine Model", value: "Hero Xtreme 160R 4V" },
+  { label: "Rear Brakes",  value: "180 mm Hydraulic Disc · 2-Piston" },
+  { label: "Frame",        value: "20×40×1.5 mm Mild Steel · MIG" },
+  { label: "Engine Model", value: "Hero Xtreme 160 cc (163.2 cc · ~15 PS)" },
 ];
 
 export default function SpecsPage() {
@@ -66,7 +59,7 @@ export default function SpecsPage() {
                   className="text-sm md:text-base leading-relaxed max-w-xl mb-7"
                   style={{ color: "var(--ink-muted)" }}
                 >
-                  Complete engineering telemetry for our IKR combustion competition kart — pairing a rigid 4130 Chromoly spaceframe and 180 mm custom hydraulic braking with a high-revving 4-stroke powertrain.
+                  Complete engineering specifications for Rudra #02 — pairing a 20×40×1.5 mm mild steel MIG-welded spaceframe and single rear 180 mm hydraulic disc brake with a Hero Xtreme 163.2 cc air-cooled powertrain.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3">
@@ -118,7 +111,7 @@ export default function SpecsPage() {
                         color: "var(--orange)",
                       }}
                     >
-                      85 KG · 120 KM/H
+                      163.2 CC · 180 MM DISC
                     </span>
                   </div>
 
@@ -317,21 +310,21 @@ export default function SpecsPage() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <FbxViewer
                 modelUrl={brochure.specsPage.rotorFbx}
-                label="SS304 Custom Rotor Plate"
+                label="180 mm Rear Disc Rotor Plate"
                 heightClass="h-[300px]"
                 initialRotation={[-0.25, 0, 0]}
                 variant="studio"
               />
               <FbxViewer
                 modelUrl={brochure.specsPage.chassisFbx}
-                label="IKR 2025 Spec Chassis"
+                label="Rudra #02 Tubular Spaceframe"
                 heightClass="h-[300px]"
                 initialRotation={[Math.PI / 2, 0, 0]}
                 variant="studio"
               />
               <FbxViewer
                 modelUrl={brochure.specsPage.engineFbx}
-                label="Hero Xtreme 160R 4V Engine"
+                label="Hero Xtreme 160 cc Engine"
                 heightClass="h-[300px]"
                 initialRotation={[-Math.PI / 2, 0, 0]}
                 variant="studio"
@@ -340,124 +333,31 @@ export default function SpecsPage() {
           </div>
         </section>
 
-        {/* ── BAND 5: CAD & 3D FBX ASSEMBLY DOWNLOADS ── */}
+        {/* ── BAND 5: MINIMAL LIGHT CTA CARD ── */}
         <section
-          className="py-16 md:py-20 px-4 md:pl-22 md:pr-10"
-          style={{ background: "var(--surface)", borderBottom: "1px solid var(--line)" }}
+          className="py-12 md:py-14 px-4 md:pl-22 md:pr-10"
+          style={{ background: "var(--bg)" }}
         >
           <div className="vd-container">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-              <div className="flex items-start gap-3.5">
-                <div
-                  className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5"
-                  style={{
-                    background: "var(--orange-soft)",
-                    border: "1px solid var(--orange-mid)",
-                  }}
-                >
-                  <Box className="w-5 h-5" style={{ color: "var(--orange)" }} />
-                </div>
-                <div>
-                  <div className="vd-eyebrow mb-1">05 — Engineering Repository</div>
-                  <h2 className="vd-heading text-2xl sm:text-3xl">
-                    CAD &amp; 3D FBX Assemblies
-                  </h2>
-                </div>
+            <div
+              className="vd-card p-7 sm:p-9 flex flex-col md:flex-row md:items-center justify-between gap-6"
+              style={{ background: "var(--surface)" }}
+            >
+              <div>
+                <div className="vd-eyebrow mb-2">2027 CV + EV</div>
+                <h2 className="vd-heading text-2xl sm:text-3xl">
+                  Engineer <span style={{ color: "var(--orange)" }}>Next Season</span>
+                </h2>
               </div>
-              <span className="font-mono-tech text-[10.5px] uppercase tracking-[0.15em]" style={{ color: "var(--ink-muted)" }}>
-                Direct Download · Autodesk FBX
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {CAD_ASSETS.map((asset) => (
-                <a
-                  key={asset.name}
-                  href={encodeURI(asset.file)}
-                  download
-                  className="vd-glow-card p-5 flex flex-col justify-between group"
-                >
-                  <div>
-                    <div className="flex items-center justify-between mb-4">
-                      <Cpu className="w-4 h-4" style={{ color: "var(--orange)" }} />
-                      <span className="vd-badge vd-badge-orange">{asset.size}</span>
-                    </div>
-                    <div
-                      className="font-display font-black text-base uppercase leading-snug mb-2 group-hover:text-[#FF4F00] transition-colors"
-                      style={{ color: "var(--ink)" }}
-                    >
-                      {asset.name}
-                    </div>
-                  </div>
-
-                  <div
-                    className="pt-3 mt-3 flex items-center justify-between gap-2 font-mono-tech text-[0.6rem] uppercase tracking-wider"
-                    style={{
-                      borderTop: "1px solid var(--line-soft)",
-                      color: "var(--ink-muted)",
-                    }}
-                  >
-                    <span className="truncate">{asset.file}</span>
-                    <Download className="w-3.5 h-3.5 shrink-0" style={{ color: "var(--orange)" }} />
-                  </div>
-                </a>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ── BAND 6: CLOSING DARK EDITORIAL CTA BANNER ── */}
-        <section
-          className="py-20 px-4 md:pl-22 md:pr-10"
-          style={{ background: "#0e0e11", color: "#fff" }}
-        >
-          <div className="vd-container flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-            <div className="max-w-xl">
-              <div className="vd-eyebrow mb-3" style={{ color: "#ff8f4d" }}>
-                2027 Dual Architecture · CV + EV
+              <div className="flex flex-wrap gap-3 shrink-0">
+                <Link href="/apply" className="vd-btn vd-btn-primary vd-btn-sm flex items-center gap-2">
+                  Apply to Join
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+                <Link href="/departments" className="vd-btn vd-btn-ghost vd-btn-sm">
+                  Departments
+                </Link>
               </div>
-              <h2
-                className="vd-heading text-[clamp(2.2rem,4vw,3.3rem)] mb-4"
-                style={{ color: "#fff", lineHeight: 0.96 }}
-              >
-                ENGINEER{" "}
-                <span style={{ color: "#FF4F00" }}>NEXT SEASON</span>
-              </h2>
-              <p className="text-sm md:text-base leading-relaxed" style={{ color: "rgba(255,255,255,0.72)" }}>
-                Help refine Rudra&apos;s combustion telemetry or pioneer our first high-voltage EV go-kart platform with the Vayu Drifters build crew.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap gap-3">
-              <Link href="/apply" className="vd-btn vd-btn-primary flex items-center gap-2 text-sm">
-                Apply to Join
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-              <Link
-                href="/departments"
-                className="flex items-center gap-2 text-sm rounded-full px-4 py-2"
-                style={{
-                  background: "rgba(255,255,255,0.08)",
-                  border: "1px solid rgba(255,255,255,0.18)",
-                  color: "#fff",
-                  fontWeight: 600,
-                }}
-              >
-                Departments
-              </Link>
-              <Link
-                href="/login"
-                className="flex items-center gap-2 text-sm rounded-full px-4 py-2 opacity-80 hover:opacity-100 transition-opacity"
-                style={{
-                  background: "transparent",
-                  border: "1px solid rgba(255,255,255,0.16)",
-                  color: "#fff",
-                  fontWeight: 500,
-                }}
-              >
-                <Lock className="w-3.5 h-3.5" style={{ color: "#FF4F00" }} />
-                Team Portal
-              </Link>
             </div>
           </div>
         </section>

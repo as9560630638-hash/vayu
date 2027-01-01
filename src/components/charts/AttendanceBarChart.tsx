@@ -4,11 +4,6 @@ import { useEffect, useState } from "react";
 
 type Day = { date: string; present: boolean };
 
-function shortDate(d: string) {
-  const dt = new Date(d);
-  return dt.toLocaleDateString("en-IN", { day: "2-digit", month: "short" }).replace(" ", "\n");
-}
-
 export default function AttendanceBarChart({ days }: { days: Day[] }) {
   const [animated, setAnimated] = useState(false);
   const [tooltip, setTooltip] = useState<{ x: number; y: number; text: string } | null>(null);
@@ -27,14 +22,13 @@ export default function AttendanceBarChart({ days }: { days: Day[] }) {
           const x = startX + i * (barW + gap);
           const barH = chartH - 8;
           const delay = i * 30;
-          const fill = d.present ? "#FF4F00" : "rgba(255,255,255,0.08)";
+          const fill = d.present ? "#FF4F00" : "rgba(10,10,10,0.09)";
           const animH = animated ? barH : 2;
           const animY = animated ? 4 : 4 + barH - 2;
 
           return (
             <g key={d.date}
-              onMouseEnter={(e) => {
-                const svg = (e.currentTarget as SVGElement).closest("svg")!.getBoundingClientRect();
+              onMouseEnter={() => {
                 setTooltip({ x: x + barW / 2, y: 0, text: `${d.present ? "Present" : "Absent"} · ${new Date(d.date).toLocaleDateString("en-IN", { day: "2-digit", month: "short" })}` });
               }}
               onMouseLeave={() => setTooltip(null)}
@@ -48,13 +42,20 @@ export default function AttendanceBarChart({ days }: { days: Day[] }) {
               />
               {/* Label */}
               <text
-                x={x + barW / 2} y={H - 2}
+                x={x + barW / 2} y={H - 14}
                 textAnchor="middle"
-                fontSize={8}
+                fontSize={8.5}
                 fontFamily="var(--font-mono, monospace)"
-                fill="rgba(255,255,255,0.3)"
+                fill="#595959"
               >
-                {new Date(d.date).toLocaleDateString("en-IN", { day: "2-digit", month: "short" }).replace(" ", "/")}
+                <tspan x={x + barW / 2} dy={0}>
+                  {new Date(d.date).toLocaleDateString("en-IN", { day: "2-digit" })}
+                </tspan>
+                {(i === 0 || new Date(d.date).getDate() === 1) && (
+                  <tspan x={x + barW / 2} dy={9} fontSize={6.5} fill="#8a867c">
+                    {new Date(d.date).toLocaleDateString("en-IN", { month: "short" })}
+                  </tspan>
+                )}
               </text>
             </g>
           );

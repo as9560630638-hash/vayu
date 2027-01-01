@@ -367,7 +367,7 @@ export default function TimelineTrackSection() {
           {/* Minimal header */}
           <div className="relative z-30 px-4 md:pl-22 md:pr-8 pt-4 pb-1 flex items-center justify-between gap-3 pointer-events-none">
             <div className="pointer-events-auto flex items-baseline gap-3">
-              <span className="vd-eyebrow">02 — Timeline &amp; IKR 2026</span>
+              <span className="vd-eyebrow">03 — Timeline &amp; IKR 2026</span>
               <span className="font-mono-tech text-[10px] uppercase tracking-widest text-zinc-500 hidden sm:inline">
                 Scroll to drive
               </span>

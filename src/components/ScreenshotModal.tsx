@@ -39,7 +39,7 @@ export default function ScreenshotModal({
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{ background: "rgba(0, 0, 0, 0.86)", backdropFilter: "blur(6px)" }}
+      style={{ background: "rgba(10, 10, 10, 0.72)", backdropFilter: "blur(8px)" }}
       onClick={onClose}
     >
       <div
@@ -48,14 +48,14 @@ export default function ScreenshotModal({
       >
         <div
           className="px-5 py-3.5 flex items-center justify-between gap-4"
-          style={{ borderBottom: "1px solid rgba(255,255,255,0.08)" }}
+          style={{ borderBottom: "1px solid var(--line)" }}
         >
           <div className="min-w-0">
-            <div className="font-display font-black text-base uppercase text-white truncate">
+            <div className="font-display font-black text-base uppercase truncate" style={{ color: "var(--ink)" }}>
               {title || "Payment Screenshot"}
             </div>
             {subtitle && (
-              <div className="font-mono-tech text-[0.65rem] mt-0.5 truncate" style={{ color: "#FF4F00" }}>
+              <div className="font-mono-tech text-[0.65rem] mt-0.5 truncate" style={{ color: "var(--orange)" }}>
                 {subtitle}
               </div>
             )}
@@ -64,25 +64,31 @@ export default function ScreenshotModal({
             type="button"
             onClick={onClose}
             aria-label="Close screenshot preview"
-            className="p-1.5 text-white/60 hover:text-white transition-colors"
+            className="w-8 h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer"
+            style={{
+              background: "var(--bg-tint)",
+              border: "1px solid var(--line)",
+              color: "var(--ink)",
+            }}
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-4 flex items-center justify-center bg-black/90">
+        <div className="p-4 flex items-center justify-center" style={{ background: "var(--bg-tint)" }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={src}
             alt={title || "Payment screenshot"}
-            className="max-h-[70vh] w-auto max-w-full object-contain rounded border border-white/10"
+            className="max-h-[70vh] w-auto max-w-full object-contain rounded-lg border"
+            style={{ borderColor: "var(--line-strong)" }}
           />
         </div>
 
         {status === "PENDING" && (onVerify || onReject) && (
           <div
             className="px-5 py-3.5 flex items-center justify-end gap-2.5"
-            style={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}
+            style={{ borderTop: "1px solid var(--line)" }}
           >
             {onVerify && (
               <button
@@ -90,9 +96,9 @@ export default function ScreenshotModal({
                 onClick={onVerify}
                 className="vd-btn vd-btn-sm"
                 style={{
-                  background: "rgba(16,185,129,0.14)",
+                  background: "rgba(16,185,129,0.12)",
                   border: "1px solid rgba(16,185,129,0.35)",
-                  color: "#34d399",
+                  color: "#0f766e",
                 }}
               >
                 Verify Payment ✓
@@ -104,9 +110,9 @@ export default function ScreenshotModal({
                 onClick={onReject}
                 className="vd-btn vd-btn-sm"
                 style={{
-                  background: "rgba(239,68,68,0.14)",
-                  border: "1px solid rgba(239,68,68,0.35)",
-                  color: "#f87171",
+                  background: "rgba(239,68,68,0.1)",
+                  border: "1px solid rgba(239,68,68,0.3)",
+                  color: "#b91c1c",
                 }}
               >
                 Reject ✗

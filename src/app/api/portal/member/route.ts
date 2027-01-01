@@ -60,7 +60,7 @@ export async function GET() {
 
   const divFee = feeConfigs.find((f) => f.division === user.division) || {
     division: user.division,
-    tenureFee: 12000,
+    tenureFee: user.division === "Corporate" ? 3000 : 15000,
     description: "",
     upiId: "vayudrifters@sbi",
     qrLabel: "Vayu Drifters Official Team Fund",

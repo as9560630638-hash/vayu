@@ -2,18 +2,20 @@ import Link from "next/link";
 import PublicNavbar from "@/components/PublicNavbar";
 import PublicFooter from "@/components/PublicFooter";
 import ScrollSpiralHero, { type SpiralCardDef } from "@/components/ScrollSpiralHero";
+import LeadershipLineupSection from "@/components/LeadershipLineupSection";
 import TimelineTrackSection from "@/components/TimelineTrackSection";
 import FloatingSideMenu from "@/components/FloatingSideMenu";
+import LogoCrest3D from "@/components/LogoCrest3D";
 import brochure from "@/data/brochure_data.json";
-import { ArrowRight, Download, Lock } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 const SPIRAL_CARDS: SpiralCardDef[] = [
   { label: "Braking",     icon: "Braking", tagline: "180MM\nHYDRAULIC DISC",            href: "/specs" },
-  { label: "Engine",      icon: "Engine",  tagline: "166CC 4-STROKE\n16.9 PS @ 8,500 RPM", href: "/specs" },
-  { label: "Top Speed",   icon: "Speed",   tagline: "120 KM/H\n0-100 IN 4.2S",            href: "/specs" },
-  { label: "Chassis",     icon: "Chassis", tagline: "CHROMOLY STEEL\n85 KG FRAME",       href: "/specs" },
+  { label: "Engine",      icon: "Engine",  tagline: "163.2 CC 4-STROKE\nHERO XTREME · ~15 PS", href: "/specs" },
+  { label: "IKR 2026",    icon: "Trophy",  tagline: "AIR 2 COST & MFG\nAIR 4 DESIGN (88/100)", href: "/specs" },
+  { label: "Chassis",     icon: "Chassis", tagline: "20×40×1.5 MM STEEL\nMIG WELDED FRAME",   href: "/specs" },
   { label: "About Team",  icon: "UserPlus",tagline: "VIT BHOPAL\nMOTORSPORT",            href: "/#about" },
-  { label: "Departments", icon: "Layers",  tagline: "06 DIVISIONS\n45+ ENGINEERS",        href: "/departments" },
+  { label: "Departments", icon: "Layers",  tagline: "06 DIVISIONS\n55+ MEMBERS",          href: "/departments" },
   { label: "Timeline",    icon: "Clock",   tagline: "2024 FOUNDED\nTO 2027 EV",             href: "/#timeline" },
   { label: "Team Leads",  icon: "UserPlus",tagline: "CV & EV\nDIVISION HODS",            href: "/departments" },
   { label: "IKR · Award I",   icon: "Trophy", tagline: "BEST WOMAN\nRIYA VERMA · ₹5,000",  href: "/#achievements" },
@@ -37,57 +39,15 @@ export default function HomePage() {
         />
       </div>
 
-      {/* ── SHORT INTRO STRIP (bridge from hero to about) ──────────────── */}
-      <section
-        className="relative"
-        style={{
-          background: "var(--surface)",
-          borderTop: "1px solid var(--line)",
-          borderBottom: "1px solid var(--line)",
-        }}
-      >
-        <div className="vd-container py-10">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-            {brochure.home.about.metrics.map((m, i) => (
-              <div
-                key={m.label}
-                className="text-center sm:text-left vd-stat-animated"
-                style={{
-                  borderRight: i < 2 ? "1px solid var(--line)" : "none",
-                  paddingLeft:  i > 0 ? 24 : 0,
-                }}
-              >
-                <div className="vd-stat-num text-3xl md:text-4xl">{m.number}</div>
-                <div
-                  className="font-mono-tech text-[0.6rem] uppercase tracking-widest mt-2"
-                  style={{ color: "var(--ink-muted)" }}
-                >
-                  {m.label}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* ── ABOUT — full-width centered editorial split ───────────────── */}
       <section
         id="about"
         className="py-20 px-4 md:pl-22 md:pr-10"
-        style={{ background: "var(--bg)", borderBottom: "1px solid var(--line)" }}
+        style={{ background: "var(--bg)", borderTop: "1px solid var(--line)", borderBottom: "1px solid var(--line)" }}
       >
-        <div className="vd-container grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          <div className="lg:col-span-5">
-            <div className="vd-eyebrow mb-4">01 — Identity</div>
-            <h2 className="vd-heading text-[clamp(2rem,3.6vw,3rem)] mb-6">
-              {brochure.home.about.subtitle}
-            </h2>
-            <div className="flex items-baseline gap-3">
-              <span className="vd-stat-num text-4xl" style={{ color: "var(--ink)" }}>45+</span>
-              <span className="text-xs font-mono-tech uppercase tracking-wider" style={{ color: "var(--orange)" }}>
-                engineers across cv &amp; ev
-              </span>
-            </div>
+        <div className="vd-container grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div className="lg:col-span-5 flex items-center justify-center">
+            <LogoCrest3D />
           </div>
 
           <div className="lg:col-span-7 space-y-4">
@@ -119,72 +79,37 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* ── LEADERSHIP — interactive hover silhouette lineup (Variation A) ── */}
+      <LeadershipLineupSection eyebrow="02 — FACULTY & CREW LEADS" sectionId="leadership" />
+
       {/* ── TIMELINE + IKR 2026 ACHIEVEMENTS TRACK ─────────────────────── */}
       <TimelineTrackSection />
 
-      {/* ── APPLY CTA — centered dark banner ──────────────────────────── */}
+      {/* ── APPLY CTA — minimal light studio card ──────────────────────── */}
       <section
-        className="py-20 px-4 md:pl-22 md:pr-10"
-        style={{ background: "#0e0e11", color: "#fff" }}
+        className="py-12 md:py-14 px-4 md:pl-22 md:pr-10"
+        style={{ background: "var(--bg)" }}
       >
-        <div className="vd-container flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-          <div className="max-w-xl">
-            <div className="vd-eyebrow mb-3" style={{ color: "#ff8f4d" }}>Ready to Race?</div>
-            <h2
-              className="vd-heading text-[clamp(2.2rem,4vw,3.4rem)] mb-4"
-              style={{ color: "#fff", lineHeight: 0.96 }}
-            >
-              BECOME PART{" "}
-              <span style={{ color: "#FF4F00" }}>OF THE CREW</span>
-            </h2>
-            <p className="text-sm md:text-base leading-relaxed" style={{ color: "rgba(255,255,255,0.72)" }}>
-              Whether your focus is CAD &amp; CAE, powertrain, brakes, manufacturing, vehicle dynamics, or corporate operations — there&apos;s a place for you at Vayu Drifters.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <Link href="/apply" className="vd-btn vd-btn-primary flex items-center gap-2 text-sm">
-              Apply to Join
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-            <Link
-              href="/departments"
-              className="flex items-center gap-2 text-sm rounded-full px-4 py-2"
-              style={{
-                background: "rgba(255,255,255,0.08)",
-                border: "1px solid rgba(255,255,255,0.18)",
-                color: "#fff",
-                fontWeight: 600,
-              }}
-            >
-              Departments
-            </Link>
-            <a
-              href={brochure.brand.pitchDeckPdf}
-              download
-              className="flex items-center gap-2 text-sm rounded-full px-4 py-2 opacity-75 hover:opacity-100 transition-opacity"
-              style={{
-                background: "transparent",
-                border: "1px solid rgba(255,255,255,0.15)",
-                color: "#fff",
-                fontWeight: 500,
-              }}
-            >
-              <Download className="w-3.5 h-3.5" />
-              Pitch Deck
-            </a>
-            <Link
-              href="/login"
-              className="flex items-center gap-2 text-sm rounded-full px-4 py-2 opacity-75 hover:opacity-100 transition-opacity"
-              style={{
-                background: "transparent",
-                border: "1px solid rgba(255,255,255,0.15)",
-                color: "#fff",
-                fontWeight: 500,
-              }}
-            >
-              <Lock className="w-3.5 h-3.5" style={{ color: "#FF4F00" }} />
-              Team Portal
-            </Link>
+        <div className="vd-container">
+          <div
+            className="vd-card p-7 sm:p-9 flex flex-col md:flex-row md:items-center justify-between gap-6"
+            style={{ background: "var(--surface)" }}
+          >
+            <div>
+              <div className="vd-eyebrow mb-2">Ready to Race?</div>
+              <h2 className="vd-heading text-2xl sm:text-3xl">
+                Become Part <span style={{ color: "var(--orange)" }}>of the Crew</span>
+              </h2>
+            </div>
+            <div className="flex flex-wrap gap-3 shrink-0">
+              <Link href="/apply" className="vd-btn vd-btn-primary vd-btn-sm flex items-center gap-2">
+                Apply to Join
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+              <Link href="/departments" className="vd-btn vd-btn-ghost vd-btn-sm">
+                Departments
+              </Link>
+            </div>
           </div>
         </div>
       </section>

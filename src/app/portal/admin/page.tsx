@@ -8,17 +8,14 @@ import {
   BadgeCheck,
   CalendarDays,
   Car,
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   ClipboardList,
-  Clock,
   Eye,
   FileText,
   IndianRupee,
   Link2,
   LogOut,
-  Paperclip,
   Plus,
   RefreshCw,
   Send,
@@ -26,7 +23,6 @@ import {
   Star,
   Ticket,
   Trash2,
-  UserCheck,
   Users,
   Wrench,
   X,
@@ -258,13 +254,13 @@ export default function AdminPortal() {
 
   // T14: Create member
   const [createMemberOpen, setCreateMemberOpen] = useState(false);
-  const [cmForm, setCmForm] = useState({ name: "", email: "", regNumber: "", password: "", division: "CV", subTeam: "Mechanical Engineering", designation: "Member", accessRole: "MEMBER", tenure: "2025-26", phone: "" });
+  const [cmForm, setCmForm] = useState({ name: "", email: "", regNumber: "", password: "", division: "CV", subTeam: "Powertrain", designation: "Member", accessRole: "MEMBER", tenure: "2025-26", phone: "" });
   const [cmSaving, setCmSaving] = useState(false);
   const [cmError, setCmError] = useState("");
 
   // T14: Edit member
   const [editMemberId, setEditMemberId] = useState<string | null>(null);
-  const [emForm, setEmForm] = useState({ name: "", division: "CV", subTeam: "Mechanical Engineering", designation: "Member", accessRole: "MEMBER", contractStatus: "ACTIVE", tenure: "2025-26", phone: "" });
+  const [emForm, setEmForm] = useState({ name: "", division: "CV", subTeam: "Powertrain", designation: "Member", accessRole: "MEMBER", contractStatus: "ACTIVE", tenure: "2025-26", phone: "" });
   const [emSaving, setEmSaving] = useState(false);
 
   // T15: Create vehicle
@@ -462,7 +458,7 @@ export default function AdminPortal() {
     if (res.ok) {
       await fetchAdminData();
       setCreateMemberOpen(false);
-      setCmForm({ name: "", email: "", regNumber: "", password: "", division: "CV", subTeam: "Mechanical Engineering", designation: "Member", accessRole: "MEMBER", tenure: "2025-26", phone: "" });
+      setCmForm({ name: "", email: "", regNumber: "", password: "", division: "CV", subTeam: "Powertrain", designation: "Member", accessRole: "MEMBER", tenure: "2025-26", phone: "" });
     } else {
       setCmError(data.error ?? "Failed to create member");
     }
@@ -600,10 +596,13 @@ export default function AdminPortal() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-black flex items-center justify-center">
+      <div
+        className="min-h-screen flex items-center justify-center"
+        style={{ background: "var(--bg)", color: "var(--ink)" }}
+      >
         <div className="text-center space-y-3">
           <div className="vd-spinner mx-auto" style={{ width: 32, height: 32, borderWidth: 2 }} />
-          <p className="font-mono-tech text-xs uppercase tracking-widest" style={{ color: "var(--gray-2)" }}>
+          <p className="font-mono-tech text-xs uppercase tracking-widest" style={{ color: "var(--ink-muted)" }}>
             Loading admin portal…
           </p>
         </div>
@@ -614,11 +613,13 @@ export default function AdminPortal() {
   const stats = adminData?.stats;
 
   return (
-    <div className="min-h-screen bg-black text-white flex flex-col">
+    <div
+      className="min-h-screen flex flex-col"
+      style={{ background: "var(--bg)", color: "var(--ink)" }}
+    >
 
       {/* ─── HEADER ─────────────────────────────────────────────────────────── */}
       <header className="vd-portal-header px-4 sm:px-6">
-        {/* Orange racing stripe */}
         <div className="h-[2px]" style={{ background: "linear-gradient(90deg,#FF4F00,rgba(255,79,0,0.3) 70%,transparent)" }} />
         <div className="flex items-center justify-between gap-4 py-3">
           <div className="flex items-center gap-3">
@@ -627,20 +628,22 @@ export default function AdminPortal() {
             </div>
             <div>
               <div className="vd-eyebrow text-[0.55rem]">Admin Portal</div>
-              <div className="font-display font-black text-sm uppercase leading-tight text-white">{sessionUser?.name}</div>
+              <div className="font-display font-black text-sm uppercase leading-tight" style={{ color: "var(--ink)" }}>
+                {sessionUser?.name}
+              </div>
             </div>
           </div>
           <div className="flex items-center gap-2.5">
-            <div className="hidden sm:block font-mono-tech text-[0.6rem] uppercase tracking-widest" style={{ color: "var(--gray-2)" }}>
+            <div className="hidden sm:block font-mono-tech text-[0.6rem] uppercase tracking-widest" style={{ color: "var(--ink-muted)" }}>
               {sessionUser?.designation}
             </div>
             <button
               onClick={fetchAdminData}
               title="Refresh data"
-              className="p-1.5 transition-colors"
-              style={{ color: "var(--gray-2)", border: "1px solid var(--border-dim)" }}
-              onMouseEnter={(e) => (e.currentTarget.style.color = "#fff")}
-              onMouseLeave={(e) => (e.currentTarget.style.color = "var(--gray-2)")}
+              className="p-1.5 rounded-lg transition-colors cursor-pointer"
+              style={{ color: "var(--ink-muted)", border: "1px solid var(--line)", background: "var(--surface)" }}
+              onMouseEnter={(e) => { e.currentTarget.style.color = "var(--orange)"; e.currentTarget.style.borderColor = "var(--orange-mid)"; }}
+              onMouseLeave={(e) => { e.currentTarget.style.color = "var(--ink-muted)"; e.currentTarget.style.borderColor = "var(--line)"; }}
             >
               <RefreshCw className="w-3.5 h-3.5" />
             </button>
@@ -667,8 +670,8 @@ export default function AdminPortal() {
             <Icon className="w-3.5 h-3.5" />
             {label}
             {badge !== undefined && badge > 0 && (
-              <span className="ml-0.5 font-mono-tech text-[0.55rem] font-black px-1.5 py-0.5"
-                style={{ background: "#FF4F00", color: "#000" }}>
+              <span className="ml-0.5 font-mono-tech text-[0.55rem] font-black px-1.5 py-0.5 rounded-sm"
+                style={{ background: "#FF4F00", color: "#fff" }}>
                 {badge}
               </span>
             )}
@@ -690,10 +693,8 @@ export default function AdminPortal() {
               </div>
               <button
                 onClick={() => setActiveTab("attendance")}
-                className="flex items-center gap-2 px-4 py-2 shrink-0 font-mono-tech text-[0.6rem] uppercase tracking-widest transition-all duration-150"
-                style={{ border: "1px solid rgba(255,79,0,0.4)", color: "#FF4F00", borderRadius: 6, background: "rgba(255,79,0,0.06)" }}
-                onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(255,79,0,0.14)"; e.currentTarget.style.color = "#fff"; }}
-                onMouseLeave={(e) => { e.currentTarget.style.background = "rgba(255,79,0,0.06)"; e.currentTarget.style.color = "#FF4F00"; }}
+                className="vd-btn vd-btn-xs flex items-center gap-2 px-4 py-2 shrink-0 font-mono-tech text-[0.6rem] uppercase tracking-widest cursor-pointer"
+                style={{ border: "1px solid var(--orange-mid)", color: "#FF4F00", borderRadius: 8, background: "var(--orange-soft)" }}
               >
                 <CalendarDays className="w-3.5 h-3.5" />
                 Mark Attendance
@@ -701,7 +702,7 @@ export default function AdminPortal() {
             </div>
 
             {/* Merged stat + action cards — hover reveals the action */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
               {([
                 {
                   label: "Members", value: stats.totalMembers, icon: Users,
@@ -745,33 +746,34 @@ export default function AdminPortal() {
                   onClick={() => setActiveTab(tab)}
                   className="group relative overflow-hidden text-left"
                   style={{
-                    background: accent ? "linear-gradient(135deg,rgba(255,79,0,0.12) 0%,rgba(13,13,13,1) 60%)" : "var(--surface-1)",
-                    border: `1px solid ${accent ? "rgba(255,79,0,0.3)" : "var(--border-dim)"}`,
-                    borderRadius: 8,
+                    background: accent ? "linear-gradient(135deg, rgba(255,79,0,0.09) 0%, #ffffff 68%)" : "var(--surface)",
+                    border: `1px solid ${accent ? "var(--orange-mid)" : "var(--line)"}`,
+                    borderRadius: 12,
                     padding: "14px 14px 12px",
+                    boxShadow: "var(--shadow-sm)",
                     cursor: "pointer",
                     transition: "border-color 0.15s, box-shadow 0.15s, transform 0.15s",
                   }}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.borderColor = "rgba(255,79,0,0.55)";
-                    e.currentTarget.style.boxShadow = "0 4px 18px rgba(255,79,0,0.1)";
+                    e.currentTarget.style.borderColor = "var(--orange)";
+                    e.currentTarget.style.boxShadow = "var(--shadow-md)";
                     e.currentTarget.style.transform = "translateY(-1px)";
                   }}
                   onMouseLeave={(e) => {
-                    e.currentTarget.style.borderColor = accent ? "rgba(255,79,0,0.3)" : "var(--border-dim)";
-                    e.currentTarget.style.boxShadow = "";
+                    e.currentTarget.style.borderColor = accent ? "var(--orange-mid)" : "var(--line)";
+                    e.currentTarget.style.boxShadow = "var(--shadow-sm)";
                     e.currentTarget.style.transform = "";
                   }}
                 >
                   {/* Default state — slides up + fades out on hover */}
                   <div className="flex flex-col gap-1.5 transition-all duration-150 group-hover:opacity-0 group-hover:-translate-y-2">
-                    <Icon className="w-3.5 h-3.5" style={{ color: accent ? "#FF4F00" : "rgba(255,255,255,0.35)" }} />
-                    <div className="font-display font-black text-lg leading-none" style={{ color: accent ? "#FF4F00" : "#fff" }}>{value}</div>
-                    <div className="font-mono-tech text-[0.5rem] uppercase tracking-widest" style={{ color: "rgba(255,255,255,0.38)" }}>{label}</div>
+                    <Icon className="w-3.5 h-3.5" style={{ color: accent ? "#FF4F00" : "var(--ink-muted)" }} />
+                    <div className="font-display font-black text-lg leading-none" style={{ color: accent ? "#FF4F00" : "var(--ink)" }}>{value}</div>
+                    <div className="font-mono-tech text-[0.55rem] uppercase tracking-widest" style={{ color: "var(--ink-muted)" }}>{label}</div>
                   </div>
                   {/* Hover state — slides up into view */}
                   <div className="absolute inset-0 flex items-center justify-between px-3.5 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-150">
-                    <span className="font-mono-tech text-[0.57rem] uppercase tracking-wider text-white leading-tight">{hover}</span>
+                    <span className="font-mono-tech text-[0.57rem] font-semibold uppercase tracking-wider leading-tight" style={{ color: "var(--ink)" }}>{hover}</span>
                     <ChevronRight className="w-3 h-3 shrink-0" style={{ color: "#FF4F00" }} />
                   </div>
                 </button>
@@ -780,10 +782,10 @@ export default function AdminPortal() {
 
             {/* Charts — fee donut, KPI rings, 14-day timeline in one compact row */}
             {(adminData?.users ?? []).length > 0 && (
-              <div className="grid grid-cols-1 lg:grid-cols-5 gap-2">
+              <div className="grid grid-cols-1 lg:grid-cols-5 gap-3">
                 {/* Fee donut */}
-                <div className="vd-card p-4 flex flex-col gap-2 lg:col-span-2">
-                  <div className="vd-eyebrow text-[0.5rem]">Team Fees</div>
+                <div className="vd-card p-5 flex flex-col gap-3 lg:col-span-2">
+                  <div className="vd-eyebrow text-[0.55rem]">Team Fees</div>
                   <div className="flex items-center justify-center flex-1">
                     <FeeDonutChart
                       paid={(adminData?.users ?? []).reduce((s, u) => s + u.paidTotal, 0)}
@@ -793,19 +795,19 @@ export default function AdminPortal() {
                   </div>
                 </div>
                 {/* KPI rings */}
-                <div className="vd-card p-4 flex flex-col gap-2 lg:col-span-1">
-                  <div className="vd-eyebrow text-[0.5rem]">Attendance</div>
+                <div className="vd-card p-5 flex flex-col gap-3 lg:col-span-1">
+                  <div className="vd-eyebrow text-[0.55rem]">Attendance</div>
                   <div className="flex items-center justify-around flex-1 gap-1">
                     <ProgressRing value={roster.length > 0 ? Math.round(roster.filter(r => r.todayPresent).length / roster.length * 100) : 0} label="Today" size={72} color="#FF4F00" />
-                    <ProgressRing value={roster.length > 0 ? Math.round(roster.reduce((s, r) => s + r.attendancePct14d, 0) / roster.length) : 0} label="14d" size={72} color="#34d399" />
-                    <ProgressRing value={adminData && adminData.users.length > 0 ? Math.round(adminData.users.filter(u => u.remaining === 0).length / adminData.users.length * 100) : 0} label="Paid" size={72} color="#818cf8" />
+                    <ProgressRing value={roster.length > 0 ? Math.round(roster.reduce((s, r) => s + r.attendancePct14d, 0) / roster.length) : 0} label="14d" size={72} color="#10b981" />
+                    <ProgressRing value={adminData && adminData.users.length > 0 ? Math.round(adminData.users.filter(u => u.remaining === 0).length / adminData.users.length * 100) : 0} label="Paid" size={72} color="#4f46e5" />
                   </div>
                 </div>
                 {/* 14-day timeline */}
                 {teamDays14d.length > 0 && (
-                  <div className="vd-card p-4 flex flex-col gap-2 lg:col-span-2">
-                    <div className="vd-eyebrow text-[0.5rem]">14-Day Presence</div>
-                    <div className="flex-1">
+                  <div className="vd-card p-5 flex flex-col gap-3 lg:col-span-2">
+                    <div className="vd-eyebrow text-[0.55rem]">14-Day Presence</div>
+                    <div className="flex-1 flex items-center">
                       <TeamAttendanceChart days={teamDays14d} />
                     </div>
                   </div>
@@ -815,7 +817,7 @@ export default function AdminPortal() {
 
             {/* Member fee summary */}
             <div className="vd-card overflow-hidden">
-              <div className="px-4 py-3 flex items-center gap-2" style={{ borderBottom: "1px solid var(--border-dim)" }}>
+              <div className="px-4 py-3 flex items-center gap-2" style={{ borderBottom: "1px solid var(--line)" }}>
                 <div className="vd-eyebrow text-[0.55rem]">Member Fee Summary</div>
               </div>
               <div className="overflow-x-auto">
@@ -830,17 +832,17 @@ export default function AdminPortal() {
                   <tbody>
                     {(adminData?.users ?? []).map((u) => (
                       <tr key={u.id}>
-                        <td className="font-semibold text-white">{u.name}</td>
-                        <td className="font-mono-tech text-xs" style={{ color: "var(--gray-1)" }}>{u.regNumber}</td>
-                        <td style={{ color: "var(--gray-1)" }}>{u.division}</td>
+                        <td className="font-semibold" style={{ color: "var(--ink)" }}>{u.name}</td>
+                        <td className="font-mono-tech text-xs" style={{ color: "var(--ink-soft)" }}>{u.regNumber}</td>
+                        <td style={{ color: "var(--ink-soft)" }}>{u.division}</td>
                         <td>
                           <span className={u.accessRole === "ADMIN" ? "vd-badge vd-badge-orange" : "vd-badge vd-badge-gray"}>
                             {u.designation}
                           </span>
                         </td>
-                        <td className="font-mono-tech text-xs" style={{ color: "var(--gray-1)" }}>{fmtAmount(u.totalFee)}</td>
-                        <td className="font-mono-tech text-xs" style={{ color: "#34d399" }}>{fmtAmount(u.paidTotal)}</td>
-                        <td className="font-mono-tech text-xs" style={{ color: u.remaining > 0 ? "#FF4F00" : "#34d399" }}>
+                        <td className="font-mono-tech text-xs" style={{ color: "var(--ink-soft)" }}>{fmtAmount(u.totalFee)}</td>
+                        <td className="font-mono-tech text-xs font-semibold" style={{ color: "#0f766e" }}>{fmtAmount(u.paidTotal)}</td>
+                        <td className="font-mono-tech text-xs font-semibold" style={{ color: u.remaining > 0 ? "#FF4F00" : "#0f766e" }}>
                           {fmtAmount(u.remaining)}
                         </td>
                       </tr>
@@ -860,18 +862,18 @@ export default function AdminPortal() {
                 <div className="vd-eyebrow mb-1">Daily Roster</div>
                 <h2 className="vd-heading text-2xl">Attendance</h2>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <button
                   onClick={() => changeDate(-1)}
-                  className="p-2 transition-colors"
-                  style={{ border: "1px solid var(--gray-3)", color: "var(--gray-2)" }}
+                  className="p-2 rounded-lg transition-colors cursor-pointer"
+                  style={{ border: "1px solid var(--line-strong)", color: "var(--ink-muted)", background: "var(--surface)" }}
                   onMouseEnter={(e) => { e.currentTarget.style.borderColor = "#FF4F00"; e.currentTarget.style.color = "#FF4F00"; }}
-                  onMouseLeave={(e) => { e.currentTarget.style.borderColor = "var(--gray-3)"; e.currentTarget.style.color = "var(--gray-2)"; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.borderColor = "var(--line-strong)"; e.currentTarget.style.color = "var(--ink-muted)"; }}
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
-                <div className="font-mono-tech text-sm text-white px-4 py-2 min-w-36 text-center"
-                  style={{ border: "1px solid var(--gray-3)" }}>
+                <div className="font-mono-tech text-sm px-4 py-2 min-w-36 text-center rounded-lg"
+                  style={{ border: "1px solid var(--line-strong)", color: "var(--ink)", background: "var(--surface)" }}>
                   {new Date(attendanceDate).toLocaleDateString("en-IN", {
                     weekday: "short", day: "2-digit", month: "short", year: "numeric",
                   })}
@@ -879,10 +881,10 @@ export default function AdminPortal() {
                 <button
                   onClick={() => changeDate(1)}
                   disabled={attendanceDate >= todayIST()}
-                  className="p-2 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-                  style={{ border: "1px solid var(--gray-3)", color: "var(--gray-2)" }}
+                  className="p-2 rounded-lg transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                  style={{ border: "1px solid var(--line-strong)", color: "var(--ink-muted)", background: "var(--surface)" }}
                   onMouseEnter={(e) => { if (!e.currentTarget.disabled) { e.currentTarget.style.borderColor = "#FF4F00"; e.currentTarget.style.color = "#FF4F00"; } }}
-                  onMouseLeave={(e) => { e.currentTarget.style.borderColor = "var(--gray-3)"; e.currentTarget.style.color = "var(--gray-2)"; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.borderColor = "var(--line-strong)"; e.currentTarget.style.color = "var(--ink-muted)"; }}
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -892,7 +894,7 @@ export default function AdminPortal() {
                 >
                   Today
                 </button>
-                <div className="flex items-center ml-2" style={{ border: "1px solid var(--gray-3)" }} role="group" aria-label="Session Type">
+                <div className="flex items-center ml-2 rounded-lg overflow-hidden" style={{ border: "1px solid var(--line-strong)", background: "var(--surface)" }} role="group" aria-label="Session Type">
                   {(["MEETING", "WORKSHOP", "TRACK"] as const).map((st) => {
                     const active = sessionType === st;
                     return (
@@ -900,11 +902,11 @@ export default function AdminPortal() {
                         key={st}
                         type="button"
                         onClick={() => setSessionType(st)}
-                        className="font-mono-tech text-[0.65rem] uppercase tracking-wider px-2.5 py-1.5 transition-colors"
+                        className="font-mono-tech text-[0.65rem] uppercase tracking-wider px-2.5 py-1.5 transition-colors cursor-pointer"
                         style={{
                           background: active ? "#FF4F00" : "transparent",
-                          color: active ? "#FFFFFF" : "var(--gray-2)",
-                          fontWeight: active ? 700 : 400,
+                          color: active ? "#FFFFFF" : "var(--ink-muted)",
+                          fontWeight: active ? 700 : 500,
                         }}
                       >
                         {st}
@@ -916,9 +918,9 @@ export default function AdminPortal() {
             </div>
 
             <div className="vd-card overflow-hidden">
-              <div className="px-4 py-3 flex items-center gap-2" style={{ borderBottom: "1px solid var(--border-dim)" }}>
+              <div className="px-4 py-3 flex items-center gap-2" style={{ borderBottom: "1px solid var(--line)" }}>
                 <CalendarDays className="w-3.5 h-3.5" style={{ color: "#FF4F00" }} />
-                <span className="font-mono-tech text-[0.6rem] uppercase tracking-wider" style={{ color: "var(--gray-2)" }}>
+                <span className="font-mono-tech text-[0.6rem] uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
                   Ranked by rolling 14-day attendance · {roster.length} members · Toggle updates live ranking
                 </span>
               </div>
@@ -938,20 +940,20 @@ export default function AdminPortal() {
                           <span className="font-mono-tech text-sm font-bold" style={{ color: "#FF4F00" }}>#{m.rank}</span>
                         </td>
                         <td>
-                          <div className="font-semibold text-sm text-white">{m.name}</div>
-                          <div className="font-mono-tech text-[0.6rem]" style={{ color: "var(--gray-2)" }}>{m.designation}</div>
+                          <div className="font-semibold text-sm" style={{ color: "var(--ink)" }}>{m.name}</div>
+                          <div className="font-mono-tech text-[0.6rem]" style={{ color: "var(--ink-muted)" }}>{m.designation}</div>
                         </td>
-                        <td className="font-mono-tech text-xs" style={{ color: "var(--gray-1)" }}>{m.regNumber}</td>
-                        <td className="font-mono-tech text-xs" style={{ color: "var(--gray-1)" }}>{m.division}</td>
+                        <td className="font-mono-tech text-xs" style={{ color: "var(--ink-soft)" }}>{m.regNumber}</td>
+                        <td className="font-mono-tech text-xs" style={{ color: "var(--ink-soft)" }}>{m.division}</td>
                         <td>
                           <div className="flex items-center gap-2">
                             <div className="vd-progress-track" style={{ width: 56 }}>
                               <div className="vd-progress-fill" style={{ width: `${m.attendancePct14d}%` }} />
                             </div>
-                            <span className="font-mono-tech text-xs" style={{ color: "var(--gray-1)" }}>{m.attendancePct14d}%</span>
+                            <span className="font-mono-tech text-xs" style={{ color: "var(--ink-soft)" }}>{m.attendancePct14d}%</span>
                           </div>
                         </td>
-                        <td className="font-mono-tech text-xs" style={{ color: "var(--gray-1)" }}>{m.presentDays14d}/14</td>
+                        <td className="font-mono-tech text-xs" style={{ color: "var(--ink-soft)" }}>{m.presentDays14d}/14</td>
                         <td>
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <span className={m.todayPresent ? "vd-badge vd-badge-green" : "vd-badge vd-badge-gray"}>
@@ -959,11 +961,11 @@ export default function AdminPortal() {
                             </span>
                             {m.todayOverridden && m.todaySessionType && (
                               <span
-                                className="font-mono-tech text-[0.55rem] uppercase tracking-wider px-1.5 py-0.5"
+                                className="font-mono-tech text-[0.55rem] uppercase tracking-wider px-1.5 py-0.5 rounded-sm"
                                 style={{
-                                  border: "1px solid rgba(255,79,0,0.4)",
+                                  border: "1px solid var(--orange-mid)",
                                   color: "#FF4F00",
-                                  background: "rgba(255,79,0,0.08)",
+                                  background: "var(--orange-soft)",
                                 }}
                               >
                                 {m.todaySessionType}
@@ -995,12 +997,12 @@ export default function AdminPortal() {
                 <div className="vd-eyebrow mb-1">Roster</div>
                 <h2 className="vd-heading text-2xl">Team Members</h2>
               </div>
-              <div className="flex items-center gap-2">
-                <div className="flex" style={{ border: "1px solid var(--border-dim)", borderRadius: 6, overflow: "hidden" }}>
+              <div className="flex items-center gap-2 flex-wrap">
+                <div className="flex" style={{ border: "1px solid var(--line-strong)", borderRadius: 8, overflow: "hidden", background: "var(--surface)" }}>
                   {(["ALL", "STARRED"] as const).map(f => (
                     <button key={f} onClick={() => setMemberFilter(f)}
-                      className="px-3 py-1.5 font-mono-tech text-[0.55rem] uppercase tracking-wider transition-colors"
-                      style={{ background: memberFilter === f ? "#FF4F00" : "transparent", color: memberFilter === f ? "#000" : "var(--gray-2)" }}>
+                      className="px-3 py-1.5 font-mono-tech text-[0.55rem] font-semibold uppercase tracking-wider transition-colors cursor-pointer"
+                      style={{ background: memberFilter === f ? "#FF4F00" : "transparent", color: memberFilter === f ? "#fff" : "var(--ink-muted)" }}>
                       {f === "STARRED" ? `⭐ Starred (${starredIds.length})` : "All"}
                     </button>
                   ))}
@@ -1008,9 +1010,7 @@ export default function AdminPortal() {
                 <button
                   onClick={() => { setActiveTab("tasks"); setShowCreateTask(true); setTaskForm({ title: "", description: "", deadline: "", priority: "NORMAL", attachmentUrl: "", attachmentLabel: "" }); setTaskAssignees(memberFilter === "STARRED" ? starredIds : []); setTaskError(""); }}
                   className="vd-btn vd-btn-sm flex items-center gap-2"
-                  style={{ border: "1px solid rgba(255,79,0,0.4)", color: "#FF4F00", background: "rgba(255,79,0,0.07)" }}
-                  onMouseEnter={e => { e.currentTarget.style.background = "rgba(255,79,0,0.14)"; }}
-                  onMouseLeave={e => { e.currentTarget.style.background = "rgba(255,79,0,0.07)"; }}>
+                  style={{ border: "1px solid var(--orange-mid)", color: "#FF4F00", background: "var(--orange-soft)" }}>
                   <ClipboardList className="w-3.5 h-3.5" />
                   {memberFilter === "STARRED" ? "Assign to Starred" : "Assign Task"}
                 </button>
@@ -1037,7 +1037,7 @@ export default function AdminPortal() {
                     <option value="Corporate">Corporate</option>
                   </select>
                   <select value={cmForm.subTeam} onChange={e => setCmForm(f => ({ ...f, subTeam: e.target.value }))} className="vd-select">
-                    {["Mechanical Engineering","Powertrain","Electronics & DAE","Vehicle Dynamics","Management","Marketing & Media"].map(s => (
+                    {["Corporate","CAD & CAE","Powertrain","Vehicle Dynamics","Manufacturing","Brakes"].map(s => (
                       <option key={s} value={s}>{s}</option>
                     ))}
                   </select>
@@ -1047,7 +1047,7 @@ export default function AdminPortal() {
                   </select>
                   <input value={cmForm.tenure} onChange={e => setCmForm(f => ({ ...f, tenure: e.target.value }))} placeholder="Tenure (e.g. 2025-26)" className="vd-input" />
                 </div>
-                {cmError && <p className="font-mono-tech text-[0.65rem]" style={{ color: "#f87171" }}>{cmError}</p>}
+                {cmError && <p className="font-mono-tech text-[0.65rem]" style={{ color: "#b91c1c" }}>{cmError}</p>}
                 <button
                   onClick={handleCreateMember}
                   disabled={cmSaving || !cmForm.name || !cmForm.email || !cmForm.regNumber || !cmForm.password}
@@ -1071,20 +1071,20 @@ export default function AdminPortal() {
                   <tbody>
                     {(adminData?.users ?? []).filter(u => memberFilter === "ALL" || starredIds.includes(u.id)).map((u) => (
                       <Fragment key={u.id}>
-                        <tr style={!u.isWhitelisted ? { opacity: 0.5 } : {}}>
+                        <tr style={!u.isWhitelisted ? { opacity: 0.55 } : {}}>
                           <td>
                             <button
                               onClick={() => toggleStar(u.id)}
                               title={starredIds.includes(u.id) ? "Unstar member" : "Star member"}
-                              className="p-1 transition-all"
-                              style={{ color: starredIds.includes(u.id) ? "#FF4F00" : "rgba(255,255,255,0.18)" }}>
+                              className="p-1 transition-all cursor-pointer"
+                              style={{ color: starredIds.includes(u.id) ? "#FF4F00" : "var(--ink-mute-2)" }}>
                               <Star className="w-3.5 h-3.5" fill={starredIds.includes(u.id) ? "currentColor" : "none"} />
                             </button>
                           </td>
-                          <td className="font-semibold text-white whitespace-nowrap">{u.name}</td>
-                          <td className="font-mono-tech text-xs" style={{ color: "var(--gray-1)" }}>{u.regNumber}</td>
-                          <td className="font-mono-tech text-xs max-w-[160px] truncate" style={{ color: "var(--gray-1)" }}>{u.email}</td>
-                          <td className="text-xs" style={{ color: "var(--gray-1)" }}>{u.division}<br /><span style={{ color: "var(--gray-2)", fontSize: "0.6rem" }}>{u.subTeam}</span></td>
+                          <td className="font-semibold whitespace-nowrap" style={{ color: "var(--ink)" }}>{u.name}</td>
+                          <td className="font-mono-tech text-xs" style={{ color: "var(--ink-soft)" }}>{u.regNumber}</td>
+                          <td className="font-mono-tech text-xs max-w-[160px] truncate" style={{ color: "var(--ink-muted)" }}>{u.email}</td>
+                          <td className="text-xs" style={{ color: "var(--ink-soft)" }}>{u.division}<br /><span style={{ color: "var(--ink-muted)", fontSize: "0.62rem" }}>{u.subTeam}</span></td>
                           <td>
                             <span className={u.accessRole === "ADMIN" ? "vd-badge vd-badge-orange" : "vd-badge vd-badge-gray"}>
                               {u.designation}
@@ -1097,9 +1097,9 @@ export default function AdminPortal() {
                           </td>
                           <td>
                             <div className="font-mono-tech text-xs">
-                              <span style={{ color: "#34d399" }}>{fmtAmount(u.paidTotal)}</span>
-                              <span style={{ color: "var(--gray-3)" }}> / </span>
-                              <span style={{ color: "var(--gray-1)" }}>{fmtAmount(u.totalFee)}</span>
+                              <span style={{ color: "#0f766e" }}>{fmtAmount(u.paidTotal)}</span>
+                              <span style={{ color: "var(--ink-mute-2)" }}> / </span>
+                              <span style={{ color: "var(--ink-soft)" }}>{fmtAmount(u.totalFee)}</span>
                             </div>
                             <div className="vd-progress-track mt-1.5" style={{ width: 56 }}>
                               <div className="vd-progress-fill" style={{ width: `${u.totalFee > 0 ? Math.min(100, (u.paidTotal / u.totalFee) * 100) : 0}%` }} />
@@ -1119,14 +1119,14 @@ export default function AdminPortal() {
                               <button
                                 onClick={() => editMemberId === u.id ? setEditMemberId(null) : startEditMember(u)}
                                 className="vd-btn vd-btn-xs"
-                                style={{ background: "rgba(255,79,0,0.1)", border: "1px solid rgba(255,79,0,0.3)", color: "#FF4F00" }}
+                                style={{ background: "var(--orange-soft)", border: "1px solid var(--orange-mid)", color: "#FF4F00" }}
                               >
                                 {editMemberId === u.id ? "Cancel" : "Edit"}
                               </button>
                               <button
                                 onClick={() => { setActiveTab("tasks"); setShowCreateTask(true); setTaskForm({ title: "", description: "", deadline: "", priority: "NORMAL", attachmentUrl: "", attachmentLabel: "" }); setTaskAssignees([u.id]); setTaskError(""); }}
                                 className="vd-btn vd-btn-xs flex items-center gap-1"
-                                style={{ background: "rgba(96,165,250,0.08)", border: "1px solid rgba(96,165,250,0.3)", color: "#60a5fa" }}
+                                style={{ background: "rgba(59,130,246,0.08)", border: "1px solid rgba(59,130,246,0.3)", color: "#1d4ed8" }}
                                 title={`Assign task to ${u.name}`}
                               >
                                 <ClipboardList className="w-3 h-3" />
@@ -1136,7 +1136,7 @@ export default function AdminPortal() {
                           </td>
                         </tr>
                         {editMemberId === u.id && (
-                          <tr key={`edit-${u.id}`} style={{ background: "rgba(255,79,0,0.04)" }}>
+                          <tr key={`edit-${u.id}`} style={{ background: "var(--bg-tint)" }}>
                             <td colSpan={10} className="p-4">
                               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                                 <input value={emForm.name} onChange={e => setEmForm(f => ({ ...f, name: e.target.value }))} placeholder="Name" className="vd-input" />
@@ -1147,7 +1147,7 @@ export default function AdminPortal() {
                                   <option value="Corporate">Corporate</option>
                                 </select>
                                 <select value={emForm.subTeam} onChange={e => setEmForm(f => ({ ...f, subTeam: e.target.value }))} className="vd-select">
-                                  {["Mechanical Engineering","Powertrain","Electronics & DAE","Vehicle Dynamics","Management","Marketing & Media"].map(s => (
+                                  {["Corporate","CAD & CAE","Powertrain","Vehicle Dynamics","Manufacturing","Brakes"].map(s => (
                                     <option key={s} value={s}>{s}</option>
                                   ))}
                                 </select>
@@ -1197,8 +1197,8 @@ export default function AdminPortal() {
                     onClick={() => setPayFilter(s)}
                     className="vd-btn vd-btn-xs transition-colors"
                     style={payFilter === s
-                      ? { background: "rgba(255,79,0,0.12)", border: "1px solid #FF4F00", color: "#FF4F00" }
-                      : { background: "transparent", border: "1px solid var(--gray-3)", color: "var(--gray-2)" }
+                      ? { background: "var(--orange-soft)", border: "1px solid #FF4F00", color: "#FF4F00" }
+                      : { background: "var(--surface)", border: "1px solid var(--line-strong)", color: "var(--ink-muted)" }
                     }
                   >
                     {s}
@@ -1220,50 +1220,50 @@ export default function AdminPortal() {
                     {(adminData?.payments ?? [])
                       .filter((p) => payFilter === "ALL" || p.status === payFilter)
                       .map((p) => (
-                        <tr key={p.id} style={p.status === "PENDING" ? { background: "rgba(234,179,8,0.03)" } : {}}>
+                        <tr key={p.id} style={p.status === "PENDING" ? { background: "rgba(234,179,8,0.06)" } : {}}>
                           <td>
-                            <div className="font-semibold text-white whitespace-nowrap">{p.user.name}</div>
-                            <div className="font-mono-tech text-[0.6rem]" style={{ color: "var(--gray-2)" }}>
+                            <div className="font-semibold whitespace-nowrap" style={{ color: "var(--ink)" }}>{p.user.name}</div>
+                            <div className="font-mono-tech text-[0.6rem]" style={{ color: "var(--ink-muted)" }}>
                               {p.user.regNumber} · {p.user.division}
                             </div>
                           </td>
                           <td className="font-display font-black italic whitespace-nowrap" style={{ color: "#FF4F00" }}>
                             {fmtAmount(p.amount)}
                           </td>
-                          <td className="font-mono-tech text-xs" style={{ color: "var(--gray-1)" }}>{p.utrNumber}</td>
+                          <td className="font-mono-tech text-xs" style={{ color: "var(--ink-soft)" }}>{p.utrNumber}</td>
                           <td>
                             {p.screenshot ? (
                               <button
                                 type="button"
                                 onClick={() => setPreviewPayment(p)}
                                 className="inline-flex items-center gap-1.5 vd-btn vd-btn-xs"
-                                style={{ background: "rgba(255,79,0,0.12)", border: "1px solid rgba(255,79,0,0.35)", color: "#FF4F00" }}
+                                style={{ background: "var(--orange-soft)", border: "1px solid var(--orange-mid)", color: "#FF4F00" }}
                               >
                                 <Eye className="w-3 h-3" /> View
                               </button>
                             ) : (
-                              <span className="font-mono-tech text-[0.6rem]" style={{ color: "var(--gray-2)" }}>—</span>
+                              <span className="font-mono-tech text-[0.6rem]" style={{ color: "var(--ink-muted)" }}>—</span>
                             )}
                           </td>
-                          <td className="text-xs max-w-[150px] truncate" style={{ color: "var(--gray-2)" }}>{p.notes || "—"}</td>
+                          <td className="text-xs max-w-[150px] truncate" style={{ color: "var(--ink-muted)" }}>{p.notes || "—"}</td>
                           <td>
                             <span className={STATUS_BADGE[p.status] ?? "vd-badge vd-badge-gray"}>{p.status}</span>
                           </td>
-                          <td className="font-mono-tech text-xs whitespace-nowrap" style={{ color: "var(--gray-2)" }}>{fmt(p.createdAt)}</td>
+                          <td className="font-mono-tech text-xs whitespace-nowrap" style={{ color: "var(--ink-muted)" }}>{fmt(p.createdAt)}</td>
                           <td>
                             {p.status === "PENDING" && (
                               <div className="flex gap-2">
                                 <button
                                   onClick={() => handlePaymentAction(p.id, "VERIFIED")}
                                   className="vd-btn vd-btn-xs whitespace-nowrap"
-                                  style={{ background: "rgba(16,185,129,0.12)", border: "1px solid rgba(16,185,129,0.3)", color: "#34d399" }}
+                                  style={{ background: "rgba(16,185,129,0.12)", border: "1px solid rgba(16,185,129,0.3)", color: "#0f766e" }}
                                 >
                                   Verify ✓
                                 </button>
                                 <button
                                   onClick={() => handlePaymentAction(p.id, "REJECTED")}
                                   className="vd-btn vd-btn-xs"
-                                  style={{ background: "rgba(239,68,68,0.12)", border: "1px solid rgba(239,68,68,0.3)", color: "#f87171" }}
+                                  style={{ background: "rgba(239,68,68,0.1)", border: "1px solid rgba(239,68,68,0.3)", color: "#b91c1c" }}
                                 >
                                   Reject ✗
                                 </button>
@@ -1300,10 +1300,10 @@ export default function AdminPortal() {
                 <div key={fc.division} className="vd-card p-6 space-y-4">
                   <div>
                     <div className="vd-eyebrow text-[0.55rem] mb-1">{fc.division} Division</div>
-                    <div className="font-display font-black italic text-3xl text-white">{fmtAmount(fc.tenureFee)}</div>
-                    <div className="text-xs mt-0.5" style={{ color: "var(--gray-2)" }}>per tenure</div>
+                    <div className="font-display font-black italic text-3xl" style={{ color: "var(--ink)" }}>{fmtAmount(fc.tenureFee)}</div>
+                    <div className="text-xs mt-0.5" style={{ color: "var(--ink-muted)" }}>per tenure</div>
                   </div>
-                  <p className="text-xs" style={{ color: "var(--gray-2)" }}>{fc.description}</p>
+                  <p className="text-xs" style={{ color: "var(--ink-muted)" }}>{fc.description}</p>
                   {editUpiDivision === fc.division ? (
                     <div className="space-y-2">
                       <input
@@ -1327,7 +1327,7 @@ export default function AdminPortal() {
                     </div>
                   ) : (
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono-tech text-[0.6rem]" style={{ color: "var(--gray-2)" }}>UPI: {fc.upiId}</span>
+                      <span className="font-mono-tech text-[0.6rem]" style={{ color: "var(--ink-muted)" }}>UPI: {fc.upiId}</span>
                       <button
                         onClick={() => { setEditUpiDivision(fc.division); setUpiEditVal(fc.upiId); }}
                         className="vd-btn vd-btn-ghost vd-btn-xs"
@@ -1407,7 +1407,7 @@ export default function AdminPortal() {
                   </select>
                   <input type="number" value={rtForm.amount} onChange={e => setRtForm(f => ({ ...f, amount: e.target.value }))} placeholder="Amount (₹) *" className="vd-input" />
                 </div>
-                {rtError && <p className="font-mono-tech text-[0.65rem]" style={{ color: "#f87171" }}>{rtError}</p>}
+                {rtError && <p className="font-mono-tech text-[0.65rem]" style={{ color: "#b91c1c" }}>{rtError}</p>}
                 <button
                   onClick={handleRaiseTicket}
                   disabled={rtSaving}
@@ -1432,31 +1432,32 @@ export default function AdminPortal() {
                     {(adminData?.tickets ?? []).map((t) => (
                       <Fragment key={t.id}>
                       <tr
-                        style={t.status === "PENDING" ? { background: "rgba(234,179,8,0.03)" } : {}}
+                        style={t.status === "PENDING" ? { background: "rgba(234,179,8,0.06)" } : {}}
                       >
                         <td>
                           <button
                             onClick={() => setExpandedTicketId(expandedTicketId === t.id ? null : t.id)}
-                            className="text-left font-semibold text-white hover:text-[#FF4F00] transition-colors"
+                            className="text-left font-semibold hover:text-[#FF4F00] transition-colors cursor-pointer"
+                            style={{ color: "var(--ink)" }}
                             title="Click to expand details"
                           >
                             {t.title}
-                            <span className="ml-1.5 font-mono-tech text-[0.5rem] opacity-40">
+                            <span className="ml-1.5 font-mono-tech text-[0.55rem]" style={{ color: "var(--ink-muted)" }}>
                               {expandedTicketId === t.id ? "▲" : "▼"}
                             </span>
                           </button>
                         </td>
                         <td>
-                          <div className="font-semibold text-white text-xs whitespace-nowrap">{t.requestedBy.name}</div>
-                          <div className="font-mono-tech text-[0.55rem]" style={{ color: "var(--gray-2)" }}>{t.requestedBy.regNumber}</div>
+                          <div className="font-semibold text-xs whitespace-nowrap" style={{ color: "var(--ink)" }}>{t.requestedBy.name}</div>
+                          <div className="font-mono-tech text-[0.55rem]" style={{ color: "var(--ink-muted)" }}>{t.requestedBy.regNumber}</div>
                         </td>
-                        <td className="font-mono-tech text-xs" style={{ color: "var(--gray-1)" }}>{t.division}</td>
+                        <td className="font-mono-tech text-xs" style={{ color: "var(--ink-soft)" }}>{t.division}</td>
                         <td className="font-display font-black italic whitespace-nowrap" style={{ color: "#FF4F00" }}>
                           {fmtAmount(t.amount)}
                         </td>
                         <td className="text-xs max-w-[200px]">
-                          <div className="truncate" style={{ color: "var(--gray-1)" }}>{t.whatNeeded}</div>
-                          <div className="truncate" style={{ color: "var(--gray-2)" }}>{t.whyNeeded}</div>
+                          <div className="truncate" style={{ color: "var(--ink-soft)" }}>{t.whatNeeded}</div>
+                          <div className="truncate" style={{ color: "var(--ink-muted)" }}>{t.whyNeeded}</div>
                         </td>
                         <td>
                           <span className={STATUS_BADGE[t.status] ?? "vd-badge vd-badge-gray"}>{t.status}</span>
@@ -1467,14 +1468,14 @@ export default function AdminPortal() {
                               <button
                                 onClick={() => handleTicketAction(t.id, "APPROVED")}
                                 className="vd-btn vd-btn-xs whitespace-nowrap"
-                                style={{ background: "rgba(59,130,246,0.12)", border: "1px solid rgba(59,130,246,0.3)", color: "#60a5fa" }}
+                                style={{ background: "rgba(59,130,246,0.1)", border: "1px solid rgba(59,130,246,0.3)", color: "#1d4ed8" }}
                               >
                                 Approve
                               </button>
                               <button
                                 onClick={() => handleTicketAction(t.id, "REJECTED")}
                                 className="vd-btn vd-btn-xs"
-                                style={{ background: "rgba(239,68,68,0.12)", border: "1px solid rgba(239,68,68,0.3)", color: "#f87171" }}
+                                style={{ background: "rgba(239,68,68,0.1)", border: "1px solid rgba(239,68,68,0.3)", color: "#b91c1c" }}
                               >
                                 Reject
                               </button>
@@ -1484,7 +1485,7 @@ export default function AdminPortal() {
                             <button
                               onClick={() => handleTicketAction(t.id, "DISBURSED")}
                               className="vd-btn vd-btn-xs whitespace-nowrap"
-                              style={{ background: "rgba(168,85,247,0.12)", border: "1px solid rgba(168,85,247,0.3)", color: "#c084fc" }}
+                              style={{ background: "rgba(168,85,247,0.1)", border: "1px solid rgba(168,85,247,0.3)", color: "#7e22ce" }}
                             >
                               Mark Disbursed
                             </button>
@@ -1496,7 +1497,7 @@ export default function AdminPortal() {
                                 setLpForm({ vehicleId: t.vehicleId ?? "", partName: t.title, category: t.division, quantity: "1", cost: String(t.amount), vendor: "" });
                               }}
                               className="vd-btn vd-btn-xs whitespace-nowrap"
-                              style={{ background: "rgba(99,102,241,0.12)", border: "1px solid rgba(99,102,241,0.3)", color: "#a5b4fc" }}
+                              style={{ background: "rgba(79,70,229,0.1)", border: "1px solid rgba(79,70,229,0.3)", color: "#4338ca" }}
                             >
                               → Log Part
                             </button>
@@ -1504,18 +1505,18 @@ export default function AdminPortal() {
                         </td>
                       </tr>
                       {expandedTicketId === t.id && (
-                        <tr style={{ background: "rgba(255,79,0,0.025)" }}>
-                          <td colSpan={7} className="px-6 pb-5 pt-1">
-                            <div className="space-y-3 pl-3" style={{ borderLeft: "2px solid rgba(255,79,0,0.3)" }}>
+                        <tr style={{ background: "var(--bg-tint)" }}>
+                          <td colSpan={7} className="px-6 pb-5 pt-2">
+                            <div className="space-y-3 pl-3" style={{ borderLeft: "2px solid var(--orange-mid)" }}>
                               <div>
-                                <div className="font-mono-tech text-[0.5rem] uppercase tracking-widest mb-1" style={{ color: "var(--gray-2)" }}>What is Needed</div>
-                                <div className="text-sm leading-relaxed" style={{ color: "rgba(255,255,255,0.8)" }}>{t.whatNeeded}</div>
+                                <div className="font-mono-tech text-[0.55rem] uppercase tracking-widest mb-1" style={{ color: "var(--ink-muted)" }}>What is Needed</div>
+                                <div className="text-sm leading-relaxed" style={{ color: "var(--ink-soft)" }}>{t.whatNeeded}</div>
                               </div>
                               <div>
-                                <div className="font-mono-tech text-[0.5rem] uppercase tracking-widest mb-1" style={{ color: "var(--gray-2)" }}>Why is it Needed</div>
-                                <div className="text-sm leading-relaxed" style={{ color: "rgba(255,255,255,0.6)" }}>{t.whyNeeded}</div>
+                                <div className="font-mono-tech text-[0.55rem] uppercase tracking-widest mb-1" style={{ color: "var(--ink-muted)" }}>Why is it Needed</div>
+                                <div className="text-sm leading-relaxed" style={{ color: "var(--ink-muted)" }}>{t.whyNeeded}</div>
                               </div>
-                              <div className="font-mono-tech text-[0.55rem]" style={{ color: "var(--gray-2)" }}>
+                              <div className="font-mono-tech text-[0.58rem]" style={{ color: "var(--ink-muted)" }}>
                                 Raised by {t.requestedBy.name} · {fmt(t.createdAt)}
                               </div>
                             </div>
@@ -1523,7 +1524,7 @@ export default function AdminPortal() {
                         </tr>
                       )}
                       {linkTicketId === t.id && (
-                        <tr key={`link-${t.id}`} style={{ background: "rgba(99,102,241,0.04)" }}>
+                        <tr key={`link-${t.id}`} style={{ background: "var(--bg-tint)" }}>
                           <td colSpan={7} className="p-4">
                             <div className="vd-eyebrow text-[0.5rem] mb-3">Log disbursed ticket as a vehicle part purchase</div>
                             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -1593,7 +1594,7 @@ export default function AdminPortal() {
                     <option value="RETIRED">Retired</option>
                   </select>
                 </div>
-                {cvError && <p className="font-mono-tech text-[0.65rem]" style={{ color: "#f87171" }}>{cvError}</p>}
+                {cvError && <p className="font-mono-tech text-[0.65rem]" style={{ color: "#b91c1c" }}>{cvError}</p>}
                 <button
                   onClick={handleCreateVehicle}
                   disabled={cvSaving || !cvForm.code || !cvForm.name}
@@ -1606,21 +1607,21 @@ export default function AdminPortal() {
 
             {(adminData?.vehicles ?? []).map((v) => (
               <div key={v.id} className="vd-card overflow-hidden">
-                <div className="p-5 flex items-center justify-between gap-4" style={{ borderBottom: "1px solid var(--border-dim)" }}>
+                <div className="p-5 flex items-center justify-between gap-4" style={{ borderBottom: "1px solid var(--line)" }}>
                   <div className="flex items-center gap-3">
                     <Car className="w-5 h-5" style={{ color: "#FF4F00" }} />
                     <div>
-                      <div className="font-display font-black italic text-xl text-white">{v.code}</div>
-                      <div className="text-sm" style={{ color: "var(--gray-1)" }}>{v.name}</div>
+                      <div className="font-display font-black italic text-xl" style={{ color: "var(--ink)" }}>{v.code}</div>
+                      <div className="text-sm" style={{ color: "var(--ink-soft)" }}>{v.name}</div>
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
                     <span className={STATUS_BADGE[v.status] ?? "vd-badge vd-badge-gray"}>{v.status.replace("_", " ")}</span>
-                    <span className="font-mono-tech text-[0.6rem]" style={{ color: "var(--gray-2)" }}>{v.season}</span>
+                    <span className="font-mono-tech text-[0.6rem]" style={{ color: "var(--ink-muted)" }}>{v.season}</span>
                     <button
                       onClick={() => setAddPartVehicleId(addPartVehicleId === v.id ? null : v.id)}
                       className="vd-btn vd-btn-xs flex items-center gap-1.5"
-                      style={{ background: "rgba(255,79,0,0.1)", border: "1px solid rgba(255,79,0,0.3)", color: "#FF4F00" }}
+                      style={{ background: "var(--orange-soft)", border: "1px solid var(--orange-mid)", color: "#FF4F00" }}
                     >
                       <Plus className="w-3 h-3" />
                       Add Part
@@ -1629,7 +1630,7 @@ export default function AdminPortal() {
                 </div>
 
                 {addPartVehicleId === v.id && (
-                  <div className="p-5 space-y-3" style={{ background: "rgba(0,0,0,0.3)", borderBottom: "1px solid var(--border-dim)" }}>
+                  <div className="p-5 space-y-3" style={{ background: "var(--bg-tint)", borderBottom: "1px solid var(--line)" }}>
                     <div className="vd-eyebrow text-[0.55rem]">Log New Part Purchase</div>
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                       <input value={partName} onChange={(e) => setPartName(e.target.value)} placeholder="Part Name" className="vd-input" />
@@ -1666,28 +1667,28 @@ export default function AdminPortal() {
                     <tbody>
                       {v.parts.length === 0 ? (
                         <tr>
-                          <td colSpan={6} className="text-center font-mono-tech text-xs uppercase py-6" style={{ color: "var(--gray-2)" }}>
+                          <td colSpan={6} className="text-center font-mono-tech text-xs uppercase py-6" style={{ color: "var(--ink-muted)" }}>
                             No parts logged yet
                           </td>
                         </tr>
                       ) : (
                         v.parts.map((p) => (
                           <tr key={p.id}>
-                            <td className="text-white">{p.partName}</td>
-                            <td className="font-mono-tech text-xs" style={{ color: "var(--gray-1)" }}>{p.category}</td>
-                            <td className="font-mono-tech text-xs" style={{ color: "var(--gray-1)" }}>{p.quantity}</td>
-                            <td className="font-mono-tech text-xs" style={{ color: "#FF4F00" }}>{fmtAmount(p.cost)}</td>
-                            <td className="text-xs" style={{ color: "var(--gray-2)" }}>{p.vendor || "—"}</td>
-                            <td className="font-mono-tech text-xs" style={{ color: "var(--gray-2)" }}>{fmt(p.purchasedAt)}</td>
+                            <td className="font-medium" style={{ color: "var(--ink)" }}>{p.partName}</td>
+                            <td className="font-mono-tech text-xs" style={{ color: "var(--ink-soft)" }}>{p.category}</td>
+                            <td className="font-mono-tech text-xs" style={{ color: "var(--ink-soft)" }}>{p.quantity}</td>
+                            <td className="font-mono-tech text-xs font-semibold" style={{ color: "#FF4F00" }}>{fmtAmount(p.cost)}</td>
+                            <td className="text-xs" style={{ color: "var(--ink-muted)" }}>{p.vendor || "—"}</td>
+                            <td className="font-mono-tech text-xs" style={{ color: "var(--ink-muted)" }}>{fmt(p.purchasedAt)}</td>
                           </tr>
                         ))
                       )}
                     </tbody>
                   </table>
                 </div>
-                <div className="px-4 py-2.5 flex justify-end font-mono-tech text-xs" style={{ borderTop: "1px solid var(--border-dim)", color: "var(--gray-1)" }}>
+                <div className="px-4 py-2.5 flex justify-end font-mono-tech text-xs" style={{ borderTop: "1px solid var(--line)", color: "var(--ink-soft)" }}>
                   Total parts cost:&nbsp;
-                  <span style={{ color: "#FF4F00" }}>{fmtAmount(v.parts.reduce((s, p) => s + p.cost, 0))}</span>
+                  <span className="font-bold" style={{ color: "#FF4F00" }}>{fmtAmount(v.parts.reduce((s, p) => s + p.cost, 0))}</span>
                 </div>
               </div>
             ))}
@@ -1709,8 +1710,8 @@ export default function AdminPortal() {
                     onClick={() => setAppFilter(s)}
                     className="vd-btn vd-btn-xs"
                     style={appFilter === s
-                      ? { background: "rgba(255,79,0,0.12)", border: "1px solid #FF4F00", color: "#FF4F00" }
-                      : { background: "transparent", border: "1px solid var(--gray-3)", color: "var(--gray-2)" }
+                      ? { background: "var(--orange-soft)", border: "1px solid #FF4F00", color: "#FF4F00" }
+                      : { background: "var(--surface)", border: "1px solid var(--line-strong)", color: "var(--ink-muted)" }
                     }
                   >
                     {s}
@@ -1726,17 +1727,17 @@ export default function AdminPortal() {
                     <div className="flex flex-wrap items-start justify-between gap-4">
                       <div>
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-semibold text-white">{a.fullName}</span>
-                          <span className="font-mono-tech text-xs" style={{ color: "var(--gray-1)" }}>{a.regNumber}</span>
+                          <span className="font-semibold" style={{ color: "var(--ink)" }}>{a.fullName}</span>
+                          <span className="font-mono-tech text-xs" style={{ color: "var(--ink-soft)" }}>{a.regNumber}</span>
                           <span className={STATUS_BADGE[a.status] ?? "vd-badge vd-badge-gray"}>{a.status}</span>
                         </div>
-                        <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1 font-mono-tech text-[0.6rem]" style={{ color: "var(--gray-2)" }}>
+                        <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1 font-mono-tech text-[0.6rem]" style={{ color: "var(--ink-muted)" }}>
                           <span>{a.email}</span>
                           <span>{a.phone}</span>
                           <span>{a.yearOfStudy}</span>
-                          <span style={{ color: "#FF4F00" }}>{a.division} / {a.subTeam}</span>
+                          <span className="font-semibold" style={{ color: "#FF4F00" }}>{a.division} / {a.subTeam}</span>
                         </div>
-                        <p className="text-xs mt-2 max-w-xl" style={{ color: "var(--gray-1)" }}>{a.motivation}</p>
+                        <p className="text-xs mt-2 max-w-xl" style={{ color: "var(--ink-soft)" }}>{a.motivation}</p>
                       </div>
                       <div className="flex flex-col gap-1.5 shrink-0">
                         {(["APPLIED", "SHORTLISTED", "SELECTED", "REJECTED"] as const).map((ns) =>
@@ -1754,9 +1755,9 @@ export default function AdminPortal() {
                       </div>
                     </div>
                     <div className="mt-2 flex flex-wrap items-center gap-3">
-                      <span className="font-mono-tech text-[0.6rem]" style={{ color: "var(--gray-2)" }}>{fmt(a.createdAt)}</span>
+                      <span className="font-mono-tech text-[0.6rem]" style={{ color: "var(--ink-muted)" }}>{fmt(a.createdAt)}</span>
                       {a.emailLog && (
-                        <span className="font-mono-tech text-[0.55rem] truncate max-w-xs" style={{ color: a.emailLog.includes("not sent") || a.emailLog.includes("failed") ? "#f87171" : "#34d399" }}>
+                        <span className="font-mono-tech text-[0.55rem] truncate max-w-xs" style={{ color: a.emailLog.includes("not sent") || a.emailLog.includes("failed") ? "#b91c1c" : "#0f766e" }}>
                           ✉ {a.emailLog}
                         </span>
                       )}
@@ -1777,11 +1778,11 @@ export default function AdminPortal() {
                 <h2 className="vd-heading text-2xl">Task Assignments</h2>
               </div>
               <div className="flex items-center gap-2 flex-wrap">
-                <div className="flex" style={{ border: "1px solid var(--border-dim)", borderRadius: 6, overflow: "hidden" }}>
+                <div className="flex" style={{ border: "1px solid var(--line-strong)", borderRadius: 8, overflow: "hidden", background: "var(--surface)" }}>
                   {(["ALL", "PENDING", "OVERDUE", "DONE"] as const).map(f => (
                     <button key={f} onClick={() => setTaskFilter(f)}
-                      className="px-3 py-1.5 font-mono-tech text-[0.55rem] uppercase tracking-wider transition-colors"
-                      style={{ background: taskFilter === f ? "#FF4F00" : "transparent", color: taskFilter === f ? "#000" : "var(--gray-2)" }}>
+                      className="px-3 py-1.5 font-mono-tech text-[0.55rem] font-semibold uppercase tracking-wider transition-colors cursor-pointer"
+                      style={{ background: taskFilter === f ? "#FF4F00" : "transparent", color: taskFilter === f ? "#fff" : "var(--ink-muted)" }}>
                       {f}
                     </button>
                   ))}
@@ -1828,7 +1829,7 @@ export default function AdminPortal() {
                     placeholder="Attachment Label (e.g. Brief Doc)" className="vd-input" />
                 </div>
                 <div>
-                  <div className="font-mono-tech text-[0.55rem] uppercase tracking-wider mb-2" style={{ color: "var(--gray-2)" }}>
+                  <div className="font-mono-tech text-[0.55rem] uppercase tracking-wider mb-2" style={{ color: "var(--ink-muted)" }}>
                     Assign To * — click names to toggle
                   </div>
                   <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto p-0.5">
@@ -1837,15 +1838,15 @@ export default function AdminPortal() {
                       return (
                         <button key={u.id} type="button"
                           onClick={() => setTaskAssignees(prev => sel ? prev.filter(id => id !== u.id) : [...prev, u.id])}
-                          className="font-mono-tech text-[0.55rem] uppercase tracking-wider px-2.5 py-1.5 transition-all"
-                          style={{ border: `1px solid ${sel ? "#FF4F00" : "var(--border-dim)"}`, background: sel ? "rgba(255,79,0,0.12)" : "transparent", color: sel ? "#FF4F00" : "var(--gray-2)", borderRadius: 4 }}>
-                          {u.name}<span style={{ opacity: 0.5 }}> · {u.division}</span>
+                          className="font-mono-tech text-[0.55rem] uppercase tracking-wider px-2.5 py-1.5 transition-all cursor-pointer"
+                          style={{ border: `1px solid ${sel ? "#FF4F00" : "var(--line-strong)"}`, background: sel ? "var(--orange-soft)" : "var(--surface)", color: sel ? "#FF4F00" : "var(--ink-muted)", borderRadius: 6 }}>
+                          {u.name}<span style={{ opacity: 0.65 }}> · {u.division}</span>
                         </button>
                       );
                     })}
                   </div>
                 </div>
-                {taskError && <p className="font-mono-tech text-[0.65rem]" style={{ color: "#f87171" }}>{taskError}</p>}
+                {taskError && <p className="font-mono-tech text-[0.65rem]" style={{ color: "#b91c1c" }}>{taskError}</p>}
                 <button onClick={handleCreateTask}
                   disabled={taskSaving || !taskForm.title.trim() || !taskForm.deadline || !taskAssignees.length}
                   className="vd-btn vd-btn-primary vd-btn-sm disabled:opacity-60">
@@ -1857,20 +1858,20 @@ export default function AdminPortal() {
             {/* Task List */}
             {tasks.length === 0 ? (
               <div className="vd-card p-12 flex flex-col items-center gap-3">
-                <ClipboardList className="w-10 h-10" style={{ color: "var(--gray-3)" }} />
-                <p className="font-mono-tech text-xs uppercase tracking-widest" style={{ color: "var(--gray-2)" }}>No tasks assigned yet</p>
-                <p className="font-mono-tech text-[0.55rem] uppercase tracking-wider text-center" style={{ color: "var(--gray-3)", maxWidth: 240 }}>
-                  Use "New Task" to assign work to team members with deadlines
+                <ClipboardList className="w-10 h-10" style={{ color: "var(--line-strong)" }} />
+                <p className="font-mono-tech text-xs uppercase tracking-widest" style={{ color: "var(--ink-muted)" }}>No tasks assigned yet</p>
+                <p className="font-mono-tech text-[0.55rem] uppercase tracking-wider text-center" style={{ color: "var(--ink-muted)", maxWidth: 240 }}>
+                  Use &quot;New Task&quot; to assign work to team members with deadlines
                 </p>
               </div>
             ) : (
               <div className="space-y-5">
                 {([
-                  { label: "Overdue",   color: "#f87171", filterKey: "OVERDUE" as const,
+                  { label: "Overdue",   color: "#b91c1c", filterKey: "OVERDUE" as const,
                     test: (t: Task) => t.assignments.some(a => a.status === "PENDING") && new Date(t.deadline) < new Date() },
                   { label: "Upcoming",  color: "#FF4F00", filterKey: "PENDING" as const,
                     test: (t: Task) => t.assignments.some(a => a.status === "PENDING") && new Date(t.deadline) >= new Date() },
-                  { label: "Completed", color: "#34d399", filterKey: "DONE" as const,
+                  { label: "Completed", color: "#0f766e", filterKey: "DONE" as const,
                     test: (t: Task) => t.assignments.every(a => a.status === "DONE") },
                 ]).map(({ label, color, filterKey, test }) => {
                   if (taskFilter !== "ALL" && taskFilter !== filterKey) return null;
@@ -1878,9 +1879,9 @@ export default function AdminPortal() {
                   if (!sectionTasks.length) return null;
                   return (
                     <div key={label} className="space-y-2">
-                      <div className="flex items-center gap-2 font-mono-tech text-[0.55rem] uppercase tracking-widest" style={{ color }}>
+                      <div className="flex items-center gap-2 font-mono-tech text-[0.55rem] font-bold uppercase tracking-widest" style={{ color }}>
                         <div style={{ width: 18, height: 1, background: color, opacity: 0.6 }} />
-                        {label} <span style={{ opacity: 0.5 }}>({sectionTasks.length})</span>
+                        {label} <span style={{ opacity: 0.65 }}>({sectionTasks.length})</span>
                       </div>
                       {sectionTasks.map(t => {
                         const dl = new Date(t.deadline);
@@ -1889,13 +1890,13 @@ export default function AdminPortal() {
                         const isOver = msLeft < 0;
                         type PColor = { border: string; text: string; bg: string };
                         const prioMap: Record<string, PColor> = {
-                          LOW:    { border: "rgba(255,255,255,0.15)", text: "rgba(255,255,255,0.4)",  bg: "rgba(255,255,255,0.03)" },
-                          NORMAL: { border: "rgba(96,165,250,0.5)",   text: "#60a5fa",               bg: "rgba(96,165,250,0.08)"  },
-                          HIGH:   { border: "rgba(251,146,60,0.5)",   text: "#fb923c",               bg: "rgba(251,146,60,0.08)"  },
-                          URGENT: { border: "rgba(248,113,113,0.5)",  text: "#f87171",               bg: "rgba(248,113,113,0.08)" },
+                          LOW:    { border: "rgba(10,10,10,0.18)",  text: "var(--ink-muted)", bg: "var(--bg-tint)" },
+                          NORMAL: { border: "rgba(37,99,235,0.35)", text: "#1d4ed8",          bg: "rgba(59,130,246,0.08)"  },
+                          HIGH:   { border: "rgba(255,79,0,0.4)",   text: "#c2410c",          bg: "rgba(255,79,0,0.08)"  },
+                          URGENT: { border: "rgba(220,38,38,0.4)",  text: "#b91c1c",          bg: "rgba(239,68,68,0.08)" },
                         };
                         const pc = prioMap[t.priority] ?? prioMap.LOW;
-                        const dColor = isOver ? "#f87171" : daysLeft <= 1 ? "#fb923c" : daysLeft <= 3 ? "#fbbf24" : "var(--gray-2)";
+                        const dColor = isOver ? "#b91c1c" : daysLeft <= 1 ? "#c2410c" : daysLeft <= 3 ? "#92540c" : "var(--ink-muted)";
                         const dLabel = isOver ? `${Math.abs(daysLeft)}d overdue` : daysLeft === 0 ? "Due today" : `in ${daysLeft}d`;
                         const atts = t.attachments
                           ? (JSON.parse(t.attachments) as { type: string; name: string; url?: string }[])
@@ -1906,24 +1907,24 @@ export default function AdminPortal() {
                               <div className="flex items-start justify-between gap-3">
                                 <div className="flex-1 min-w-0">
                                   <div className="flex flex-wrap items-center gap-2 mb-1">
-                                    <span className="font-semibold text-sm text-white">{t.title}</span>
-                                    <span className="font-mono-tech text-[0.5rem] uppercase tracking-wider px-1.5 py-0.5"
-                                      style={{ border: `1px solid ${pc.border}`, color: pc.text, background: pc.bg, borderRadius: 3 }}>
+                                    <span className="font-semibold text-sm" style={{ color: "var(--ink)" }}>{t.title}</span>
+                                    <span className="font-mono-tech text-[0.5rem] font-bold uppercase tracking-wider px-1.5 py-0.5"
+                                      style={{ border: `1px solid ${pc.border}`, color: pc.text, background: pc.bg, borderRadius: 4 }}>
                                       {t.priority}
                                     </span>
-                                    <span className="font-mono-tech text-[0.5rem] uppercase tracking-wider" style={{ color: dColor }}>
+                                    <span className="font-mono-tech text-[0.5rem] font-semibold uppercase tracking-wider" style={{ color: dColor }}>
                                       ⏱ {dLabel}
                                     </span>
                                   </div>
                                   {t.description && (
-                                    <p className="text-xs mb-2 leading-relaxed" style={{ color: "var(--gray-1)" }}>{t.description}</p>
+                                    <p className="text-xs mb-2 leading-relaxed" style={{ color: "var(--ink-muted)" }}>{t.description}</p>
                                   )}
-                                  <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 font-mono-tech text-[0.55rem]" style={{ color: "var(--gray-2)" }}>
+                                  <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 font-mono-tech text-[0.58rem]" style={{ color: "var(--ink-muted)" }}>
                                     <span>By {t.creator.name} · {t.creator.designation}</span>
                                     <span>Due {dl.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}</span>
                                     {atts.map((att, ai) => (
                                       <a key={ai} href={att.url} target="_blank" rel="noopener noreferrer"
-                                        className="inline-flex items-center gap-1 hover:text-white transition-colors"
+                                        className="inline-flex items-center gap-1 hover:underline"
                                         style={{ color: "#FF4F00" }}>
                                         <Link2 className="w-3 h-3" />{att.name}
                                       </a>
@@ -1931,10 +1932,10 @@ export default function AdminPortal() {
                                   </div>
                                 </div>
                                 <button onClick={() => handleDeleteTask(t.id)} title="Delete task"
-                                  className="shrink-0 p-1.5 transition-colors"
-                                  style={{ color: "var(--gray-3)", border: "1px solid var(--border-dim)" }}
-                                  onMouseEnter={e => { e.currentTarget.style.color = "#f87171"; e.currentTarget.style.borderColor = "rgba(248,113,113,0.4)"; }}
-                                  onMouseLeave={e => { e.currentTarget.style.color = "var(--gray-3)"; e.currentTarget.style.borderColor = "var(--border-dim)"; }}>
+                                  className="shrink-0 p-1.5 rounded-lg transition-colors cursor-pointer"
+                                  style={{ color: "var(--ink-muted)", border: "1px solid var(--line)" }}
+                                  onMouseEnter={e => { e.currentTarget.style.color = "#b91c1c"; e.currentTarget.style.borderColor = "rgba(220,38,38,0.4)"; }}
+                                  onMouseLeave={e => { e.currentTarget.style.color = "var(--ink-muted)"; e.currentTarget.style.borderColor = "var(--line)"; }}>
                                   <Trash2 className="w-3.5 h-3.5" />
                                 </button>
                               </div>
@@ -1950,20 +1951,20 @@ export default function AdminPortal() {
                                   return (
                                     <div key={a.id} className="inline-flex items-center gap-1.5 px-2 py-1"
                                       style={{
-                                        border: `1px solid ${done ? "rgba(52,211,153,0.3)" : wasLate ? "rgba(248,113,113,0.25)" : "var(--border-dim)"}`,
-                                        borderRadius: 4,
-                                        background: done ? "rgba(52,211,153,0.05)" : wasLate ? "rgba(248,113,113,0.04)" : "transparent",
+                                        border: `1px solid ${done ? "rgba(16,185,129,0.3)" : wasLate ? "rgba(220,38,38,0.3)" : "var(--line)"}`,
+                                        borderRadius: 6,
+                                        background: done ? "rgba(16,185,129,0.08)" : wasLate ? "rgba(239,68,68,0.06)" : "var(--bg-tint)",
                                       }}>
-                                      <span className="font-mono-tech text-[0.5rem] uppercase" style={{ color: done ? "#34d399" : wasLate ? "#f87171" : "var(--gray-1)" }}>
+                                      <span className="font-mono-tech text-[0.55rem] uppercase font-semibold" style={{ color: done ? "#0f766e" : wasLate ? "#b91c1c" : "var(--ink-soft)" }}>
                                         {done ? "✓" : "⏳"} {a.assignee.name}
                                       </span>
                                       {done && ca && (
-                                        <span className="font-mono-tech text-[0.45rem]" style={{ color: wasLate ? "#fb923c" : "#34d399" }}>
+                                        <span className="font-mono-tech text-[0.5rem]" style={{ color: wasLate ? "#c2410c" : "#0f766e" }}>
                                           {Math.abs(lateDays) === 0 ? "on time" : lateDays > 0 ? `+${lateDays}d late` : `${Math.abs(lateDays)}d early`}
                                         </span>
                                       )}
                                       {!done && wasLate && (
-                                        <span className="font-mono-tech text-[0.45rem]" style={{ color: "#f87171" }}>{lateDays}d late</span>
+                                        <span className="font-mono-tech text-[0.5rem]" style={{ color: "#b91c1c" }}>{lateDays}d late</span>
                                       )}
                                     </div>
                                   );

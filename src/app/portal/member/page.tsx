@@ -74,6 +74,7 @@ export default function MemberPortal() {
   const [activePanel, setActivePanel] = useState<"overview"|"payments"|"attendance"|"tasks"|"tickets">("overview");
 
   const [myAssignments, setMyAssignments] = useState<MemberTaskItem[]>([]);
+  const [nowMs, setNowMs] = useState<number>(0);
   const [markingId, setMarkingId] = useState<string | null>(null);
   const [dismissBanner, setDismissBanner] = useState(false);
 
@@ -103,6 +104,7 @@ export default function MemberPortal() {
         if (!memberRes.ok) { router.push("/login"); return; }
         setData(await memberRes.json());
         if (tasksRes.ok) { const tj = await tasksRes.json(); setMyAssignments(tj.assignments ?? []); }
+        setNowMs(Date.now());
       } finally { setLoading(false); }
     })();
   }, [router]);
@@ -173,10 +175,15 @@ export default function MemberPortal() {
   };
 
   if (loading) return (
-    <div className="min-h-screen bg-black flex items-center justify-center">
+    <div
+      className="min-h-screen flex items-center justify-center"
+      style={{ background: "var(--bg)", color: "var(--ink)" }}
+    >
       <div className="text-center space-y-3">
         <div className="vd-spinner mx-auto" style={{ width: 28, height: 28 }} />
-        <p className="font-mono-tech text-xs uppercase tracking-widest" style={{ color: "rgba(255,255,255,0.3)" }}>Loading portal…</p>
+        <p className="font-mono-tech text-xs uppercase tracking-widest" style={{ color: "var(--ink-muted)" }}>
+          Loading portal…
+        </p>
       </div>
     </div>
   );
@@ -186,14 +193,17 @@ export default function MemberPortal() {
   const feeProgress = finance.tenureFee > 0 ? (finance.paidTotal / finance.tenureFee) * 100 : 0;
   const pendingPayCount = finance.payments.filter(p => p.status === "PENDING").length;
   const pendingTicketCount = tickets.filter(t => t.status === "PENDING").length;
-  const overdueTaskCount = myAssignments.filter(a => a.status === "PENDING" && new Date(a.task.deadline) < new Date()).length;
-  const urgentAssignments = myAssignments.filter(a => {
+  const overdueTaskCount = nowMs ? myAssignments.filter(a => a.status === "PENDING" && new Date(a.task.deadline).getTime() < nowMs).length : 0;
+  const urgentAssignments = nowMs ? myAssignments.filter(a => {
     if (a.status === "DONE") return false;
-    return (new Date(a.task.deadline).getTime() - Date.now()) <= 48 * 3600000;
-  });
+    return (new Date(a.task.deadline).getTime() - nowMs) <= 48 * 3600000;
+  }) : [];
 
   return (
-    <div className="min-h-screen bg-black text-white flex flex-col">
+    <div
+      className="min-h-screen flex flex-col"
+      style={{ background: "var(--bg)", color: "var(--ink)" }}
+    >
 
       {/* ── Portal Header ──────────────────────────────────────────────── */}
       <header className="vd-portal-header px-5 h-14 flex items-center justify-between gap-4">
@@ -203,13 +213,17 @@ export default function MemberPortal() {
             <Image src="/newlogo.png" alt="VD" fill className="object-contain" />
           </div>
           <div>
-            <div className="font-mono-tech text-[0.55rem] uppercase tracking-widest" style={{ color: "#FF4F00" }}>Member Portal</div>
-            <div className="font-display font-black text-sm leading-tight">{profile.name}</div>
+            <div className="font-mono-tech text-[0.55rem] font-bold uppercase tracking-widest" style={{ color: "#FF4F00" }}>
+              Member Portal
+            </div>
+            <div className="font-display font-black text-sm leading-tight" style={{ color: "var(--ink)" }}>
+              {profile.name}
+            </div>
           </div>
           {/* Orange accent stripe */}
-          <div className="hidden sm:block h-5 w-px mx-1" style={{ background: "rgba(255,79,0,0.3)" }} />
-          <div className="hidden sm:flex items-center gap-2 font-mono-tech text-[0.6rem]" style={{ color: "rgba(255,255,255,0.4)" }}>
-            <span style={{ color: "#FF4F00" }}>{profile.regNumber}</span>
+          <div className="hidden sm:block h-5 w-px mx-1" style={{ background: "var(--line-strong)" }} />
+          <div className="hidden sm:flex items-center gap-2 font-mono-tech text-[0.6rem]" style={{ color: "var(--ink-muted)" }}>
+            <span className="font-semibold" style={{ color: "#FF4F00" }}>{profile.regNumber}</span>
             <span>·</span>
             <span>{profile.division}</span>
           </div>
@@ -242,8 +256,8 @@ export default function MemberPortal() {
               <Icon className="w-3 h-3" />
               {label}
               {badge > 0 && (
-                <span className="ml-0.5 inline-flex items-center justify-center w-4 h-4 rounded-sm text-[0.5rem] font-black"
-                  style={{ background: "#FF4F00", color: "#000" }}>
+                <span className="ml-0.5 inline-flex items-center justify-center w-4 h-4 rounded-sm text-[0.55rem] font-black"
+                  style={{ background: "#FF4F00", color: "#fff" }}>
                   {badge}
                 </span>
               )}
@@ -255,10 +269,10 @@ export default function MemberPortal() {
       {/* ── Deadline Warning Banner ────────────────────────────────────── */}
       {!dismissBanner && urgentAssignments.length > 0 && (
         <div className="mx-5 mt-3 flex items-center justify-between gap-3 px-4 py-2.5"
-          style={{ background: "rgba(248,113,113,0.08)", border: "1px solid rgba(248,113,113,0.3)", borderRadius: 6 }}>
+          style={{ background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.28)", borderRadius: 10 }}>
           <div className="flex items-center gap-2 min-w-0">
-            <Clock className="w-3.5 h-3.5 shrink-0" style={{ color: "#f87171" }} />
-            <span className="font-mono-tech text-[0.6rem] uppercase tracking-wider truncate" style={{ color: "#f87171" }}>
+            <Clock className="w-3.5 h-3.5 shrink-0" style={{ color: "#b91c1c" }} />
+            <span className="font-mono-tech text-[0.6rem] font-semibold uppercase tracking-wider truncate" style={{ color: "#b91c1c" }}>
               {overdueTaskCount > 0 ? `${overdueTaskCount} task${overdueTaskCount > 1 ? "s" : ""} overdue` : ""}
               {overdueTaskCount > 0 && urgentAssignments.length > overdueTaskCount ? " · " : ""}
               {urgentAssignments.length - overdueTaskCount > 0
@@ -268,11 +282,11 @@ export default function MemberPortal() {
           </div>
           <div className="flex items-center gap-3 shrink-0">
             <button onClick={() => setActivePanel("tasks")}
-              className="font-mono-tech text-[0.55rem] uppercase tracking-wider hover:text-white transition-colors whitespace-nowrap"
-              style={{ color: "#f87171" }}>
+              className="font-mono-tech text-[0.55rem] font-bold uppercase tracking-wider hover:opacity-75 transition-opacity whitespace-nowrap"
+              style={{ color: "#b91c1c" }}>
               View Tasks →
             </button>
-            <button onClick={() => setDismissBanner(true)} style={{ color: "rgba(255,255,255,0.3)" }}>
+            <button onClick={() => setDismissBanner(true)} style={{ color: "var(--ink-muted)" }}>
               <X className="w-3 h-3" />
             </button>
           </div>
@@ -290,10 +304,12 @@ export default function MemberPortal() {
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <div className="vd-eyebrow text-[0.55rem] mb-2">Member Profile</div>
-                  <h2 className="font-display font-black text-2xl uppercase">{profile.name}</h2>
+                  <h2 className="font-display font-black text-2xl uppercase" style={{ color: "var(--ink)" }}>
+                    {profile.name}
+                  </h2>
                   <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2">
-                    <span className="font-mono-tech text-xs" style={{ color: "rgba(255,255,255,0.4)" }}>{profile.regNumber}</span>
-                    <span className="font-mono-tech text-xs" style={{ color: "rgba(255,255,255,0.4)" }}>{profile.email}</span>
+                    <span className="font-mono-tech text-xs" style={{ color: "var(--ink-muted)" }}>{profile.regNumber}</span>
+                    <span className="font-mono-tech text-xs" style={{ color: "var(--ink-muted)" }}>{profile.email}</span>
                   </div>
                 </div>
                 <div className={`inline-flex items-center gap-1.5 px-3 py-1.5 font-mono-tech text-[0.6rem] uppercase tracking-wider ${
@@ -310,9 +326,9 @@ export default function MemberPortal() {
                   { l: "Sub-Team", v: profile.subTeam     },
                   { l: "Tenure",   v: profile.tenure      },
                 ].map(({ l, v }) => (
-                  <div key={l} className="vd-inset p-3">
-                    <div className="vd-eyebrow text-[0.5rem] mb-1">{l}</div>
-                    <div className="text-sm font-semibold text-white">{v}</div>
+                  <div key={l} className="vd-inset p-3.5">
+                    <div className="vd-eyebrow text-[0.52rem] mb-1">{l}</div>
+                    <div className="text-sm font-semibold" style={{ color: "var(--ink)" }}>{v}</div>
                   </div>
                 ))}
               </div>
@@ -325,17 +341,17 @@ export default function MemberPortal() {
                 <FeeDonutChart paid={finance.paidTotal} remaining={finance.remainingFee} size={160} />
                 <div className="flex flex-col gap-5 flex-1">
                   <div className="flex gap-6 justify-center sm:justify-start">
-                    <ProgressRing value={feeProgress} label="Paid" size={88} color="#34d399" />
+                    <ProgressRing value={feeProgress} label="Paid" size={88} color="#10b981" />
                     <ProgressRing value={attendance?.attendancePct14d ?? 0} label="Attendance" size={88} color="#FF4F00" />
                   </div>
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-3 gap-2.5">
                     {[
-                      { l: "Total Fee",  v: fmtAmount(finance.tenureFee),   color: "rgba(255,255,255,0.8)" },
-                      { l: "Paid",       v: fmtAmount(finance.paidTotal),   color: "#34d399" },
-                      { l: "Remaining",  v: fmtAmount(finance.remainingFee), color: finance.remainingFee > 0 ? "#FF4F00" : "#34d399" },
+                      { l: "Total Fee",  v: fmtAmount(finance.tenureFee),   color: "var(--ink)" },
+                      { l: "Paid",       v: fmtAmount(finance.paidTotal),   color: "#0f766e" },
+                      { l: "Remaining",  v: fmtAmount(finance.remainingFee), color: finance.remainingFee > 0 ? "#FF4F00" : "#0f766e" },
                     ].map(({ l, v, color }) => (
                       <div key={l} className="vd-inset p-3 text-center">
-                        <div className="font-mono-tech text-[0.5rem] uppercase tracking-wider mb-1" style={{ color: "rgba(255,255,255,0.3)" }}>{l}</div>
+                        <div className="font-mono-tech text-[0.55rem] uppercase tracking-wider mb-1" style={{ color: "var(--ink-muted)" }}>{l}</div>
                         <div className="font-display font-black text-base uppercase" style={{ color }}>{v}</div>
                       </div>
                     ))}
@@ -346,7 +362,7 @@ export default function MemberPortal() {
                       {fmtAmount(finance.pendingReviewTotal)} pending admin verification
                     </div>
                   )}
-                  <div className="flex items-center justify-between font-mono-tech text-[0.6rem]" style={{ color: "rgba(255,255,255,0.3)" }}>
+                  <div className="flex items-center justify-between font-mono-tech text-[0.62rem]" style={{ color: "var(--ink-muted)" }}>
                     <span>UPI: {finance.upiId}</span>
                   </div>
                 </div>
@@ -364,22 +380,22 @@ export default function MemberPortal() {
               <div className="flex items-center justify-between mb-5">
                 <div className="vd-eyebrow text-[0.55rem]">My Attendance — Rolling 14 Days</div>
                 <button onClick={() => setActivePanel("attendance")}
-                  className="font-mono-tech text-[0.6rem] uppercase tracking-widest flex items-center gap-1 transition-colors hover:text-white"
-                  style={{ color: "rgba(255,255,255,0.4)" }}>
+                  className="font-mono-tech text-[0.6rem] uppercase tracking-widest flex items-center gap-1 transition-colors hover:text-[#FF4F00] cursor-pointer"
+                  style={{ color: "var(--ink-muted)" }}>
                   Full Log <ArrowRight className="w-3 h-3" />
                 </button>
               </div>
               <div className="flex items-center gap-5 mb-5">
                 <div className="text-center shrink-0">
                   <div className="vd-stat-num text-4xl">{attendance?.presentDays14d ?? 0}</div>
-                  <div className="font-mono-tech text-[0.5rem] uppercase tracking-wider mt-1" style={{ color: "rgba(255,255,255,0.3)" }}>/ 14 days</div>
+                  <div className="font-mono-tech text-[0.55rem] uppercase tracking-wider mt-1" style={{ color: "var(--ink-muted)" }}>/ 14 days</div>
                 </div>
                 <div className="flex-1">
-                  <div className="font-mono-tech text-xs mb-1" style={{ color: "rgba(255,255,255,0.4)" }}>
+                  <div className="font-mono-tech text-xs mb-1" style={{ color: "var(--ink-soft)" }}>
                     {attendance?.attendancePct14d ?? 0}% present — last 2 weeks
                   </div>
                   {attendance?.lastPresentDate && (
-                    <div className="font-mono-tech text-[0.6rem]" style={{ color: "rgba(255,255,255,0.25)" }}>
+                    <div className="font-mono-tech text-[0.6rem]" style={{ color: "var(--ink-muted)" }}>
                       Last present: {fmt(attendance.lastPresentDate)}
                     </div>
                   )}
@@ -396,7 +412,7 @@ export default function MemberPortal() {
         {activePanel === "payments" && (
           <div className="space-y-5 pt-1">
             <div className="flex items-center justify-between">
-              <h2 className="font-display font-black text-xl uppercase">My Payments</h2>
+              <h2 className="font-display font-black text-xl uppercase" style={{ color: "var(--ink)" }}>My Payments</h2>
               <button onClick={() => setShowPayForm(!showPayForm)} className="vd-btn vd-btn-primary vd-btn-sm flex items-center gap-1.5">
                 <Plus className="w-3 h-3" /> New Payment
               </button>
@@ -406,19 +422,19 @@ export default function MemberPortal() {
               <div className="vd-card p-6 space-y-5">
                 <div className="flex items-center justify-between">
                   <div className="vd-eyebrow text-[0.55rem]">Submit Payment</div>
-                  <button onClick={() => setShowPayForm(false)} className="text-white/40 hover:text-white transition-colors"><X className="w-4 h-4" /></button>
+                  <button onClick={() => setShowPayForm(false)} className="transition-colors hover:text-[#0a0a0a] cursor-pointer" style={{ color: "var(--ink-muted)" }}><X className="w-4 h-4" /></button>
                 </div>
                 <div className="vd-inset p-4 flex flex-col sm:flex-row items-center gap-4">
                   {qrDataUrl && (
-                    <div className="shrink-0 bg-white p-2 rounded">
+                    <div className="shrink-0 bg-white p-2 rounded border" style={{ borderColor: "var(--line)" }}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={qrDataUrl} alt="Team UPI QR Code" className="w-28 h-28 object-contain" />
                     </div>
                   )}
                   <div className="font-mono-tech text-xs space-y-1 text-center sm:text-left">
-                    <div className="text-white/80">UPI ID: <span className="select-all" style={{ color: "#FF4F00" }}>{finance.upiId}</span></div>
-                    <div style={{ color: "rgba(255,255,255,0.4)" }}>{finance.qrLabel}</div>
-                    <div style={{ color: "rgba(255,255,255,0.35)" }}>Scan the QR code to pay, then enter your UTR ID and upload the payment screenshot below.</div>
+                    <div style={{ color: "var(--ink)" }}>UPI ID: <span className="select-all font-bold" style={{ color: "#FF4F00" }}>{finance.upiId}</span></div>
+                    <div style={{ color: "var(--ink-soft)" }}>{finance.qrLabel}</div>
+                    <div style={{ color: "var(--ink-muted)" }}>Scan the QR code to pay, then enter your UTR ID and upload the payment screenshot below.</div>
                   </div>
                 </div>
                 <form onSubmit={submitPayment} className="space-y-4">
@@ -446,7 +462,7 @@ export default function MemberPortal() {
                         />
                       </label>
                       {payScreenshotName && (
-                        <span className="font-mono-tech text-[0.65rem] truncate max-w-xs" style={{ color: "rgba(255,255,255,0.6)" }}>
+                        <span className="font-mono-tech text-[0.65rem] truncate max-w-xs" style={{ color: "var(--ink-muted)" }}>
                           {payScreenshotName}
                         </span>
                       )}
@@ -457,13 +473,15 @@ export default function MemberPortal() {
                         <img
                           src={payScreenshot}
                           alt="Uploaded payment preview"
-                          className="h-28 w-auto rounded border border-white/15 object-contain bg-black"
+                          className="h-28 w-auto rounded border object-contain"
+                          style={{ borderColor: "var(--line-strong)", background: "var(--bg-tint)" }}
                         />
                         <button
                           type="button"
                           onClick={() => { setPayScreenshot(null); setPayScreenshotName(""); }}
                           aria-label="Remove screenshot"
-                          className="absolute -top-2 -right-2 rounded-full bg-black border border-white/20 p-1 text-white/70 hover:text-white"
+                          className="absolute -top-2 -right-2 rounded-full bg-white border p-1 transition-colors hover:text-[#b91c1c]"
+                          style={{ borderColor: "var(--line-strong)", color: "var(--ink-muted)" }}
                         >
                           <Trash2 className="w-3 h-3" />
                         </button>
@@ -483,22 +501,23 @@ export default function MemberPortal() {
             )}
 
             <div className="vd-card overflow-hidden">
-              <div className="p-4 flex items-center gap-2" style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
+              <div className="p-4 flex items-center gap-2" style={{ borderBottom: "1px solid var(--line)" }}>
                 <Receipt className="w-3.5 h-3.5" style={{ color: "#FF4F00" }} />
-                <span className="font-mono-tech text-[0.6rem] uppercase tracking-wider" style={{ color: "rgba(255,255,255,0.4)" }}>Payment History</span>
+                <span className="font-mono-tech text-[0.6rem] font-semibold uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>Payment History</span>
               </div>
               {finance.payments.length === 0 ? (
-                <div className="p-10 text-center font-mono-tech text-xs uppercase" style={{ color: "rgba(255,255,255,0.2)" }}>No payments submitted yet</div>
+                <div className="p-10 text-center font-mono-tech text-xs uppercase" style={{ color: "var(--ink-muted)" }}>No payments submitted yet</div>
               ) : (
                 <div>
                   {finance.payments.map((p) => (
-                    <div key={p.id} className="px-5 py-3.5 flex items-center justify-between gap-4" style={{ borderBottom: "1px solid rgba(255,255,255,0.03)" }}>
+                    <div key={p.id} className="px-5 py-3.5 flex items-center justify-between gap-4" style={{ borderBottom: "1px solid var(--line-soft)" }}>
                       <div className="flex items-center gap-3 min-w-0">
                         {p.screenshot && (
                           <button
                             type="button"
                             onClick={() => setPreviewPayment(p)}
-                            className="shrink-0 w-12 h-12 rounded overflow-hidden border border-white/15 hover:border-[#FF4F00] transition-colors"
+                            className="shrink-0 w-12 h-12 rounded overflow-hidden border transition-colors hover:border-[#FF4F00]"
+                            style={{ borderColor: "var(--line-strong)" }}
                             title="View payment screenshot"
                           >
                             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -506,9 +525,9 @@ export default function MemberPortal() {
                           </button>
                         )}
                         <div className="min-w-0">
-                          <div className="font-semibold text-sm text-white">{fmtAmount(p.amount)}</div>
-                          <div className="font-mono-tech text-[0.6rem] mt-0.5" style={{ color: "rgba(255,255,255,0.35)" }}>UTR: {p.utrNumber}</div>
-                          {p.notes && <div className="text-xs mt-0.5 truncate" style={{ color: "rgba(255,255,255,0.3)" }}>{p.notes}</div>}
+                          <div className="font-semibold text-sm" style={{ color: "var(--ink)" }}>{fmtAmount(p.amount)}</div>
+                          <div className="font-mono-tech text-[0.6rem] mt-0.5" style={{ color: "var(--ink-muted)" }}>UTR: {p.utrNumber}</div>
+                          {p.notes && <div className="text-xs mt-0.5 truncate" style={{ color: "var(--ink-muted)" }}>{p.notes}</div>}
                         </div>
                       </div>
                       <div className="text-right shrink-0 flex flex-col items-end gap-1.5">
@@ -523,7 +542,7 @@ export default function MemberPortal() {
                             <Eye className="w-3 h-3" /> Screenshot
                           </button>
                         )}
-                        <div className="font-mono-tech text-[0.55rem]" style={{ color: "rgba(255,255,255,0.25)" }}>{fmt(p.createdAt)}</div>
+                        <div className="font-mono-tech text-[0.55rem]" style={{ color: "var(--ink-muted)" }}>{fmt(p.createdAt)}</div>
                       </div>
                     </div>
                   ))}
@@ -543,19 +562,19 @@ export default function MemberPortal() {
         {/* ATTENDANCE */}
         {activePanel === "attendance" && (
           <div className="space-y-5 pt-1">
-            <h2 className="font-display font-black text-xl uppercase">My Attendance</h2>
+            <h2 className="font-display font-black text-xl uppercase" style={{ color: "var(--ink)" }}>My Attendance</h2>
             <div className="vd-card p-6 space-y-6">
               <div className="grid grid-cols-3 gap-3">
                 {[
-                  { l: "Present (14d)", v: attendance?.presentDays14d ?? 0, cls: "vd-stat-num text-3xl" },
-                  { l: "Rate",          v: `${attendance?.attendancePct14d ?? 0}%`, cls: "font-display font-black text-3xl uppercase text-white" },
+                  { l: "Present (14d)", v: attendance?.presentDays14d ?? 0, color: "var(--ink)" },
+                  { l: "Rate",          v: `${attendance?.attendancePct14d ?? 0}%`, color: "var(--ink)" },
                   { l: "Today",
                     v: attendance?.todayPresent ? "Present" : "Absent",
-                    cls: `font-display font-black text-xl uppercase ${attendance?.todayPresent ? "text-emerald-400" : "text-white/40"}` },
-                ].map(({ l, v, cls }) => (
+                    color: attendance?.todayPresent ? "#0f766e" : "var(--ink-muted)" },
+                ].map(({ l, v, color }) => (
                   <div key={l} className="vd-inset p-4 text-center">
-                    <div className="font-mono-tech text-[0.55rem] uppercase tracking-wider mb-2" style={{ color: "rgba(255,255,255,0.35)" }}>{l}</div>
-                    <div className={cls}>{v}</div>
+                    <div className="font-mono-tech text-[0.55rem] uppercase tracking-wider mb-2" style={{ color: "var(--ink-muted)" }}>{l}</div>
+                    <div className="font-display font-black text-2xl sm:text-3xl uppercase" style={{ color }}>{v}</div>
                     {l === "Today" && attendance?.todaySessionType && (
                       <div className="font-mono-tech text-[0.55rem] uppercase tracking-widest mt-1" style={{ color: "#FF4F00" }}>
                         {attendance.todaySessionType}
@@ -573,30 +592,30 @@ export default function MemberPortal() {
                     <div
                       key={day.date}
                       title={`${day.date}: ${day.present ? "Present" : "Absent"} (${day.sessionType || "MEETING"})`}
-                      className="aspect-square flex flex-col items-center justify-center"
+                      className="aspect-square flex flex-col items-center justify-center rounded-lg"
                       style={{
-                        background: day.present ? "#FF4F00" : "rgba(255,255,255,0.05)",
-                        border: day.present ? "none" : "1px solid rgba(255,255,255,0.08)"
+                        background: day.present ? "#FF4F00" : "var(--bg-tint)",
+                        border: day.present ? "none" : "1px solid var(--line)",
                       }}
                     >
-                      <div className="font-mono-tech text-[0.55rem] text-center leading-none">
-                        <div className={day.present ? "text-black font-bold" : "text-white/30"}>
+                      <div className="font-mono-tech text-[0.6rem] text-center leading-none">
+                        <div className={day.present ? "text-white font-bold" : "font-semibold"} style={day.present ? undefined : { color: "var(--ink)" }}>
                           {new Date(day.date).getDate()}
                         </div>
-                        <div className={day.present ? "text-black/60" : "text-white/20"}>
+                        <div className={day.present ? "text-white/80 mt-0.5" : "mt-0.5"} style={day.present ? undefined : { color: "var(--ink-muted)" }}>
                           {new Date(day.date).toLocaleString("en", { weekday: "short" }).slice(0, 2)}
                         </div>
                       </div>
                     </div>
                   ))}
                 </div>
-                <div className="flex items-center gap-5 mt-3 font-mono-tech text-[0.6rem]" style={{ color: "rgba(255,255,255,0.3)" }}>
-                  <div className="flex items-center gap-1.5"><div className="w-3 h-3" style={{ background: "#FF4F00" }} />Present</div>
-                  <div className="flex items-center gap-1.5"><div className="w-3 h-3" style={{ background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.1)" }} />Absent</div>
+                <div className="flex items-center gap-5 mt-3 font-mono-tech text-[0.6rem]" style={{ color: "var(--ink-muted)" }}>
+                  <div className="flex items-center gap-1.5"><div className="w-3 h-3 rounded-sm" style={{ background: "#FF4F00" }} />Present</div>
+                  <div className="flex items-center gap-1.5"><div className="w-3 h-3 rounded-sm" style={{ background: "var(--bg-tint)", border: "1px solid var(--line-strong)" }} />Absent</div>
                 </div>
               </div>
 
-              <div className="flex items-start gap-2 font-mono-tech text-xs pt-4" style={{ borderTop: "1px solid rgba(255,255,255,0.06)", color: "rgba(255,255,255,0.35)" }}>
+              <div className="flex items-start gap-2 font-mono-tech text-xs pt-4" style={{ borderTop: "1px solid var(--line)", color: "var(--ink-muted)" }}>
                 <ShieldAlert className="w-3.5 h-3.5 mt-0.5 shrink-0" style={{ color: "#FF4F00" }} />
                 Attendance is marked by Admin. Contact your Team Manager to dispute any inaccuracies.
               </div>
@@ -607,31 +626,31 @@ export default function MemberPortal() {
         {/* TASKS */}
         {activePanel === "tasks" && (
           <div className="space-y-5 pt-1">
-            <h2 className="font-display font-black text-xl uppercase">My Tasks</h2>
+            <h2 className="font-display font-black text-xl uppercase" style={{ color: "var(--ink)" }}>My Tasks</h2>
 
             {myAssignments.length === 0 ? (
               <div className="vd-card p-12 flex flex-col items-center gap-3">
-                <ClipboardList className="w-10 h-10" style={{ color: "rgba(255,255,255,0.08)" }} />
-                <p className="font-mono-tech text-xs uppercase tracking-widest" style={{ color: "rgba(255,255,255,0.2)" }}>
+                <ClipboardList className="w-10 h-10" style={{ color: "var(--line-strong)" }} />
+                <p className="font-mono-tech text-xs uppercase tracking-widest" style={{ color: "var(--ink-muted)" }}>
                   No tasks assigned to you yet
                 </p>
               </div>
             ) : (
               <div className="space-y-5">
                 {([
-                  { label: "Overdue",   color: "#f87171",
+                  { label: "Overdue",   color: "#b91c1c",
                     items: myAssignments.filter(a => a.status === "PENDING" && new Date(a.task.deadline) < new Date()) },
                   { label: "Upcoming",  color: "#FF4F00",
                     items: myAssignments.filter(a => a.status === "PENDING" && new Date(a.task.deadline) >= new Date()) },
-                  { label: "Completed", color: "#34d399",
+                  { label: "Completed", color: "#0f766e",
                     items: myAssignments.filter(a => a.status === "DONE") },
                 ]).map(({ label, color, items }) => {
                   if (!items.length) return null;
                   return (
                     <div key={label} className="space-y-2">
-                      <div className="flex items-center gap-2 font-mono-tech text-[0.55rem] uppercase tracking-widest" style={{ color }}>
+                      <div className="flex items-center gap-2 font-mono-tech text-[0.55rem] font-bold uppercase tracking-widest" style={{ color }}>
                         <div style={{ width: 18, height: 1, background: color, opacity: 0.6 }} />
-                        {label} <span style={{ opacity: 0.5 }}>({items.length})</span>
+                        {label} <span style={{ opacity: 0.65 }}>({items.length})</span>
                       </div>
                       {items.map(a => {
                         const dl = new Date(a.task.deadline);
@@ -641,13 +660,13 @@ export default function MemberPortal() {
                         const isDone = a.status === "DONE";
                         type PC = { border: string; text: string; bg: string };
                         const prioMap: Record<string, PC> = {
-                          LOW:    { border: "rgba(255,255,255,0.15)", text: "rgba(255,255,255,0.4)",  bg: "rgba(255,255,255,0.03)" },
-                          NORMAL: { border: "rgba(96,165,250,0.5)",   text: "#60a5fa",               bg: "rgba(96,165,250,0.08)"  },
-                          HIGH:   { border: "rgba(251,146,60,0.5)",   text: "#fb923c",               bg: "rgba(251,146,60,0.08)"  },
-                          URGENT: { border: "rgba(248,113,113,0.5)",  text: "#f87171",               bg: "rgba(248,113,113,0.08)" },
+                          LOW:    { border: "rgba(10,10,10,0.16)",  text: "var(--ink-muted)", bg: "var(--bg-tint)" },
+                          NORMAL: { border: "rgba(37,99,235,0.35)", text: "#1d4ed8",          bg: "rgba(59,130,246,0.08)" },
+                          HIGH:   { border: "rgba(255,79,0,0.4)",   text: "#c2410c",          bg: "rgba(255,79,0,0.08)" },
+                          URGENT: { border: "rgba(220,38,38,0.4)",  text: "#b91c1c",          bg: "rgba(239,68,68,0.08)" },
                         };
                         const pc = prioMap[a.task.priority] ?? prioMap.LOW;
-                        const dColor = isOver ? "#f87171" : daysLeft <= 1 ? "#fb923c" : daysLeft <= 3 ? "#fbbf24" : "rgba(255,255,255,0.4)";
+                        const dColor = isOver ? "#b91c1c" : daysLeft <= 1 ? "#c2410c" : daysLeft <= 3 ? "#92540c" : "var(--ink-muted)";
                         const dLabel = isOver ? `${Math.abs(daysLeft)}d overdue` : daysLeft === 0 ? "Due today" : `in ${daysLeft}d`;
                         const atts = a.task.attachments
                           ? (JSON.parse(a.task.attachments) as { type: string; name: string; url?: string }[])
@@ -658,33 +677,33 @@ export default function MemberPortal() {
                               <div className="flex items-start justify-between gap-3">
                                 <div className="flex-1 min-w-0">
                                   <div className="flex flex-wrap items-center gap-2 mb-1">
-                                    <span className="font-semibold text-sm text-white">{a.task.title}</span>
-                                    <span className="font-mono-tech text-[0.5rem] uppercase tracking-wider px-1.5 py-0.5"
-                                      style={{ border: `1px solid ${pc.border}`, color: pc.text, background: pc.bg, borderRadius: 3 }}>
+                                    <span className="font-semibold text-sm" style={{ color: "var(--ink)" }}>{a.task.title}</span>
+                                    <span className="font-mono-tech text-[0.5rem] font-bold uppercase tracking-wider px-1.5 py-0.5"
+                                      style={{ border: `1px solid ${pc.border}`, color: pc.text, background: pc.bg, borderRadius: 4 }}>
                                       {a.task.priority}
                                     </span>
                                     {!isDone && (
-                                      <span className="font-mono-tech text-[0.5rem] uppercase tracking-wider" style={{ color: dColor }}>
+                                      <span className="font-mono-tech text-[0.5rem] font-semibold uppercase tracking-wider" style={{ color: dColor }}>
                                         ⏱ {dLabel}
                                       </span>
                                     )}
                                   </div>
                                   {a.task.description && (
-                                    <p className="text-xs mb-2 leading-relaxed" style={{ color: "rgba(255,255,255,0.5)" }}>
+                                    <p className="text-xs mb-2 leading-relaxed" style={{ color: "var(--ink-muted)" }}>
                                       {a.task.description}
                                     </p>
                                   )}
-                                  <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 font-mono-tech text-[0.55rem]" style={{ color: "rgba(255,255,255,0.3)" }}>
+                                  <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 font-mono-tech text-[0.58rem]" style={{ color: "var(--ink-muted)" }}>
                                     <span>By {a.task.creator.name} · {a.task.creator.designation}</span>
                                     <span>Due {dl.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}</span>
                                     {isDone && a.completedAt && (
-                                      <span style={{ color: "#34d399" }}>
+                                      <span style={{ color: "#0f766e" }}>
                                         Completed {new Date(a.completedAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short" })}
                                       </span>
                                     )}
                                     {atts.map((att, ai) => (
                                       <a key={ai} href={att.url} target="_blank" rel="noopener noreferrer"
-                                        className="inline-flex items-center gap-1 hover:text-white transition-colors"
+                                        className="inline-flex items-center gap-1 hover:underline"
                                         style={{ color: "#FF4F00" }}>
                                         <Link2 className="w-3 h-3" />{att.name}
                                       </a>
@@ -694,12 +713,12 @@ export default function MemberPortal() {
                                 <button
                                   onClick={() => handleMarkDone(a.id, a.status)}
                                   disabled={markingId === a.id}
-                                  className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 font-mono-tech text-[0.55rem] uppercase tracking-wider transition-all disabled:opacity-60"
+                                  className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 font-mono-tech text-[0.55rem] font-bold uppercase tracking-wider transition-all disabled:opacity-60 cursor-pointer"
                                   style={{
-                                    border: `1px solid ${isDone ? "rgba(52,211,153,0.4)" : "rgba(255,79,0,0.4)"}`,
-                                    color: isDone ? "#34d399" : "#FF4F00",
-                                    background: isDone ? "rgba(52,211,153,0.08)" : "rgba(255,79,0,0.08)",
-                                    borderRadius: 4,
+                                    border: `1px solid ${isDone ? "rgba(16,185,129,0.35)" : "rgba(255,79,0,0.35)"}`,
+                                    color: isDone ? "#0f766e" : "#FF4F00",
+                                    background: isDone ? "rgba(16,185,129,0.1)" : "rgba(255,79,0,0.08)",
+                                    borderRadius: 6,
                                   }}>
                                   {markingId === a.id ? (
                                     <div className="vd-spinner vd-spinner-sm" />
@@ -726,7 +745,7 @@ export default function MemberPortal() {
         {activePanel === "tickets" && (
           <div className="space-y-5 pt-1">
             <div className="flex items-center justify-between">
-              <h2 className="font-display font-black text-xl uppercase">Funding Tickets</h2>
+              <h2 className="font-display font-black text-xl uppercase" style={{ color: "var(--ink)" }}>Funding Tickets</h2>
               <button onClick={() => { setShowTicketForm(!showTicketForm); setTDivision(profile.division || "CV"); setTError(""); }} className="vd-btn vd-btn-primary vd-btn-sm flex items-center gap-1.5">
                 <Plus className="w-3 h-3" /> New Ticket
               </button>
@@ -736,7 +755,7 @@ export default function MemberPortal() {
               <div className="vd-card p-6 space-y-5">
                 <div className="flex items-center justify-between">
                   <div className="vd-eyebrow text-[0.55rem]">Raise Funding Ticket</div>
-                  <button onClick={() => setShowTicketForm(false)} className="text-white/40 hover:text-white transition-colors"><X className="w-4 h-4" /></button>
+                  <button onClick={() => setShowTicketForm(false)} className="hover:text-[#0a0a0a] transition-colors cursor-pointer" style={{ color: "var(--ink-muted)" }}><X className="w-4 h-4" /></button>
                 </div>
                 <form onSubmit={submitTicket} className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -774,49 +793,49 @@ export default function MemberPortal() {
             )}
 
             <div className="vd-card overflow-hidden">
-              <div className="p-4 flex items-center gap-2" style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
+              <div className="p-4 flex items-center gap-2" style={{ borderBottom: "1px solid var(--line)" }}>
                 <Ticket className="w-3.5 h-3.5" style={{ color: "#FF4F00" }} />
-                <span className="font-mono-tech text-[0.6rem] uppercase tracking-wider" style={{ color: "rgba(255,255,255,0.4)" }}>Ticket History</span>
+                <span className="font-mono-tech text-[0.6rem] font-semibold uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>Ticket History</span>
               </div>
               {tickets.length === 0 ? (
-                <div className="p-10 text-center font-mono-tech text-xs uppercase" style={{ color: "rgba(255,255,255,0.2)" }}>No tickets raised yet</div>
+                <div className="p-10 text-center font-mono-tech text-xs uppercase" style={{ color: "var(--ink-muted)" }}>No tickets raised yet</div>
               ) : (
                 <div>
                   {tickets.map((t) => {
                     const isExpanded = expandedTicketId === t.id;
                     return (
-                      <div key={t.id} style={{ borderBottom: "1px solid rgba(255,255,255,0.03)" }}>
+                      <div key={t.id} style={{ borderBottom: "1px solid var(--line-soft)" }}>
                         <button
                           onClick={() => setExpandedTicketId(isExpanded ? null : t.id)}
-                          className="w-full text-left px-5 py-3.5 hover:bg-white/[0.02] transition-colors"
+                          className="w-full text-left px-5 py-3.5 hover:bg-black/[0.02] transition-colors cursor-pointer"
                         >
                           <div className="flex items-start justify-between gap-4">
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-2 flex-wrap mb-1">
-                                <span className="font-semibold text-sm text-white">{t.title}</span>
+                                <span className="font-semibold text-sm" style={{ color: "var(--ink)" }}>{t.title}</span>
                                 <span className={statusClass(t.status)}>{t.status}</span>
-                                <span className="font-mono-tech text-[0.5rem] opacity-30">{isExpanded ? "▲ collapse" : "▼ details"}</span>
+                                <span className="font-mono-tech text-[0.55rem]" style={{ color: "var(--ink-muted)" }}>{isExpanded ? "▲ collapse" : "▼ details"}</span>
                               </div>
-                              <div className="text-xs truncate" style={{ color: "rgba(255,255,255,0.35)" }}>{t.whatNeeded}</div>
+                              <div className="text-xs truncate" style={{ color: "var(--ink-muted)" }}>{t.whatNeeded}</div>
                             </div>
                             <div className="text-right shrink-0">
                               <div className="font-display font-black text-base uppercase" style={{ color: "#FF4F00" }}>{fmtAmount(t.amount)}</div>
-                              <div className="font-mono-tech text-[0.55rem] mt-1" style={{ color: "rgba(255,255,255,0.25)" }}>{fmt(t.createdAt)}</div>
+                              <div className="font-mono-tech text-[0.55rem] mt-1" style={{ color: "var(--ink-muted)" }}>{fmt(t.createdAt)}</div>
                             </div>
                           </div>
                         </button>
                         {isExpanded && (
-                          <div className="px-5 pb-4 space-y-3" style={{ borderTop: "1px solid rgba(255,255,255,0.04)", background: "rgba(255,79,0,0.02)" }}>
-                            <div className="pl-3 mt-3 space-y-3" style={{ borderLeft: "2px solid rgba(255,79,0,0.3)" }}>
+                          <div className="px-5 pb-4 space-y-3" style={{ borderTop: "1px solid var(--line)", background: "var(--bg-tint)" }}>
+                            <div className="pl-3 mt-3 space-y-3" style={{ borderLeft: "2px solid var(--orange-mid)" }}>
                               <div>
-                                <div className="font-mono-tech text-[0.5rem] uppercase tracking-widest mb-1" style={{ color: "rgba(255,255,255,0.3)" }}>What is Needed</div>
-                                <div className="text-sm leading-relaxed" style={{ color: "rgba(255,255,255,0.75)" }}>{t.whatNeeded}</div>
+                                <div className="font-mono-tech text-[0.55rem] uppercase tracking-widest mb-1" style={{ color: "var(--ink-muted)" }}>What is Needed</div>
+                                <div className="text-sm leading-relaxed" style={{ color: "var(--ink-soft)" }}>{t.whatNeeded}</div>
                               </div>
                               <div>
-                                <div className="font-mono-tech text-[0.5rem] uppercase tracking-widest mb-1" style={{ color: "rgba(255,255,255,0.3)" }}>Why is it Needed</div>
-                                <div className="text-sm leading-relaxed" style={{ color: "rgba(255,255,255,0.55)" }}>{t.whyNeeded}</div>
+                                <div className="font-mono-tech text-[0.55rem] uppercase tracking-widest mb-1" style={{ color: "var(--ink-muted)" }}>Why is it Needed</div>
+                                <div className="text-sm leading-relaxed" style={{ color: "var(--ink-muted)" }}>{t.whyNeeded}</div>
                               </div>
-                              <div className="font-mono-tech text-[0.55rem]" style={{ color: "rgba(255,255,255,0.25)" }}>
+                              <div className="font-mono-tech text-[0.58rem]" style={{ color: "var(--ink-muted)" }}>
                                 {t.division} Division · Raised {fmt(t.createdAt)}
                               </div>
                             </div>

@@ -15,80 +15,80 @@
   },
   "crew": [
     {
-      "id": "member_03",
-      "image": "/departments/crew/member_03.png",
-      "roleTag": "Khanak · Vehicle Dynamics HOD",
+      "id": "member_anushka",
+      "image": "/departments/crew/member_anushka.png",
+      "roleTag": "Anushka Mudgal · GM (CV) & Brakes HOD",
       "isCaptain": false,
       "overviewLeftPct": 12.5,
-      "overviewBottomPct": 3,
+      "overviewBottomPct": 5.5,
       "baseScale": 0.92,
       "zIndex": 3,
       "flipX": false,
       "rotationDeg": 0,
       "visible": true,
       "locked": false,
-      "focusLeftPct": 73,
-      "focusBottomPct": 3,
-      "focusScale": 0.96
+      "focusLeftPct": 78.45,
+      "focusBottomPct": 7.34,
+      "focusScale": 1.03
     },
     {
-      "id": "member_04",
-      "image": "/departments/crew/member_04.png",
-      "roleTag": "Anushak · GM CV & Brakes HOD",
+      "id": "member_abdur",
+      "image": "/departments/crew/member_abdur_placeholder.png",
+      "roleTag": "Abdur Rahman Usmani · CAD & CAE HOD",
       "isCaptain": false,
       "overviewLeftPct": 27,
-      "overviewBottomPct": 3,
-      "baseScale": 0.97,
+      "overviewBottomPct": 5.5,
+      "baseScale": 0.95,
       "zIndex": 4,
       "flipX": false,
       "rotationDeg": 0,
       "visible": true,
       "locked": false,
-      "focusLeftPct": 73,
-      "focusBottomPct": 3,
-      "focusScale": 1.01
+      "focusLeftPct": 74.5,
+      "focusBottomPct": 6.8,
+      "focusScale": 1.08
     },
     {
       "id": "member_01",
       "image": "/departments/crew/member_01.png",
-      "roleTag": "Co-Captain · Powertrain HOD",
+      "roleTag": "Akshaj Chaudhary · Captain (CV) & Corporate HOD",
       "isCaptain": true,
       "overviewLeftPct": 43,
-      "overviewBottomPct": 3,
+      "overviewBottomPct": 5.5,
       "baseScale": 1.04,
       "zIndex": 6,
       "flipX": false,
       "rotationDeg": 0,
       "visible": true,
       "locked": false,
-      "focusLeftPct": 73,
-      "focusBottomPct": 3,
-      "focusScale": 1.08
+      "focusLeftPct": 76.32,
+      "focusBottomPct": 5.73,
+      "focusScale": 1.15
     },
     {
       "id": "member_06",
       "image": "/departments/crew/member_06.png",
-      "roleTag": "Akshak · Corporate HOD & Co-Captain",
+      "roleTag": "Manas Raturi · Captain (EV), SPOC & Vehicle Dynamics HOD",
       "isCaptain": true,
       "overviewLeftPct": 58,
-      "overviewBottomPct": 3,
+      "overviewBottomPct": 5.5,
       "baseScale": 1.03,
       "zIndex": 6,
       "flipX": false,
       "rotationDeg": 0,
       "visible": true,
       "locked": false,
-      "focusLeftPct": 73,
-      "focusBottomPct": 3,
-      "focusScale": 1.07
+      "focusLeftPct": 76.08,
+      "focusBottomPct": 5.73,
+      "focusScale": 1.15
     },
     {
-      "id": "member_02",
-      "image": "/departments/crew/member_02.png",
-      "roleTag": "Abdul · CAD & CAE HOD",
+      "id": "member_05",
+      "image": "/departments/crew/member_05.png",
+      "roleTag": "Abhinav Pratap Singh · Vice Captain (EV) & Powertrain HOD",
       "isCaptain": false,
       "overviewLeftPct": 73,
-      "overviewBottomPct": 3,
+      "overviewBottomPct": 5.5,
       "baseScale": 0.96,
       "zIndex": 4,
       "flipX": false,
@@ -96,60 +96,60 @@
       "visible": true,
       "locked": false,
       "focusLeftPct": 73,
-      "focusBottomPct": 3,
-      "focusScale": 1
+      "focusBottomPct": 5.5,
+      "focusScale": 1.15
     },
     {
-      "id": "member_05",
-      "image": "/departments/crew/member_05.png",
-      "roleTag": "Yug · Vice Captain CV & Manufacturing HOD",
+      "id": "member_02",
+      "image": "/departments/crew/member_02.png",
+      "roleTag": "Bhangle Yugandhar Deepak · Vice Captain (CV) & Manufacturing HOD",
       "isCaptain": false,
       "overviewLeftPct": 87,
-      "overviewBottomPct": 3,
-      "baseScale": 0.9,
+      "overviewBottomPct": 5.5,
+      "baseScale": 0.94,
       "zIndex": 3,
       "flipX": false,
       "rotationDeg": 0,
       "visible": true,
       "locked": false,
-      "focusLeftPct": 73,
-      "focusBottomPct": 3,
-      "focusScale": 0.94
+      "focusLeftPct": 77.5,
+      "focusBottomPct": 6.42,
+      "focusScale": 1.14
     }
   ],
   "kart": {
     "image": "/departments/components/rudra_kart.png?v=8",
     "visible": true,
     "locked": false,
-    "overviewLeftPct": 50,
-    "overviewBottomPct": 2,
-    "overviewWidthPct": 76,
-    "overviewMaxWidthPx": 565,
-    "overviewScale": 1,
+    "overviewLeftPct": 52.7,
+    "overviewBottomPct": -9.42,
+    "overviewWidthPct": 78,
+    "overviewMaxWidthPx": 585,
+    "overviewScale": 1.17,
     "overviewRotationDeg": 0,
     "overviewFlipX": false,
     "overviewZIndex": 20,
-    "focusLeftPct": 35,
-    "focusBottomPct": 2,
+    "focusLeftPct": 42.58,
+    "focusBottomPct": -1.85,
     "focusWidthPct": 82,
     "focusMaxWidthPx": 445,
-    "focusScale": 1,
+    "focusScale": 1.38,
     "focusRotationDeg": 0,
     "focusFlipX": false,
     "focusZIndex": 20
   },
   "dial": {
-    "overviewOffsetX": 0,
-    "overviewOffsetY": 0,
-    "overviewScale": 1,
+    "overviewOffsetX": 14,
+    "overviewOffsetY": -5,
+    "overviewScale": 1.1,
     "overviewOuterR": 96,
     "overviewInnerR": 79,
     "overviewHubR": 32,
-    "overviewLabelRx": 122,
-    "overviewLabelRy": 112,
+    "overviewLabelRx": 145,
+    "overviewLabelRy": 115,
     "overviewStartDeg": 145,
     "overviewSweepDeg": 250,
-    "overviewLabelPx": 13.5,
+    "overviewLabelPx": 14,
     "focusOffsetX": 0,
     "focusOffsetY": 0,
     "focusScale": 1,
@@ -176,21 +176,21 @@
       "name": "Corporate",
       "dialLabel": "Corporate",
       "category": "Corporate",
-      "hodMemberId": "member_06",
-      "hodName": "Akshak",
-      "hodLabel": "AKSHAK · HOD OF CORPORATE",
+      "hodMemberId": "member_01",
+      "hodName": "Akshaj Chaudhary",
+      "hodLabel": "AKSHAJ CHAUDHARY · CAPTAIN (CV) · HOD CORPORATE",
       "rpm": 3200,
       "componentImage": "/departments/components/front_nose_fairing.png",
-      "componentTitle": "Sponsor Partnerships, Outreach & Team Identity",
-      "description": "Leading title sponsor relations, Liqui Moly, JK Tyre & ISIE India collaborations, financial runway, and competition showcase brand positioning for Rudra #02.",
+      "componentTitle": "Sponsor Partnerships, Outreach & Team Operations",
+      "description": "Manages sponsor and vendor relations, vayudrifters.in web development, media production, graphic design, and IKR 2026 Business Plan execution (44.25/75).",
       "highlights": [
         {
-          "label": "HOD · Division",
-          "value": "Akshak · Corporate"
+          "label": "Captain (CV) · HOD",
+          "value": "Akshaj Chaudhary"
         },
         {
-          "label": "Partners",
-          "value": "Liqui Moly · JK Tyre · ISIE"
+          "label": "Corporate Division",
+          "value": "12 Members · vayudrifters.in"
         }
       ],
       "applySubTeam": "Corporate",
@@ -202,21 +202,21 @@
       "name": "CAD & CAE",
       "dialLabel": "CAD & CAE",
       "category": "Technical",
-      "hodMemberId": "member_02",
-      "hodName": "Abdul",
-      "hodLabel": "ABDUL · HOD OF CAD & CAE",
+      "hodMemberId": "member_abdur",
+      "hodName": "Abdur Rahman Usmani",
+      "hodLabel": "ABDUR RAHMAN USMANI · HOD OF CAD & CAE",
       "rpm": 4800,
       "componentImage": "/departments/components/cad_axial_explode.png",
-      "componentTitle": "Parametric Full-Vehicle CAD & FEA",
-      "description": "241-part SolidWorks assembly driving axial stack tolerances, torsional stiffness FEA validation, steering Ackermann kinematics, and CNC billet hub prints.",
+      "componentTitle": "SolidWorks Full-Vehicle CAD & ANSYS Validation",
+      "description": "Builds SolidWorks & 3DEXPERIENCE full-vehicle models and ANSYS Workbench (24R2) static structural, impact, spindle & thermal FEA — achieving AIR 4 Engineering Design (88/100 pts) at IKR 2026.",
       "highlights": [
         {
           "label": "HOD · Division",
-          "value": "Abdul · CAD & CAE"
+          "value": "Abdur Rahman Usmani"
         },
         {
-          "label": "Validation",
-          "value": "150+ FEA Simulation Runs"
+          "label": "IKR 2026 Design",
+          "value": "AIR 4 · 88/100 pts"
         }
       ],
       "applySubTeam": "CAD & CAE",
@@ -228,21 +228,21 @@
       "name": "Powertrain",
       "dialLabel": "Powertrain",
       "category": "Technical",
-      "hodMemberId": "member_01",
-      "hodName": "Powertrain Lead",
-      "hodLabel": "CO-CAPTAIN · HOD OF POWERTRAIN",
+      "hodMemberId": "member_05",
+      "hodName": "Abhinav Pratap Singh",
+      "hodLabel": "ABHINAV PRATAP SINGH · VICE CAPTAIN (EV) · HOD POWERTRAIN",
       "rpm": 8500,
       "componentImage": "/departments/components/powertrain_engine.png",
-      "componentTitle": "163.2 cc Hero Xtreme 4V Powertrain",
-      "description": "Air-oil cooled 4-valve single delivering 16.9 PS @ 8,500 RPM and 14.6 Nm torque, tuned with a pie-cut titanium exhaust header, high-flow intake & 420 drive.",
+      "componentTitle": "163.2 cc Hero Xtreme Engine & EV Architecture",
+      "description": "Integrates the Hero Xtreme 160 cc (163.2 cc) air-cooled ~15 PS engine, 420 roller chain drive, 25 mm mild-steel solid rear axle, 12V CDI wiring loom & scratch EV propulsion architecture.",
       "highlights": [
         {
-          "label": "Peak Output",
-          "value": "16.9 PS @ 8,500 RPM"
+          "label": "Vice Captain (EV)",
+          "value": "Abhinav Pratap Singh"
         },
         {
-          "label": "Drivetrain",
-          "value": "5-Speed Sequential · 420"
+          "label": "CV Engine & Drive",
+          "value": "163.2 cc (~15 PS) · 420 Chain"
         }
       ],
       "applySubTeam": "Powertrain",
@@ -254,21 +254,21 @@
       "name": "Vehicle Dynamics",
       "dialLabel": "Vehicle Dynamics",
       "category": "Technical",
-      "hodMemberId": "member_03",
-      "hodName": "Khanak",
-      "hodLabel": "KHANAK · HOD OF VEHICLE DYNAMICS",
+      "hodMemberId": "member_06",
+      "hodName": "Manas Raturi",
+      "hodLabel": "MANAS RATURI · CAPTAIN (EV) · SPOC · HOD VEHICLE DYNAMICS",
       "rpm": 6700,
       "componentImage": "/departments/components/chassis_rollcage.png",
-      "componentTitle": "Suspension Geometry, Steering & Track Setup",
-      "description": "Calibrating kingpin inclination, caster trail, Ackermann steering linkages, corner weight balance, and JK Tyre slip-angle grip across high-speed circuit corners.",
+      "componentTitle": "Steering Geometry, VI-Grade & Track Setup",
+      "description": "Calibrates Ackermann steering geometry using VI-grade dynamics simulation, 300–350 mm steering wheel, 5/8\" threaded tie-rods with 4× Heim joints, and 4× 5\" aluminum rims on dry slicks.",
       "highlights": [
         {
-          "label": "HOD · Division",
-          "value": "Khanak · Vehicle Dynamics"
+          "label": "Captain (EV) · SPOC",
+          "value": "Manas Raturi · Veh. Dynamics"
         },
         {
-          "label": "Wheelbase Spec",
-          "value": "1,050 mm Chromoly Spec"
+          "label": "Steering & Tires",
+          "value": "Ackermann · 4× 5\" Dry Slicks"
         }
       ],
       "applySubTeam": "Vehicle Dynamics",
@@ -280,21 +280,21 @@
       "name": "Manufacturing",
       "dialLabel": "Manufacturing",
       "category": "Technical",
-      "hodMemberId": "member_05",
-      "hodName": "Yug",
-      "hodLabel": "YUG · VICE CAPTAIN CV · HOD MANUFACTURING",
+      "hodMemberId": "member_02",
+      "hodName": "Bhangle Yugandhar Deepak",
+      "hodLabel": "BHANGLE YUGANDHAR DEEPAK · VICE CAPTAIN (CV) · HOD MANUFACTURING",
       "rpm": 7600,
       "componentImage": "/departments/components/fabrication_tig_node.png",
-      "componentTitle": "4130 Chromoly TIG Spaceframe & Billet Hardware",
-      "description": "Precision fixture jigging, laser-coped Chromoly TIG weld nodes, CNC-machined 6061 aluminum steering pillow blocks, spherical Heim joints & workshop builds.",
+      "componentTitle": "MIG Spaceframe & In-House Campus Fabrication",
+      "description": "Fabricates the 20×40×1.5 mm mild steel tubular spaceframe via in-house MIG welding (5–6 hrs) with 3D-printed jigs, lathe & vertical mill — achieving AIR 2 Cost & Manufacturing at IKR 2026.",
       "highlights": [
         {
-          "label": "Vice Captain CV",
-          "value": "Yug · HOD Manufacturing"
+          "label": "Vice Captain (CV)",
+          "value": "Bhangle Yugandhar Deepak"
         },
         {
-          "label": "Shop Build",
-          "value": "TIG 4130 + CNC 6061 Billet"
+          "label": "IKR 2026 Static",
+          "value": "AIR 2 Cost · ₹80K–90K Target"
         }
       ],
       "applySubTeam": "Manufacturing",
@@ -306,21 +306,21 @@
       "name": "Brakes",
       "dialLabel": "Brakes",
       "category": "Technical",
-      "hodMemberId": "member_04",
-      "hodName": "Anushak",
-      "hodLabel": "ANUSHAK · GM CV · HOD OF BRAKES",
+      "hodMemberId": "member_anushka",
+      "hodName": "Anushka Mudgal",
+      "hodLabel": "ANUSHKA MUDGAL · GM (CV) · HOD OF BRAKES",
       "rpm": 9400,
       "componentImage": "/departments/components/brakes_180mm.png",
-      "componentTitle": "180 mm Cross-Drilled SS304 Hydraulic Rear Brake",
-      "description": "Dual-piston billet caliper, braided stainless PTFE line & 0.7\" dual-circuit master cylinder calibrated for late-apex trail braking and 3 m stopping performance.",
+      "componentTitle": "Single Rear 180 mm Hydraulic Disc System",
+      "description": "Leads hydraulic braking design with a single rear 180 mm disc brake, 2-piston caliper, 12–15 mm bore master cylinder, braided hydraulic line, and 5 mm steel brake pedal validated in ANSYS.",
       "highlights": [
         {
-          "label": "General Manager CV",
-          "value": "Anushak · HOD Brakes"
+          "label": "General Manager (CV)",
+          "value": "Anushka Mudgal · Brakes"
         },
         {
-          "label": "Rotor & Stop",
-          "value": "180 mm SS304 · 3 m @ 80 km/h"
+          "label": "Disc & Caliper",
+          "value": "180 mm Hydraulic · 2-Piston"
         }
       ],
       "applySubTeam": "Brakes",

@@ -25,7 +25,7 @@ export default function ProgressRing({
       <div style={{ position: "relative", width: size, height: size }}>
         <svg width={size} height={size} style={{ transform: "rotate(-90deg)" }}>
           <circle cx={size / 2} cy={size / 2} r={r}
-            fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth={sw} />
+            fill="none" stroke="rgba(10,10,10,0.08)" strokeWidth={sw} />
           <circle cx={size / 2} cy={size / 2} r={r}
             fill="none" stroke={color} strokeWidth={sw}
             strokeLinecap="round"
@@ -40,7 +40,7 @@ export default function ProgressRing({
           <span style={{
             fontFamily: "var(--font-mono, monospace)",
             fontSize, fontWeight: 700,
-            color: pct >= 100 ? "#34d399" : color,
+            color: pct >= 100 ? "#0f766e" : color,
             lineHeight: 1,
           }}>
             {Math.round(pct)}%
@@ -53,7 +53,7 @@ export default function ProgressRing({
         fontWeight: 600,
         letterSpacing: "0.15em",
         textTransform: "uppercase",
-        color: "var(--gray-2, #666)",
+        color: "#595959",
       }}>
         {label}
       </span>

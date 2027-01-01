@@ -36,7 +36,7 @@ export default function TeamAttendanceChart({ days }: { days: Day[] }) {
               {/* Absent (top, dim) */}
               <rect
                 x={x} y={chartH - totalH} width={barW} height={absentH}
-                rx={0} fill="rgba(255,255,255,0.08)"
+                rx={0} fill="rgba(10,10,10,0.09)"
                 style={{ transition: `height ${0.45}s ease ${delay}ms, y ${0.45}s ease ${delay}ms` }}
               />
               {/* Present (bottom, orange) */}
@@ -47,12 +47,19 @@ export default function TeamAttendanceChart({ days }: { days: Day[] }) {
               />
               {/* Label */}
               <text
-                x={x + barW / 2} y={H - 4}
-                textAnchor="middle" fontSize={7}
+                x={x + barW / 2} y={H - 12}
+                textAnchor="middle" fontSize={8.5}
                 fontFamily="var(--font-mono, monospace)"
-                fill="rgba(255,255,255,0.3)"
+                fill="#595959"
               >
-                {new Date(d.date).toLocaleDateString("en-IN", { day: "2-digit", month: "short" }).replace(" ", "/")}
+                <tspan x={x + barW / 2} dy={0}>
+                  {new Date(d.date).toLocaleDateString("en-IN", { day: "2-digit" })}
+                </tspan>
+                {(i === 0 || new Date(d.date).getDate() === 1) && (
+                  <tspan x={x + barW / 2} dy={9} fontSize={6.5} fill="#8a867c">
+                    {new Date(d.date).toLocaleDateString("en-IN", { month: "short" })}
+                  </tspan>
+                )}
               </text>
             </g>
           );
