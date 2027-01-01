@@ -2,14 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Lock, Shield, UserCheck } from "lucide-react";
-
-const QUICK_ROLES = [
-  { label: "Captain CV (Admin)",          email: "akshaj.25bas10100@vitbhopal.ac.in",    pass: "Admin@123",  tier: "ADMIN"  },
-  { label: "Captain EV · SPOC (Admin)",   email: "manas.25bas10041@vitbhopal.ac.in",     pass: "Admin@123",  tier: "ADMIN"  },
-  { label: "Faculty Advisor (Admin)",     email: "pushpdant.jain@vitbhopal.ac.in",       pass: "Admin@123",  tier: "ADMIN"  },
-  { label: "Corporate Member View",       email: "ankit.25bai11523@vitbhopal.ac.in",     pass: "Member@123", tier: "MEMBER" },
-];
+import { ArrowLeft, ArrowRight, Lock } from "lucide-react";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -181,48 +174,6 @@ export default function LoginPage() {
               </div>
             </div>
             <div className="h-px w-full" style={{ background: "var(--line)" }} />
-          </div>
-
-          {/* Quick credentials */}
-          <div className="mb-6">
-            <div className="vd-eyebrow text-[0.55rem] mb-2.5">Quick Role Fill</div>
-            <div className="grid grid-cols-2 gap-2">
-              {QUICK_ROLES.map((item) => {
-                const isSelected = email === item.email;
-                return (
-                  <button
-                    key={item.email}
-                    type="button"
-                    onClick={() => { setEmail(item.email); setPassword(item.pass); setError(""); }}
-                    className="text-left p-2.5 rounded-xl transition-all cursor-pointer"
-                    style={{
-                      background: isSelected ? "var(--orange-soft)" : "var(--bg-tint)",
-                      border: `1px solid ${isSelected ? "var(--orange-mid)" : "var(--line)"}`,
-                    }}
-                  >
-                    <div className="flex items-center gap-1 mb-0.5">
-                      {item.tier === "ADMIN" ? (
-                        <Shield className="w-2.5 h-2.5" style={{ color: "var(--orange)" }} />
-                      ) : (
-                        <UserCheck className="w-2.5 h-2.5" style={{ color: "var(--orange)" }} />
-                      )}
-                      <span
-                        className="font-mono-tech text-[0.54rem] font-bold uppercase tracking-wider"
-                        style={{ color: "var(--orange)" }}
-                      >
-                        {item.tier}
-                      </span>
-                    </div>
-                    <div
-                      className="text-xs font-semibold leading-tight"
-                      style={{ color: "var(--ink)" }}
-                    >
-                      {item.label}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
           </div>
 
           {/* Form */}

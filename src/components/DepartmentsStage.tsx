@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowUpRight, SlidersHorizontal } from "lucide-react";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import RpmDepartmentDial from "./RpmDepartmentDial";
 import defaultLayoutJson from "@/data/departmentsStudioLayout.json";
 import type {
@@ -15,31 +15,16 @@ const DEFAULT_STUDIO_CONFIG = defaultLayoutJson as DepartmentsStudioConfig;
 type DepartmentsStageProps = {
   initialDeptSlug?: string | null;
   studioConfig?: DepartmentsStudioConfig;
-  showStudioLink?: boolean;
 };
 
 export default function DepartmentsStage({
   initialDeptSlug = null,
   studioConfig = DEFAULT_STUDIO_CONFIG,
-  showStudioLink = false,
 }: DepartmentsStageProps) {
-  const [liveConfig, setLiveConfig] = useState<DepartmentsStudioConfig>(studioConfig);
-  const { stage, crew, kart, dial, card, departments } = liveConfig;
+  const { stage, crew, kart, dial, card, departments } = studioConfig;
 
   const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
   const [activeSlug, setActiveSlug] = useState<string | null>(initialDeptSlug);
-
-  // Instant cross-tab live updates whenever saved from /departments/studio
-  useEffect(() => {
-    if (typeof window === "undefined" || typeof BroadcastChannel === "undefined") return;
-    const ch = new BroadcastChannel("vayu_departments_studio");
-    ch.onmessage = (ev) => {
-      if (ev.data?.type === "layout-saved" && ev.data?.config) {
-        setLiveConfig(ev.data.config as DepartmentsStudioConfig);
-      }
-    };
-    return () => ch.close();
-  }, []);
 
   const activeDept: DepartmentSpecItem | null = activeSlug
     ? departments.find((d) => d.slug === activeSlug) ?? null
@@ -91,7 +76,7 @@ export default function DepartmentsStage({
 
       {/* Full-Width Stage Container cleared cleanly past the left FloatingSideMenu */}
       <div className="relative z-10 w-full max-w-[1440px] mx-auto flex-1 min-h-0 flex flex-col justify-between px-4 sm:px-6 md:pl-20 md:pr-6 pt-3 pb-3 sm:pt-4 sm:pb-3.5">
-        {/* Top Wordmark Header + optional Canva Studio shortcut in dev */}
+        {/* Top Wordmark Header */}
         <div className="shrink-0 flex items-start justify-between gap-4">
           <div
             className="transition-all duration-500 ease-out"
@@ -124,22 +109,6 @@ export default function DepartmentsStage({
               {stage.headerTitle}
             </h1>
           </div>
-
-          {showStudioLink && (
-            <Link
-              href="/departments/studio"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-mono-tech text-[10px] font-bold uppercase tracking-[0.14em] transition-all hover:scale-[1.03]"
-              style={{
-                background: "rgba(255,255,255,0.88)",
-                border: "1px solid rgba(255,79,0,0.3)",
-                color: "#18181b",
-                boxShadow: "0 4px 14px rgba(10,10,10,0.06)",
-              }}
-            >
-              <SlidersHorizontal className="w-3 h-3" style={{ color: "#FF4F00" }} />
-              Canva Studio Editor
-            </Link>
-          )}
         </div>
 
         {/* Interactive Stage Grid */}

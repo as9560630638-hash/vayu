@@ -35,7 +35,6 @@ export default async function DepartmentsPage({ searchParams }: DepartmentsPageP
         <DepartmentsStage
           initialDeptSlug={matched?.slug ?? null}
           studioConfig={studioConfig}
-          showStudioLink={process.env.NODE_ENV === "development"}
         />
       </main>
       <PublicFooter />
