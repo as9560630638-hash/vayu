@@ -122,12 +122,12 @@ function polygonSignedArea(pts: ContourPoint[]): number {
 }
 
 /**
- * Builds derived metallic albedo, roughness, metalness, and embossed Sobel
- * normal textures directly from `/newlogo.png` so feather strokes and lettering
- * read cleanly as milled chrome over satin obsidian titanium.
+ * Builds crisp porcelain-white & engraved-ink PBR textures directly from
+ * `/vayu-crest-white.png` so the 3D eagle crest stays bright white with clean
+ * black linework and a glossy clearcoat sheen.
  */
 function buildCrestPbrTextures(img: HTMLImageElement) {
-  const tw = 768;
+  const tw = 1024;
   const th = Math.round(tw * (img.height / img.width));
 
   const srcCanvas = document.createElement("canvas");
@@ -165,50 +165,44 @@ function buildCrestPbrTextures(img: HTMLImageElement) {
     const a = srcData[p + 3];
 
     const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-    const isSolid = a > 120;
-    // Remap black ink -> rich brushed titanium charcoal (#22242a) and white details -> chrome (#f6f7f9)
-    const bright = isSolid ? lum : 0.88;
-    const shade = Math.round(34 + bright * (248 - 34));
+    const isSolid = a > 96;
+    // Keep white enamel bright (#fbfbf9) and linework clean obsidian ink (#161618)
+    const bright = isSolid ? Math.max(0, Math.min(1, (lum - 0.12) / 0.78)) : 1.0;
+    const shade = Math.round(22 + bright * (252 - 22));
 
-    // Subtle linear brushed grain horizontally for authentic CNC metal realism
-    const gx = i % tw;
-    const gy = (i / tw) | 0;
-    const brush = ((Math.sin(gy * 0.65) + Math.cos(gx * 0.09)) * 0.5) * 4;
-    const cVal = Math.max(0, Math.min(255, Math.round(shade + brush)));
-
-    colorImg.data[p] = cVal;
-    colorImg.data[p + 1] = cVal;
-    colorImg.data[p + 2] = Math.min(255, cVal + 3);
+    colorImg.data[p] = shade;
+    colorImg.data[p + 1] = shade;
+    colorImg.data[p + 2] = Math.min(255, shade + (bright > 0.6 ? 0 : 2));
     colorImg.data[p + 3] = 255;
 
-    // Chrome trim is super glossy (~0.09 roughness); dark body is brushed satin (~0.28 roughness)
-    const roughVal = Math.round((0.28 - bright * 0.19) * 255);
+    // White porcelain face = smooth satin-gloss (~0.20); engraved ink lines = ~0.38
+    const roughVal = Math.round((0.38 - bright * 0.18) * 255);
     roughImg.data[p] = roughVal;
     roughImg.data[p + 1] = roughVal;
     roughImg.data[p + 2] = roughVal;
     roughImg.data[p + 3] = 255;
 
-    // Chrome rim = high metalness (~0.98); dark anodized base = ~0.78
-    const metalVal = Math.round((0.78 + bright * 0.2) * 255);
+    // Low metalness keeps white truly white under ACES + RoomEnvironment
+    const metalVal = Math.round((0.14 - bright * 0.09) * 255);
     metalImg.data[p] = metalVal;
     metalImg.data[p + 1] = metalVal;
     metalImg.data[p + 2] = metalVal;
     metalImg.data[p + 3] = 255;
 
-    heightField[i] = isSolid ? bright : 0.5;
+    heightField[i] = isSolid ? bright : 1.0;
   }
 
   colorCtx.putImageData(colorImg, 0, 0);
   roughCtx.putImageData(roughImg, 0, 0);
   metalCtx.putImageData(metalImg, 0, 0);
 
-  // Compute crisp embossed tangent-space Sobel normal map
+  // Compute gentle embossed tangent-space Sobel normal map (recessed crisp ink)
   const normCanvas = document.createElement("canvas");
   normCanvas.width = tw;
   normCanvas.height = th;
   const normCtx = normCanvas.getContext("2d")!;
   const normImg = normCtx.createImageData(tw, th);
-  const strength = 1.55;
+  const strength = 0.45;
 
   const hAt = (x: number, y: number) =>
     heightField[Math.max(0, Math.min(th - 1, y)) * tw + Math.max(0, Math.min(tw - 1, x))];
@@ -256,8 +250,8 @@ function buildCrestPbrTextures(img: HTMLImageElement) {
 }
 
 /**
- * Interactive Three.js 3D extruded metallic Vayu Drifters eagle emblem built from
- * `/newlogo.png`, oscillating gently with sweeping specular highlights.
+ * Interactive Three.js 3D extruded white-enamel Vayu Drifters eagle emblem
+ * built from `/vayu-crest-white.png`, oscillating gently with glossy sheen.
  */
 export default function LogoCrest3D() {
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -293,7 +287,7 @@ export default function LogoCrest3D() {
     host.addEventListener("pointerleave", onPointerLeave);
 
     const img = new Image();
-    img.src = "/newlogo.png";
+    img.src = "/vayu-crest-white.png";
 
     img.onload = () => {
       if (cancelled || !hostRef.current) return;
@@ -311,7 +305,7 @@ export default function LogoCrest3D() {
       renderer.setClearColor(0x000000, 0);
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.25;
+      renderer.toneMappingExposure = 1.08;
 
       host.innerHTML = "";
       renderer.domElement.style.display = "block";
@@ -327,7 +321,7 @@ export default function LogoCrest3D() {
       roomEnv.dispose();
 
       // Contour extraction on padded alpha mask
-      const mw = 176;
+      const mw = 240;
       const mh = Math.max(40, Math.round(mw * (img.height / img.width)));
       const pad = 3;
       const pw = mw + pad * 2;
@@ -388,13 +382,13 @@ export default function LogoCrest3D() {
       }
       shape.closePath();
 
-      const depth = 0.16;
+      const depth = 0.14;
       const extrudeGeo = new THREE.ExtrudeGeometry(shape, {
         depth,
         bevelEnabled: true,
-        bevelThickness: 0.022,
-        bevelSize: 0.012,
-        bevelSegments: 2,
+        bevelThickness: 0.02,
+        bevelSize: 0.01,
+        bevelSegments: 3,
         curveSegments: 2,
       });
       extrudeGeo.translate(0, 0, -depth / 2);
@@ -421,23 +415,23 @@ export default function LogoCrest3D() {
       const faceMat = new THREE.MeshPhysicalMaterial({
         map: colorMap,
         normalMap,
-        normalScale: new THREE.Vector2(0.95, 0.95),
+        normalScale: new THREE.Vector2(0.55, 0.55),
         roughnessMap,
         metalnessMap,
         roughness: 1.0,
         metalness: 1.0,
         clearcoat: 1.0,
-        clearcoatRoughness: 0.09,
-        envMapIntensity: 1.5,
+        clearcoatRoughness: 0.1,
+        envMapIntensity: 0.65,
       });
 
       const edgeChromeMat = new THREE.MeshPhysicalMaterial({
-        color: new THREE.Color("#d8dce3"),
-        metalness: 0.98,
-        roughness: 0.14,
-        clearcoat: 1.0,
-        clearcoatRoughness: 0.07,
-        envMapIntensity: 1.75,
+        color: new THREE.Color("#eceae4"),
+        metalness: 0.22,
+        roughness: 0.22,
+        clearcoat: 0.9,
+        clearcoatRoughness: 0.12,
+        envMapIntensity: 0.9,
       });
 
       const crestMesh = new THREE.Mesh(extrudeGeo, [faceMat, edgeChromeMat]);
@@ -445,24 +439,24 @@ export default function LogoCrest3D() {
       crestGroup.add(crestMesh);
       scene.add(crestGroup);
 
-      // Studio lighting + sweeping specular glint light + subtle Vayu orange rim
-      const amb = new THREE.AmbientLight("#fffaf2", 0.55);
+      // Studio lighting + sweeping specular glint light + subtle warm rim
+      const amb = new THREE.AmbientLight("#ffffff", 1.15);
       scene.add(amb);
 
-      const topKey = new THREE.DirectionalLight("#ffffff", 1.55);
-      topKey.position.set(2.5, 3.8, 4.5);
+      const topKey = new THREE.DirectionalLight("#ffffff", 1.1);
+      topKey.position.set(2.2, 3.6, 5.0);
       scene.add(topKey);
 
-      const glintLight = new THREE.PointLight("#ffffff", 9.5, 16, 1.6);
-      glintLight.position.set(-2.5, 1.4, 3.4);
+      const glintLight = new THREE.PointLight("#ffffff", 10.0, 18, 1.5);
+      glintLight.position.set(-2.5, 1.4, 3.6);
       scene.add(glintLight);
 
-      const orangeRim = new THREE.PointLight("#ff4f00", 8.5, 10, 1.7);
+      const orangeRim = new THREE.PointLight("#ff6a26", 4.5, 10, 1.8);
       orangeRim.position.set(2.4, -0.6, -1.6);
       scene.add(orangeRim);
 
-      const fillLeft = new THREE.DirectionalLight("#f4f6ff", 0.85);
-      fillLeft.position.set(-3.5, 0.5, 2.5);
+      const fillLeft = new THREE.DirectionalLight("#f7f7f5", 0.72);
+      fillLeft.position.set(-3.5, 0.6, 3.0);
       scene.add(fillLeft);
 
       const ro = new ResizeObserver(() => {
@@ -554,10 +548,10 @@ export default function LogoCrest3D() {
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/newlogo.png"
+              src="/vayu-crest-white.png"
               alt="Vayu Drifters emblem"
-              className="max-h-[210px] w-auto object-contain opacity-85"
-              style={{ filter: "drop-shadow(0 16px 24px rgba(10,10,10,0.16))" }}
+              className="max-h-[210px] w-auto object-contain opacity-95"
+              style={{ filter: "drop-shadow(0 14px 24px rgba(10,10,10,0.12))" }}
             />
           </div>
         )}

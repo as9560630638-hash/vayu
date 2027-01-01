@@ -5,7 +5,6 @@ export type CrewMemberId =
   | "member_05"
   | "member_06"
   | "member_anushka"
-  | "member_abdur"
   | string;
 
 export interface StageConfig {
@@ -130,7 +129,6 @@ export const CREW_GALLERY_ASSETS = [
   "/departments/crew/member_05.png",
   "/departments/crew/member_06.png",
   "/departments/crew/member_anushka.png",
-  "/departments/crew/member_abdur_placeholder.png",
 ];
 
 export const HARDWARE_GALLERY_ASSETS = [

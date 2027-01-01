@@ -345,13 +345,6 @@
       "role": "General Manager (EV)",
       "image": "/departments/crew/member_03.png",
       "featuredOnHome": false
-    },
-    {
-      "name": "Abdur Rahman Usmani",
-      "role": "HOD, CAD & CAE",
-      "image": "/departments/crew/member_abdur_placeholder.png",
-      "deptSlug": "cad-cae",
-      "featuredOnHome": false
     }
   ],
   "mediaPage": [
