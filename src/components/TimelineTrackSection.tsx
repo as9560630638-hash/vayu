@@ -6,7 +6,7 @@ import { Award, ChevronDown, Compass, Eye, Trophy } from "lucide-react";
 type AchievementItem = {
   title: string;
   recipient?: string;
-  reward: string;
+  reward?: string;
 };
 
 type StopDef = {
@@ -126,17 +126,10 @@ const STOPS: StopDef[] = [
     anchorTop: true,
     achievements: [
       {
-        title: "Best Woman Participant Award",
-        recipient: "RIYA VERMA",
-        reward: "₹5,000 (Cheque & Trophy)",
+        title: "AIR 2 - Cost and Manufacturing",
       },
       {
-        title: "ISIE Future Award",
-        reward: "₹5,000 (Cheque)",
-      },
-      {
-        title: "Runner-Up — Cost & Manufacturing Award",
-        reward: "Trophy",
+        title: "AIR 4 - Design Report",
       },
     ],
   },
@@ -629,9 +622,11 @@ export default function TimelineTrackSection() {
                                       {ach.title}
                                       {ach.recipient ? ` — ${ach.recipient}` : ""}
                                     </div>
-                                    <div className="font-mono-tech text-[9px] font-semibold text-[#FF4F00] leading-tight">
-                                      {ach.reward}
-                                    </div>
+                                    {ach.reward && (
+                                      <div className="font-mono-tech text-[9px] font-semibold text-[#FF4F00] leading-tight">
+                                        {ach.reward}
+                                      </div>
+                                    )}
                                   </div>
                                 ))}
                               </div>
