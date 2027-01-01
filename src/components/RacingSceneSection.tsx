@@ -8,7 +8,7 @@
  * framed in the remaining 40%, swapping sides on every section change.
  *
  * MVP scope: stylised cherry-blossom track (sunset env + fog + instanced sakura
- * trees + asphalt ground + the Batmobile GLB).  No real road mesh yet — car
+ * trees + asphalt ground + the Go-Kart GLB). No real road mesh yet — kart
  * sits on an asphalt plane with blossom trees orbiting.
  */
 
@@ -40,7 +40,7 @@ function CameraRig({ side }: { side: "left" | "right" }) {
   return null;
 }
 
-function Batmobile({ url }: { url: string }) {
+function HeroKartModel({ url }: { url: string }) {
   const gltf = useLoader(GLTFLoader, url);
   const ref = useRef<THREE.Group>(null);
 
@@ -142,13 +142,18 @@ function PetalMotes() {
 
   const basis = useMemo(() => {
     const arr: { x: number; y0: number; z: number; speed: number; phase: number }[] = [];
+    let seed = 4242;
+    const rand = () => {
+      seed = (seed * 9301 + 49297) % 233280;
+      return seed / 233280;
+    };
     for (let i = 0; i < COUNT; i++) {
       arr.push({
-        x: (Math.random() - 0.5) * 14,
-        y0: Math.random() * 3,
-        z: (Math.random() - 0.5) * 14,
-        speed: 0.15 + Math.random() * 0.25,
-        phase: Math.random() * Math.PI * 2,
+        x: (rand() - 0.5) * 14,
+        y0: rand() * 3,
+        z: (rand() - 0.5) * 14,
+        speed: 0.15 + rand() * 0.25,
+        phase: rand() * Math.PI * 2,
       });
     }
     return arr;
@@ -210,7 +215,7 @@ function Scene({ modelUrl, side }: { modelUrl: string; side: "left" | "right" })
       <PetalMotes />
 
       <Suspense fallback={null}>
-        <Batmobile url={modelUrl} />
+        <HeroKartModel url={modelUrl} />
       </Suspense>
     </>
   );

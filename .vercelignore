@@ -1,0 +1,17 @@
+# Exclude scratch scripts, debug screenshots, logs, and unused heavy 3D environment assets from Vercel deployment
+.next-*.log
+/*.py
+/ALL_VARIANTS.png
+/debug_*.png
+/fullpage_*.png
+/racing_panel*.png
+/sect_*.png
+/variant*.png
+/verify_*.png
+/scripts
+/public/assets
+/public/bic-runner.html
+/public/cad-timeline-studio.html
+/public/flow-previs.html
+/public/timeline/topdown-kart.png
+/public/timeline/track-road.jpg

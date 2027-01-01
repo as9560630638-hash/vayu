@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Montserrat, Roboto_Mono, Pixelify_Sans } from "next/font/google";
 import "./globals.css";
+import PersistentScene from "@/3d/PersistentScene";
 
 const montserrat = Montserrat({
   variable: "--font-display",
@@ -44,9 +45,13 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${montserrat.variable} ${inter.variable} ${robotoMono.variable} ${pixelify.variable} h-full antialiased`}
+      className={`${montserrat.variable} ${inter.variable} ${robotoMono.variable} ${pixelify.variable} antialiased`}
     >
-      <body className="min-h-full flex flex-col selection:bg-[#FF4F00] selection:text-white">
+      <body
+        className="min-h-full flex flex-col selection:bg-[#FF4F00] selection:text-white"
+        style={{ background: "#efede6" }}
+      >
+        <PersistentScene />
         {children}
       </body>
     </html>

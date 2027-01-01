@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
 import {
   Home, Gauge, Users, Building2, Image as ImageIcon, Send, Mail, Trophy,
@@ -11,21 +13,25 @@ type Item = {
   label: string;
   icon: typeof Home;
   href: string;
+  routeHref: string;
+  matchPath?: string;
   group: number;
 };
 
 const ITEMS: Item[] = [
-  { label: "Home",         icon: Home,       href: "#hero",         group: 1 },
-  { label: "Specs",        icon: Gauge,      href: "#specs",        group: 1 },
-  { label: "Departments",  icon: Building2,  href: "#departments",  group: 1 },
-  { label: "Team",         icon: Users,      href: "#team",         group: 2 },
-  { label: "Achievements", icon: Trophy,     href: "#achievements", group: 2 },
-  { label: "Gallery",      icon: ImageIcon,  href: "#media",        group: 2 },
-  { label: "Apply",        icon: Send,       href: "/apply",        group: 3 },
-  { label: "Contact",      icon: Mail,       href: "/contact",      group: 3 },
+  { label: "Home",         icon: Home,       href: "#hero",         routeHref: "/",              matchPath: "/",            group: 1 },
+  { label: "Specs",        icon: Gauge,      href: "/specs",        routeHref: "/specs",         matchPath: "/specs",       group: 1 },
+  { label: "Departments",  icon: Building2,  href: "/departments",  routeHref: "/departments",   matchPath: "/departments", group: 1 },
+  { label: "Team",         icon: Users,      href: "/team",         routeHref: "/team",          matchPath: "/team",        group: 2 },
+  { label: "Achievements", icon: Trophy,     href: "#achievements", routeHref: "/#achievements", group: 2 },
+  { label: "Gallery",      icon: ImageIcon,  href: "/media",        routeHref: "/media",         matchPath: "/media",       group: 2 },
+  { label: "Apply",        icon: Send,       href: "/apply",        routeHref: "/apply",         matchPath: "/apply",       group: 3 },
+  { label: "Contact",      icon: Mail,       href: "/contact",      routeHref: "/contact",       matchPath: "/contact",     group: 3 },
 ];
 
 export default function FloatingSideMenu() {
+  const pathname = usePathname();
+  const isHome = pathname === "/";
   const [active, setActive] = useState<number | null>(null);
   const expanded = active !== null;
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -45,8 +51,8 @@ export default function FloatingSideMenu() {
     setActive(i);
   };
 
-  const handleClick = (e: React.MouseEvent, href: string) => {
-    if (!href.startsWith("#")) return;
+  const handleAnchorClick = (e: React.MouseEvent, href: string) => {
+    if (!isHome || !href.startsWith("#")) return;
     e.preventDefault();
     const target = document.querySelector(href);
     if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -83,7 +89,10 @@ export default function FloatingSideMenu() {
       >
         {ITEMS.map((item, i) => {
           const Icon = item.icon;
-          const isActive = active === i;
+          const isHovered = active === i;
+          const isCurrent = !isHome && item.matchPath === pathname;
+          const isHighlighted = isHovered || isCurrent;
+          const resolvedHref = isHome ? item.href : item.routeHref;
           const needsSeparator = i > 0 && item.group !== ITEMS[i - 1].group;
           return (
             <div
@@ -97,29 +106,29 @@ export default function FloatingSideMenu() {
                   style={{ width: 14, height: 1, background: "rgba(10,10,10,0.08)" }}
                 />
               )}
-              <a
-                href={item.href}
-                onClick={(e) => handleClick(e, item.href)}
+              <Link
+                href={resolvedHref}
+                onClick={(e) => handleAnchorClick(e, item.href)}
                 aria-label={item.label}
                 className="flex items-center justify-center mx-auto transition-colors"
                 style={{
                   width: 32,
                   height: 32,
                   borderRadius: 999,
-                  background: isActive ? "rgba(255,79,0,0.14)" : "transparent",
-                  color: isActive ? "var(--orange)" : "var(--ink-soft)",
+                  background: isHighlighted ? "rgba(255,79,0,0.14)" : "transparent",
+                  color: isHighlighted ? "var(--orange)" : "var(--ink-soft)",
                 }}
               >
                 <Icon
-                  strokeWidth={isActive ? 2 : 1.8}
+                  strokeWidth={isHighlighted ? 2 : 1.8}
                   style={{ width: 17, height: 17 }}
                 />
-              </a>
+              </Link>
 
               {/* Floating label — ALL labels show when any item is active */}
-              <a
-                href={item.href}
-                onClick={(e) => handleClick(e, item.href)}
+              <Link
+                href={resolvedHref}
+                onClick={(e) => handleAnchorClick(e, item.href)}
                 onMouseEnter={() => setItemActive(i)}
                 className="absolute whitespace-nowrap font-medium text-[0.76rem] px-3 py-1.5 rounded-full"
                 style={{
@@ -130,9 +139,9 @@ export default function FloatingSideMenu() {
                     : "translate(-8px, -50%) scale(0.94)",
                   opacity: expanded ? 1 : 0,
                   pointerEvents: expanded ? "auto" : "none",
-                  background: isActive ? "var(--orange)" : "var(--ink)",
+                  background: isHighlighted ? "var(--orange)" : "var(--ink)",
                   color: "#fff",
-                  boxShadow: isActive
+                  boxShadow: isHighlighted
                     ? "0 4px 18px rgba(255,79,0,0.35)"
                     : "0 3px 10px rgba(10,10,10,0.15)",
                   transition:
@@ -149,12 +158,12 @@ export default function FloatingSideMenu() {
                     transform: "translateY(-50%) rotate(45deg)",
                     width: 8,
                     height: 8,
-                    background: isActive ? "var(--orange)" : "var(--ink)",
+                    background: isHighlighted ? "var(--orange)" : "var(--ink)",
                     borderRadius: 1,
                     transition: "background 0.18s ease",
                   }}
                 />
-              </a>
+              </Link>
             </div>
           );
         })}

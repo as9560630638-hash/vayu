@@ -1,4 +1,5 @@
 export function resolveTeamImage(rawPath: string): string {
+  if (rawPath.startsWith("/departments/")) return rawPath;
   const filename = rawPath.replace(/^\/+/, "");
   return `/team/${encodeURIComponent(filename)}`;
 }

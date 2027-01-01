@@ -15,10 +15,10 @@
     "copyright": "© 2026 Vayu Drifters - VIT Bhopal. All rights reserved."
   },
   "theme": {
-    "background": "#000000",
-    "loaderBackground": "#111112",
+    "background": "#efede6",
+    "loaderBackground": "#f5f3ed",
     "accent": "#FF4F00",
-    "accentHover": "#ff6a2a",
+    "accentHover": "#ff6520",
     "fonts": [
       "Montserrat",
       "Inter",
@@ -49,12 +49,10 @@
   ],
   "home": {
     "hero": {
-      "backgroundImage": "/external/hero-gokart.jpg",
       "titleLine1": "GO KART",
       "titleLine2": "RACING TEAM",
       "tagline": "Drift into the thrill and future engineering excellence",
       "ctaLabel": "JOIN TEAM",
-      "ctaOldHref": "https://forms.gle/NnNb5UiYLnRpMz7W9",
       "ctaNewRoute": "/apply"
     },
     "about": {
@@ -115,125 +113,120 @@
     },
     "departmentsOverview": {
       "technical": [
-        "Powertrain",
         "CAD & CAE",
-        "Rollcage",
-        "Vehicle Dynamic",
-        "Electronics & Innovation",
-        "Inventory & Fabrication"
+        "Powertrain",
+        "Vehicle Dynamics",
+        "Manufacturing",
+        "Brakes"
       ],
       "nonTechnical": [
-        "Sales, PR & Outreach",
-        "Graphic Designing",
-        "Media & Marketing",
-        "Finance",
-        "Documentation"
+        "Corporate"
       ]
     },
     "timeline": [
       {
         "year": "2024",
-        "title": "Team Founded",
-        "description": "Vayu Drifters established",
+        "title": "Team Founded (Baseline Research Phase)",
+        "description": "Team VayuDrifters established at VIT Bhopal University across foundational CAD, powertrain, and vehicle dynamics research",
         "status": "completed"
       },
       {
         "year": "2025",
-        "title": "CV Go Kart Launch",
-        "description": "Successfully launched our Combustion Vehicle (CV) go kart",
+        "title": "First CV Go-Kart Built — Ready & IKR Participation",
+        "description": "Fabricated our first combustion go-kart platform and competed at Indian Karting Race (IKR)",
         "status": "completed"
       },
       {
         "year": "2026",
-        "title": "EV Go Kart Launch",
-        "description": "Launching our first Electric Vehicle (EV) go kart",
-        "status": "planned"
+        "title": "CV Go-Kart at IKR 2026 — 3 National Awards",
+        "description": "8th–12th Oct 2026: Best Woman Participant Award (Riya Verma, ₹5,000 Cheque & Trophy), ISIE Future Award (₹5,000 Cheque), and Runner-Up Cost & Manufacturing Award (Trophy)",
+        "status": "completed"
+      },
+      {
+        "year": "2027",
+        "title": "EV Go-Kart R&D & CV Refinements",
+        "description": "Electric go-kart research & development alongside refinements in the CV go-kart",
+        "status": "active"
       }
     ],
     "timelineStats": [
       {
         "value": "3",
-        "label": "Years Active"
+        "label": "IKR 2026 Awards"
       },
       {
-        "value": "1000+",
-        "label": "Man Hours"
+        "value": "₹10K",
+        "label": "Prize Purse"
       },
       {
         "value": "45+",
         "label": "Team Members"
       },
       {
-        "value": "150+",
-        "label": "Simulation Runs"
+        "value": "CV+EV",
+        "label": "2027 Dual Build"
       }
     ]
   },
   "departmentsPage": [
     {
-      "name": "Mechanical Engineering",
-      "description": "Design, fabrication, and optimization of chassis, suspension, and structural components.",
+      "name": "Corporate",
+      "description": "Sponsor partnerships, title collaborations, brand identity, finance, and outreach.",
       "roles": [
-        "Chassis Design & CAD",
-        "Suspension System",
-        "Ergonomics & Driver Safety",
-        "Rollcage Fabrication",
-        "Material Selection & Testing"
+        "Sponsorship & Partnerships",
+        "Finance & BOM Control",
+        "Brand & Outreach",
+        "Documentation & Audits"
+      ]
+    },
+    {
+      "name": "CAD & CAE",
+      "description": "Full-vehicle 3D SolidWorks assemblies, FEA stress validation, and manufacturing drawings.",
+      "roles": [
+        "SolidWorks Full-Kart CAD",
+        "Torsional Stiffness FEA",
+        "Kinematics Packaging",
+        "Billet Tolerance Blueprints"
       ]
     },
     {
       "name": "Powertrain",
-      "description": "Engine performance, transmission systems, and power delivery optimization.",
+      "description": "Engine calibration, intake, custom titanium exhaust fabrication, and drivetrain efficiency.",
       "roles": [
-        "Engine Tuning & Calibration",
-        "Fuel System Design",
-        "CVT Optimization",
-        "Exhaust System Design",
-        "Dyno Testing & Analysis"
-      ]
-    },
-    {
-      "name": "Electronics & DAE",
-      "description": "Data acquisition, telemetry systems, and electronic control units.",
-      "roles": [
-        "Sensor Integration",
-        "ECU Programming",
-        "Telemetry Systems",
-        "Data Analysis",
-        "Wiring Harness Design"
+        "Hero Xtreme 160R 4V Tuning",
+        "Titanium Exhaust Header",
+        "Chain Drive & Gearing",
+        "Dyno & Thermal Testing"
       ]
     },
     {
       "name": "Vehicle Dynamics",
-      "description": "Testing, validation, and performance optimization of the complete vehicle system.",
+      "description": "Steering geometry, suspension setup, corner weighting, and high-speed circuit handling.",
       "roles": [
-        "Testing & Validation",
-        "Aerodynamics Analysis",
-        "Tire Performance Testing",
-        "Weight Distribution",
-        "Lap Time Optimization"
+        "Ackermann & Steering Spec",
+        "Alignment & Corner Weights",
+        "Tire Slip & Grip Testing",
+        "Lap Time Calibration"
       ]
     },
     {
-      "name": "Management",
-      "description": "Team coordination, finance, documentation, and competition logistics.",
+      "name": "Manufacturing",
+      "description": "4130 Chromoly TIG spaceframe fabrication, fixture jigging, CNC machining, and assembly.",
       "roles": [
-        "Project Management",
-        "Budget & Finance",
-        "Documentation & Reports",
-        "Competition Registration",
-        "Team Coordination"
+        "Chromoly TIG Welding",
+        "Fixture & Jig Fabrication",
+        "CNC 6061 Billet Hardware",
+        "Workshop Quality Control"
       ]
     },
     {
-      "name": "Marketing & Media",
-      "description": "Brand building, social media, sponsorship outreach, and public relations.",
+      "name": "Brakes",
+      "description": "Hydraulic dual-circuit braking calibration, custom SS304 rotors, and track stopping tests.",
       "roles": [
-        "Social Media Management",
-        "Sponsorship Proposals",
-        "Event Photography/Videography",
-        "Content Creation",
-        "Brand Development"
+        "180 mm SS304 Rotor Design",
+        "Hydraulic Line & Bleed Spec",
+        "Master Cylinder Ratioing",
+        "Scrutineering Brake Lock"
       ]
     }
   ],
@@ -306,66 +299,45 @@
   },
   "teamPage": [
     {
-      "name": "Dr. Pushpdant Jain",
-      "role": "Faculty Advisor",
-      "image": "/Pushpdantjain.png",
-      "linkedin": "https://www.linkedin.com/in/dr-pushpdant-jain-02241711/",
+      "name": "Akshak",
+      "role": "Co-Captain & Corporate HOD",
+      "image": "/departments/crew/member_06.png",
+      "deptSlug": "corporate",
       "featuredOnHome": false
     },
     {
-      "name": "Dr. Shiv Manjree",
-      "role": "Faculty Advisor",
-      "image": "/shivmanjree.png",
-      "linkedin": "https://www.linkedin.com/in/dr-shiv-manjaree-gopaliya-143839184/",
+      "name": "Powertrain Lead",
+      "role": "Co-Captain & Powertrain HOD",
+      "image": "/departments/crew/member_01.png",
+      "deptSlug": "powertrain",
       "featuredOnHome": false
     },
     {
-      "name": "Pardeep Kumar",
-      "role": "Founder",
-      "image": "/pardeepupdated2.png",
-      "linkedin": "https://www.linkedin.com/in/pardeep-kumar-454223251/",
-      "featuredOnHome": true
-    },
-    {
-      "name": "Pooja Prajapati",
-      "role": "Senior Advisor",
-      "image": "/pooja prajapati .png",
-      "linkedin": "https://www.linkedin.com/in/pooja-prajapati-02ab55251/",
-      "featuredOnHome": true
-    },
-    {
-      "name": "Akhiranandan Yadav",
-      "role": "Head of CAD & CAE",
-      "image": "/Akhiranandan.png",
-      "linkedin": "https://www.linkedin.com/in/akhiranandhan-yadav-sagni/",
+      "name": "Yug",
+      "role": "Vice Captain CV & Manufacturing HOD",
+      "image": "/departments/crew/member_05.png",
+      "deptSlug": "manufacturing",
       "featuredOnHome": false
     },
     {
-      "name": "Nikhil Kumar",
-      "role": "Senior Advisor",
-      "image": "/Nikhilkumar.png",
-      "linkedin": "#",
+      "name": "Anushak",
+      "role": "General Manager CV & Brakes HOD",
+      "image": "/departments/crew/member_04.png",
+      "deptSlug": "brakes",
       "featuredOnHome": false
     },
     {
-      "name": "Riya Verma",
-      "role": "Captain",
-      "image": "/Riyaupdated.jpeg",
-      "linkedin": "https://www.linkedin.com/in/riya-verma-427709285/",
-      "featuredOnHome": true
+      "name": "Abdul",
+      "role": "CAD & CAE HOD",
+      "image": "/departments/crew/member_02.png",
+      "deptSlug": "cad-cae",
+      "featuredOnHome": false
     },
     {
-      "name": "Pushpak Chanda",
-      "role": "Senior Advisor & Vice Captain",
-      "image": "/pushpakupdated.jpg",
-      "linkedin": "https://www.linkedin.com/in/pushpak-chanda-6a880028b/",
-      "featuredOnHome": true
-    },
-    {
-      "name": "Rishav Kumar",
-      "role": "General Manager",
-      "image": "/rishab.png",
-      "linkedin": "#",
+      "name": "Khanak",
+      "role": "Vehicle Dynamics HOD",
+      "image": "/departments/crew/member_03.png",
+      "deptSlug": "vehicle-dynamics",
       "featuredOnHome": false
     }
   ],
@@ -407,23 +379,6 @@
       "size": "large"
     }
   ],
-  "recruitmentCtaAudit": {
-    "externalGoogleFormUrl": "https://forms.gle/NnNb5UiYLnRpMz7W9",
-    "occurrencesInBundle": 4,
-    "bundleOffsets": [
-      510697,
-      1512384,
-      1542127,
-      1547737
-    ],
-    "locations": [
-      "Home Hero ('JOIN TEAM')",
-      "Home Departments Overview ('JOIN A DEPARTMENT')",
-      "Departments Page ('JOIN A DEPARTMENT')",
-      "Team Page ('APPLY NOW' — currently notes 'use @vitbhopal.ac.in gmail to access')"
-    ],
-    "targetInternalRoute": "/apply"
-  },
   "teamPortalDepartments": [
     "Corporate",
     "Combustion Vehicle (CV)",

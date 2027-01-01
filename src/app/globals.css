@@ -46,14 +46,17 @@
 
 /* ─── BASE ───────────────────────────────────────────────────────────────── */
 html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 20px;
-}
-html, body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans), -apple-system, system-ui, sans-serif;
-  overflow-x: hidden;
+  scroll-behavior: smooth;
+  scroll-padding-top: 20px;
+}
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans), -apple-system, system-ui, sans-serif;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -847,3 +850,82 @@ body::before {
 
 /* ─── BACKWARDS COMPAT — things pages may still reference ────────────────── */
 .vd-spin-card, .vd-spin-card-inner { border-radius: var(--r-lg); }
+
+/* ─── HERO CAROUSEL — vignette + motion-blur + decoration ───────────────────
+   .vd-card-vignette  — mask-image on CSS3D host divs: fades all 4 edges
+   .vd-hero-glow      — pulsing orange ambient haze behind the car
+   .vd-hero-ring      — breathing outer ring for depth
+   ─────────────────────────────────────────────────────────────────────────── */
+
+.vd-card-vignette {
+  /* Intersect two linear gradients → all-4-edge feather */
+  mask-image:
+    linear-gradient(to bottom, transparent 0%, black 13%, black 87%, transparent 100%),
+    linear-gradient(to right,  transparent 0%, black 8%,  black 92%, transparent 100%);
+  mask-composite: intersect;
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent 0%, black 13%, black 87%, transparent 100%),
+    linear-gradient(to right,  transparent 0%, black 8%,  black 92%, transparent 100%);
+  -webkit-mask-composite: destination-in;
+  /* Keep blur transition smooth */
+  transition: filter 0.08s linear;
+}
+
+@keyframes vd-orange-pulse {
+  0%, 100% { opacity: 0.5; transform: translate(-50%, -50%) scale(1);    }
+  50%       { opacity: 0.9; transform: translate(-50%, -50%) scale(1.11); }
+}
+
+@keyframes vd-ring-breath {
+  0%, 100% { opacity: 0.14; transform: translate(-50%, -50%) scale(1);    }
+  50%       { opacity: 0.28; transform: translate(-50%, -50%) scale(1.05); }
+}
+
+.vd-hero-glow {
+  position: absolute;
+  left: 50%; top: 60%;
+  width: 55%; height: 30%;
+  background: radial-gradient(ellipse at 50% 50%,
+    rgba(255,79,0,0.22) 0%,
+    rgba(255,100,32,0.08) 48%,
+    transparent 72%);
+  filter: blur(48px);
+  pointer-events: none;
+  animation: vd-orange-pulse 4.5s ease-in-out infinite;
+  z-index: 0;
+}
+
+.vd-hero-ring {
+  position: absolute;
+  left: 50%; top: 58%;
+  width: 72%; aspect-ratio: 1 / 0.42;
+  border: 1px solid rgba(255,79,0,0.22);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: vd-ring-breath 5s ease-in-out infinite;
+  z-index: 0;
+}
+
+/* Subtle speed-line shimmer across the hero — purely decorative */
+@keyframes vd-shimmer-pass {
+  0%   { transform: translateX(-120%) skewX(-18deg); opacity: 0; }
+  10%  { opacity: 0.9; }
+  90%  { opacity: 0.9; }
+  100% { transform: translateX(220%) skewX(-18deg); opacity: 0; }
+}
+.vd-hero-shimmer {
+  position: absolute;
+  top: 0; bottom: 0;
+  left: 0;
+  width: 3px;
+  background: linear-gradient(to bottom,
+    transparent 0%,
+    rgba(255,79,0,0.0) 20%,
+    rgba(255,79,0,0.35) 50%,
+    rgba(255,79,0,0.0) 80%,
+    transparent 100%);
+  pointer-events: none;
+  animation: vd-shimmer-pass 7s cubic-bezier(0.4,0,0.6,1) infinite;
+  animation-delay: 2s;
+  z-index: 0;
+}

@@ -1,0 +1,330 @@
+{
+  "version": 1,
+  "stage": {
+    "headerEyebrow": "VAYU —",
+    "headerSubtitle": "06 CORE DIVISIONS · CREW & HARDWARE",
+    "headerTitle": "DEPARTMENTS",
+    "footerOverviewLeft": "06 TEAM LEADS · RUDRA #02 STUDIO OVERVIEW",
+    "footerOverviewRight": "HOVER & CLICK ANY SECTOR ON THE RPM METER TO ISOLATE HOD",
+    "stageHeightVh": 69,
+    "overviewLeftWeight": 1.46,
+    "overviewRightWeight": 0.94,
+    "focusLeftWeight": 1.06,
+    "focusDialWeight": 0.72,
+    "focusCardWeight": 0.92
+  },
+  "crew": [
+    {
+      "id": "member_03",
+      "image": "/departments/crew/member_03.png",
+      "roleTag": "Khanak · Vehicle Dynamics HOD",
+      "isCaptain": false,
+      "overviewLeftPct": 12.5,
+      "overviewBottomPct": 3,
+      "baseScale": 0.92,
+      "zIndex": 3,
+      "flipX": false,
+      "rotationDeg": 0,
+      "visible": true,
+      "locked": false,
+      "focusLeftPct": 73,
+      "focusBottomPct": 3,
+      "focusScale": 0.96
+    },
+    {
+      "id": "member_04",
+      "image": "/departments/crew/member_04.png",
+      "roleTag": "Anushak · GM CV & Brakes HOD",
+      "isCaptain": false,
+      "overviewLeftPct": 27,
+      "overviewBottomPct": 3,
+      "baseScale": 0.97,
+      "zIndex": 4,
+      "flipX": false,
+      "rotationDeg": 0,
+      "visible": true,
+      "locked": false,
+      "focusLeftPct": 73,
+      "focusBottomPct": 3,
+      "focusScale": 1.01
+    },
+    {
+      "id": "member_01",
+      "image": "/departments/crew/member_01.png",
+      "roleTag": "Co-Captain · Powertrain HOD",
+      "isCaptain": true,
+      "overviewLeftPct": 43,
+      "overviewBottomPct": 3,
+      "baseScale": 1.04,
+      "zIndex": 6,
+      "flipX": false,
+      "rotationDeg": 0,
+      "visible": true,
+      "locked": false,
+      "focusLeftPct": 73,
+      "focusBottomPct": 3,
+      "focusScale": 1.08
+    },
+    {
+      "id": "member_06",
+      "image": "/departments/crew/member_06.png",
+      "roleTag": "Akshak · Corporate HOD & Co-Captain",
+      "isCaptain": true,
+      "overviewLeftPct": 58,
+      "overviewBottomPct": 3,
+      "baseScale": 1.03,
+      "zIndex": 6,
+      "flipX": false,
+      "rotationDeg": 0,
+      "visible": true,
+      "locked": false,
+      "focusLeftPct": 73,
+      "focusBottomPct": 3,
+      "focusScale": 1.07
+    },
+    {
+      "id": "member_02",
+      "image": "/departments/crew/member_02.png",
+      "roleTag": "Abdul · CAD & CAE HOD",
+      "isCaptain": false,
+      "overviewLeftPct": 73,
+      "overviewBottomPct": 3,
+      "baseScale": 0.96,
+      "zIndex": 4,
+      "flipX": false,
+      "rotationDeg": 0,
+      "visible": true,
+      "locked": false,
+      "focusLeftPct": 73,
+      "focusBottomPct": 3,
+      "focusScale": 1
+    },
+    {
+      "id": "member_05",
+      "image": "/departments/crew/member_05.png",
+      "roleTag": "Yug · Vice Captain CV & Manufacturing HOD",
+      "isCaptain": false,
+      "overviewLeftPct": 87,
+      "overviewBottomPct": 3,
+      "baseScale": 0.9,
+      "zIndex": 3,
+      "flipX": false,
+      "rotationDeg": 0,
+      "visible": true,
+      "locked": false,
+      "focusLeftPct": 73,
+      "focusBottomPct": 3,
+      "focusScale": 0.94
+    }
+  ],
+  "kart": {
+    "image": "/departments/components/rudra_kart.png?v=8",
+    "visible": true,
+    "locked": false,
+    "overviewLeftPct": 50,
+    "overviewBottomPct": 2,
+    "overviewWidthPct": 76,
+    "overviewMaxWidthPx": 565,
+    "overviewScale": 1,
+    "overviewRotationDeg": 0,
+    "overviewFlipX": false,
+    "overviewZIndex": 20,
+    "focusLeftPct": 35,
+    "focusBottomPct": 2,
+    "focusWidthPct": 82,
+    "focusMaxWidthPx": 445,
+    "focusScale": 1,
+    "focusRotationDeg": 0,
+    "focusFlipX": false,
+    "focusZIndex": 20
+  },
+  "dial": {
+    "overviewOffsetX": 0,
+    "overviewOffsetY": 0,
+    "overviewScale": 1,
+    "overviewOuterR": 96,
+    "overviewInnerR": 79,
+    "overviewHubR": 32,
+    "overviewLabelRx": 122,
+    "overviewLabelRy": 112,
+    "overviewStartDeg": 145,
+    "overviewSweepDeg": 250,
+    "overviewLabelPx": 13.5,
+    "focusOffsetX": 0,
+    "focusOffsetY": 0,
+    "focusScale": 1,
+    "focusOuterR": 94,
+    "focusInnerR": 80,
+    "focusHubR": 22,
+    "focusLabelR": 110,
+    "focusLabelPx": 12.5
+  },
+  "card": {
+    "offsetX": 0,
+    "offsetY": 0,
+    "scale": 1,
+    "maxWidthPx": 435,
+    "partHeightPx": 185,
+    "partScale": 1,
+    "glowOpacity": 0.24,
+    "glassOpacity": 0.86
+  },
+  "departments": [
+    {
+      "code": "01",
+      "slug": "corporate",
+      "name": "Corporate",
+      "dialLabel": "Corporate",
+      "category": "Corporate",
+      "hodMemberId": "member_06",
+      "hodName": "Akshak",
+      "hodLabel": "AKSHAK · HOD OF CORPORATE",
+      "rpm": 3200,
+      "componentImage": "/departments/components/front_nose_fairing.png",
+      "componentTitle": "Sponsor Partnerships, Outreach & Team Identity",
+      "description": "Leading title sponsor relations, Liqui Moly, JK Tyre & ISIE India collaborations, financial runway, and competition showcase brand positioning for Rudra #02.",
+      "highlights": [
+        {
+          "label": "HOD · Division",
+          "value": "Akshak · Corporate"
+        },
+        {
+          "label": "Partners",
+          "value": "Liqui Moly · JK Tyre · ISIE"
+        }
+      ],
+      "applySubTeam": "Corporate",
+      "hasSpecsDeepLink": false
+    },
+    {
+      "code": "02",
+      "slug": "cad-cae",
+      "name": "CAD & CAE",
+      "dialLabel": "CAD & CAE",
+      "category": "Technical",
+      "hodMemberId": "member_02",
+      "hodName": "Abdul",
+      "hodLabel": "ABDUL · HOD OF CAD & CAE",
+      "rpm": 4800,
+      "componentImage": "/departments/components/cad_axial_explode.png",
+      "componentTitle": "Parametric Full-Vehicle CAD & FEA",
+      "description": "241-part SolidWorks assembly driving axial stack tolerances, torsional stiffness FEA validation, steering Ackermann kinematics, and CNC billet hub prints.",
+      "highlights": [
+        {
+          "label": "HOD · Division",
+          "value": "Abdul · CAD & CAE"
+        },
+        {
+          "label": "Validation",
+          "value": "150+ FEA Simulation Runs"
+        }
+      ],
+      "applySubTeam": "CAD & CAE",
+      "hasSpecsDeepLink": true
+    },
+    {
+      "code": "03",
+      "slug": "powertrain",
+      "name": "Powertrain",
+      "dialLabel": "Powertrain",
+      "category": "Technical",
+      "hodMemberId": "member_01",
+      "hodName": "Powertrain Lead",
+      "hodLabel": "CO-CAPTAIN · HOD OF POWERTRAIN",
+      "rpm": 8500,
+      "componentImage": "/departments/components/powertrain_engine.png",
+      "componentTitle": "163.2 cc Hero Xtreme 4V Powertrain",
+      "description": "Air-oil cooled 4-valve single delivering 16.9 PS @ 8,500 RPM and 14.6 Nm torque, tuned with a pie-cut titanium exhaust header, high-flow intake & 420 drive.",
+      "highlights": [
+        {
+          "label": "Peak Output",
+          "value": "16.9 PS @ 8,500 RPM"
+        },
+        {
+          "label": "Drivetrain",
+          "value": "5-Speed Sequential · 420"
+        }
+      ],
+      "applySubTeam": "Powertrain",
+      "hasSpecsDeepLink": true
+    },
+    {
+      "code": "04",
+      "slug": "vehicle-dynamics",
+      "name": "Vehicle Dynamics",
+      "dialLabel": "Vehicle Dynamics",
+      "category": "Technical",
+      "hodMemberId": "member_03",
+      "hodName": "Khanak",
+      "hodLabel": "KHANAK · HOD OF VEHICLE DYNAMICS",
+      "rpm": 6700,
+      "componentImage": "/departments/components/chassis_rollcage.png",
+      "componentTitle": "Suspension Geometry, Steering & Track Setup",
+      "description": "Calibrating kingpin inclination, caster trail, Ackermann steering linkages, corner weight balance, and JK Tyre slip-angle grip across high-speed circuit corners.",
+      "highlights": [
+        {
+          "label": "HOD · Division",
+          "value": "Khanak · Vehicle Dynamics"
+        },
+        {
+          "label": "Wheelbase Spec",
+          "value": "1,050 mm Chromoly Spec"
+        }
+      ],
+      "applySubTeam": "Vehicle Dynamics",
+      "hasSpecsDeepLink": true
+    },
+    {
+      "code": "05",
+      "slug": "manufacturing",
+      "name": "Manufacturing",
+      "dialLabel": "Manufacturing",
+      "category": "Technical",
+      "hodMemberId": "member_05",
+      "hodName": "Yug",
+      "hodLabel": "YUG · VICE CAPTAIN CV · HOD MANUFACTURING",
+      "rpm": 7600,
+      "componentImage": "/departments/components/fabrication_tig_node.png",
+      "componentTitle": "4130 Chromoly TIG Spaceframe & Billet Hardware",
+      "description": "Precision fixture jigging, laser-coped Chromoly TIG weld nodes, CNC-machined 6061 aluminum steering pillow blocks, spherical Heim joints & workshop builds.",
+      "highlights": [
+        {
+          "label": "Vice Captain CV",
+          "value": "Yug · HOD Manufacturing"
+        },
+        {
+          "label": "Shop Build",
+          "value": "TIG 4130 + CNC 6061 Billet"
+        }
+      ],
+      "applySubTeam": "Manufacturing",
+      "hasSpecsDeepLink": true
+    },
+    {
+      "code": "06",
+      "slug": "brakes",
+      "name": "Brakes",
+      "dialLabel": "Brakes",
+      "category": "Technical",
+      "hodMemberId": "member_04",
+      "hodName": "Anushak",
+      "hodLabel": "ANUSHAK · GM CV · HOD OF BRAKES",
+      "rpm": 9400,
+      "componentImage": "/departments/components/brakes_180mm.png",
+      "componentTitle": "180 mm Cross-Drilled SS304 Hydraulic Rear Brake",
+      "description": "Dual-piston billet caliper, braided stainless PTFE line & 0.7\" dual-circuit master cylinder calibrated for late-apex trail braking and 3 m stopping performance.",
+      "highlights": [
+        {
+          "label": "General Manager CV",
+          "value": "Anushak · HOD Brakes"
+        },
+        {
+          "label": "Rotor & Stop",
+          "value": "180 mm SS304 · 3 m @ 80 km/h"
+        }
+      ],
+      "applySubTeam": "Brakes",
+      "hasSpecsDeepLink": true
+    }
+  ]
+}

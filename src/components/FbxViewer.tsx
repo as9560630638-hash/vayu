@@ -11,12 +11,13 @@ type FbxViewerProps = {
   heightClass?: string;
   autoRotateSpeed?: number;
   initialRotation?: [number, number, number];
+  variant?: "dark" | "studio";
 };
 
 const DEFAULT_ROTATION: [number, number, number] = [0, -Math.PI / 4, 0];
 
 /**
- * Interactive Three.js FBX 3D viewer matching the Vayu Drifters dark + orange studio lighting.
+ * Interactive Three.js FBX 3D viewer supporting both light cyclorama ("studio") and dark modes.
  * Lazy-loads the FBX binary only when scrolled into view and disposes WebGL resources on unmount.
  */
 export default function FbxViewer({
@@ -25,7 +26,9 @@ export default function FbxViewer({
   heightClass = "h-[360px] md:h-[480px]",
   autoRotateSpeed = 0.2,
   initialRotation = DEFAULT_ROTATION,
+  variant = "dark",
 }: FbxViewerProps) {
+  const isStudio = variant === "studio";
   const [rotX, rotY, rotZ] = initialRotation;
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [shouldLoad, setShouldLoad] = useState(false);
@@ -36,8 +39,8 @@ export default function FbxViewer({
     const el = containerRef.current;
     if (!el) return;
     if (typeof IntersectionObserver === "undefined") {
-      setShouldLoad(true);
-      return;
+      const id = requestAnimationFrame(() => setShouldLoad(true));
+      return () => cancelAnimationFrame(id);
     }
     const obs = new IntersectionObserver(
       (entries) => {
@@ -57,13 +60,18 @@ export default function FbxViewer({
     if (!shouldLoad || !container) return;
 
     let cancelled = false;
+    let settled = false;
     let animId = 0;
     let renderer: THREE.WebGLRenderer | null = null;
     let controls: OrbitControls | null = null;
     let loadedGroup: THREE.Object3D | null = null;
 
-    setStatus("loading");
-    setProgressPct(0);
+    queueMicrotask(() => {
+      if (!cancelled && !settled) {
+        setStatus("loading");
+        setProgressPct(0);
+      }
+    });
 
     try {
       const width = container.clientWidth || 640;
@@ -126,9 +134,11 @@ export default function FbxViewer({
                 mesh.name.toLowerCase().includes("ohv") ||
                 mesh.name.toLowerCase().includes("text");
               mesh.material = new THREE.MeshStandardMaterial({
-                color: new THREE.Color(isDarkAccent ? "#161616" : "#9a9da3"),
-                metalness: isDarkAccent ? 0.35 : 0.85,
-                roughness: isDarkAccent ? 0.75 : 0.28,
+                color: new THREE.Color(
+                  isDarkAccent ? "#161616" : isStudio ? "#5a606c" : "#9a9da3"
+                ),
+                metalness: isDarkAccent ? 0.35 : isStudio ? 0.72 : 0.85,
+                roughness: isDarkAccent ? 0.75 : isStudio ? 0.34 : 0.28,
               });
               mesh.castShadow = true;
               mesh.receiveShadow = true;
@@ -154,6 +164,7 @@ export default function FbxViewer({
           wrapper.scale.setScalar(scaleFactor);
           scene.add(wrapper);
           loadedGroup = wrapper;
+          settled = true;
           setStatus("ready");
         },
         (evt) => {
@@ -161,6 +172,7 @@ export default function FbxViewer({
           setProgressPct(Math.min(99, Math.round((evt.loaded / evt.total) * 100)));
         },
         () => {
+          settled = true;
           if (!cancelled) setStatus("error");
         }
       );
@@ -198,25 +210,42 @@ export default function FbxViewer({
         container.innerHTML = "";
       };
     } catch {
-      setStatus("error");
+      settled = true;
+      queueMicrotask(() => {
+        if (!cancelled) setStatus("error");
+      });
       return () => {
         cancelled = true;
       };
     }
-  }, [shouldLoad, modelUrl, autoRotateSpeed, rotX, rotY, rotZ]);
+  }, [shouldLoad, modelUrl, autoRotateSpeed, rotX, rotY, rotZ, isStudio]);
 
   return (
     <div
-      className={`relative w-full overflow-hidden rounded-lg border border-white/10 ${heightClass}`}
-      style={{
-        background:
-          "radial-gradient(ellipse at center, #1a1a2e 0%, #111118 45%, #09090d 75%, #000000 100%)",
-      }}
+      className={`relative w-full overflow-hidden ${
+        isStudio ? "rounded-[18px]" : "rounded-lg border border-white/10"
+      } ${heightClass}`}
+      style={
+        isStudio
+          ? {
+              background:
+                "radial-gradient(ellipse at 50% 44%, #ffffff 0%, #f5f3ed 62%, #eae7de 100%)",
+              border: "1px solid rgba(10,10,10,0.08)",
+              boxShadow: "0 2px 6px rgba(10,10,10,0.04), 0 12px 32px rgba(10,10,10,0.06)",
+            }
+          : {
+              background:
+                "radial-gradient(ellipse at center, #1a1a2e 0%, #111118 45%, #09090d 75%, #000000 100%)",
+            }
+      }
     >
       <div ref={containerRef} className="absolute inset-0 w-full h-full cursor-grab active:cursor-grabbing" />
 
       {status === "loading" && (
-        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/40">
+        <div
+          className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3"
+          style={{ background: isStudio ? "rgba(248,245,236,0.68)" : "rgba(0,0,0,0.4)" }}
+        >
           <div className="vd-spinner" style={{ width: 28, height: 28 }} />
           <span className="font-mono-tech text-[0.65rem] uppercase tracking-widest" style={{ color: "#FF4F00" }}>
             Loading 3D model{progressPct > 0 ? ` (${progressPct}%)` : "..."}
@@ -226,7 +255,10 @@ export default function FbxViewer({
 
       {status === "error" && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-6 text-center">
-          <span className="font-mono-tech text-xs uppercase text-white/60">
+          <span
+            className="font-mono-tech text-xs uppercase"
+            style={{ color: isStudio ? "var(--ink-muted)" : "rgba(255,255,255,0.6)" }}
+          >
             3D preview unavailable in this browser
           </span>
           <a
@@ -242,16 +274,36 @@ export default function FbxViewer({
 
       {/* HUD label strip — frosted glass panel pinned to bottom */}
       <div className="pointer-events-none absolute bottom-0 left-0 right-0">
-        <div style={{ height: 1, background: "linear-gradient(90deg, rgba(255,79,0,0.65) 0%, rgba(255,79,0,0.08) 100%)" }} />
         <div
-          className="px-4 py-2 flex items-center justify-between gap-3"
-          style={{ background: "rgba(0,0,0,0.72)", backdropFilter: "blur(10px)" }}
+          style={{
+            height: 1,
+            background: isStudio
+              ? "linear-gradient(90deg, rgba(255,79,0,0.5) 0%, rgba(10,10,10,0.06) 100%)"
+              : "linear-gradient(90deg, rgba(255,79,0,0.65) 0%, rgba(255,79,0,0.08) 100%)",
+          }}
+        />
+        <div
+          className="px-4 py-2.5 flex items-center justify-between gap-3"
+          style={{
+            background: isStudio ? "rgba(255,255,255,0.88)" : "rgba(0,0,0,0.72)",
+            backdropFilter: "blur(12px)",
+          }}
         >
           <div className="flex items-center gap-2 min-w-0">
-            <span className="font-mono-tech shrink-0 text-[0.5rem]" style={{ color: "#FF4F00", letterSpacing: "0.1em" }}>//</span>
-            <span className="font-display text-[0.65rem] uppercase tracking-[0.13em] text-white truncate">{label}</span>
+            <span className="font-mono-tech shrink-0 text-[0.55rem]" style={{ color: "#FF4F00", letterSpacing: "0.1em" }}>
+              {"//"}
+            </span>
+            <span
+              className="font-display text-[0.7rem] font-bold uppercase tracking-[0.12em] truncate"
+              style={{ color: isStudio ? "var(--ink)" : "#ffffff" }}
+            >
+              {label}
+            </span>
           </div>
-          <span className="font-mono-tech text-[0.5rem] uppercase tracking-widest shrink-0" style={{ color: "rgba(255,79,0,0.95)" }}>
+          <span
+            className="font-mono-tech text-[0.56rem] font-semibold uppercase tracking-widest shrink-0"
+            style={{ color: "#FF4F00" }}
+          >
             ↻ Orbit
           </span>
         </div>
