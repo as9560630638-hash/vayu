@@ -32,7 +32,7 @@ export default function HomePage() {
       {/* ── HERO — scroll-driven 3D spiral of glass cards + GLB go-kart ── */}
       <div id="hero">
         <ScrollSpiralHero
-          modelUrl="/models/go-kart.glb"
+          modelUrl="/models/go-kart.glb?v=3"
           cards={SPIRAL_CARDS}
           wordmarkTop="VAYU"
           wordmarkPixel="DRIFTERS"

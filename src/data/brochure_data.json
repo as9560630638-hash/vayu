@@ -87,7 +87,7 @@
       ]
     },
     "kart3d": {
-      "fbxModel": "/models/go-kart.glb",
+      "fbxModel": "/models/go-kart.glb?v=3",
       "specs": [
         {
           "label": "Engine",

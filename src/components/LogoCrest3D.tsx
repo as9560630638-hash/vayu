@@ -439,23 +439,23 @@ export default function LogoCrest3D() {
       crestGroup.add(crestMesh);
       scene.add(crestGroup);
 
-      // Studio lighting + sweeping specular glint light + subtle warm rim
-      const amb = new THREE.AmbientLight("#ffffff", 1.15);
+      // Studio lighting + balanced specular glint (keeps left & right feather lines crisp)
+      const amb = new THREE.AmbientLight("#ffffff", 0.88);
       scene.add(amb);
 
-      const topKey = new THREE.DirectionalLight("#ffffff", 1.1);
+      const topKey = new THREE.DirectionalLight("#ffffff", 0.95);
       topKey.position.set(2.2, 3.6, 5.0);
       scene.add(topKey);
 
-      const glintLight = new THREE.PointLight("#ffffff", 10.0, 18, 1.5);
-      glintLight.position.set(-2.5, 1.4, 3.6);
+      const glintLight = new THREE.PointLight("#ffffff", 4.5, 18, 1.8);
+      glintLight.position.set(-2.5, 1.4, 3.8);
       scene.add(glintLight);
 
-      const orangeRim = new THREE.PointLight("#ff6a26", 4.5, 10, 1.8);
+      const orangeRim = new THREE.PointLight("#ff6a26", 3.5, 10, 1.8);
       orangeRim.position.set(2.4, -0.6, -1.6);
       scene.add(orangeRim);
 
-      const fillLeft = new THREE.DirectionalLight("#f7f7f5", 0.72);
+      const fillLeft = new THREE.DirectionalLight("#f2f2ef", 0.58);
       fillLeft.position.set(-3.5, 0.6, 3.0);
       scene.add(fillLeft);
 

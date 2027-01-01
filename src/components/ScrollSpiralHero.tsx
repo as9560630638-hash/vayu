@@ -453,7 +453,7 @@ export default function ScrollSpiralHero({
     blob.position.y = -0.543;
     turntableGroup.add(blob);
 
-    /* GLB Go-Kart load & clean dark/chrome PBR material override */
+    /* GLB Go-Kart load with physically accurate baked PBR maps (shiny metallic black paint, matte rubber tires, machined metal) */
     const loader = new GLTFLoader();
     loader.load(modelUrl, (gltf) => {
       if (cancelled) return;
@@ -461,65 +461,51 @@ export default function ScrollSpiralHero({
       obj.traverse((child) => {
         const mesh = child as THREE.Mesh;
         if (!mesh.isMesh) return;
-        const mat = mesh.material as THREE.MeshStandardMaterial | THREE.MeshStandardMaterial[];
-        const apply = (m: THREE.MeshStandardMaterial) => {
-          if (!m || !("isMeshStandardMaterial" in m) || !m.isMeshStandardMaterial) return;
-          const matName = (m.name || "").toLowerCase();
-          const meshName = (mesh.name || "").toLowerCase();
-
-          if (matName.includes("tire") || matName.includes("tyre") || matName.includes("hose") || meshName.includes("tyre")) {
-            m.color.setHex(0x191a1f);
-            m.metalness = 0.03;
-            m.roughness = 0.78;
-            m.envMapIntensity = 0.34;
-          } else if (matName.startsWith("body")) {
-            m.color.setHex(0x181a1f);
-            m.metalness = 0.22;
-            m.roughness = 0.34;
-            m.envMapIntensity = 0.74;
-          } else if (
-            matName.includes("08___") ||
-            (matName.includes("default") && m.color.r < 0.08 && m.color.g < 0.08)
-          ) {
-            m.color.setHex(0x202228);
-            m.metalness = 0.08;
-            m.roughness = 0.56;
-            m.envMapIntensity = 0.52;
-          } else if (matName.includes("metal")) {
-            m.color.setHex(0x9aa0ac);
-            m.metalness = 0.88;
-            m.roughness = 0.22;
-            m.envMapIntensity = 1.05;
-          } else if (matName.includes("engine")) {
-            m.color.setHex(0xa1a7b3);
-            m.metalness = 0.78;
-            m.roughness = 0.3;
-            m.envMapIntensity = 0.95;
-          } else if (
-            matName.includes("05___") ||
-            matName.includes("material.042") ||
-            matName.includes("material.043") ||
-            matName.includes("material.044") ||
-            matName.includes("material.045") ||
-            (m.color.g > 0.25 && m.color.g > m.color.r * 2.5)
-          ) {
-            m.color.setHex(0x1d1f25);
-            m.metalness = 0.08;
-            m.roughness = 0.58;
-            m.envMapIntensity = 0.48;
-          } else if (matName.startsWith("material.")) {
-            m.metalness = 0.08;
-            m.roughness = 0.42;
-            m.envMapIntensity = 0.45;
-          } else {
-            m.metalness = Math.min(0.85, (m.metalness ?? 0) + 0.3);
-            m.roughness = Math.max(0.22, (m.roughness ?? 1) - 0.3);
-            m.envMapIntensity = 0.65;
+        const apply = (m: THREE.Material): THREE.Material => {
+          if (!m || !("isMeshStandardMaterial" in m) || !(m as THREE.MeshStandardMaterial).isMeshStandardMaterial) {
+            return m;
           }
-          m.needsUpdate = true;
+          const std = m as THREE.MeshStandardMaterial;
+          const matName = (std.name || "").toLowerCase();
+
+          if (matName.includes("phonge1sg") || matName.includes("phonge2sg")) {
+            const isWheels = matName.includes("phonge2sg");
+            // Use MeshPhysicalMaterial so glossy metallic obsidian body gets clearcoat
+            // while high-roughness rubber tires & matte seat stay truly matte via roughnessMap
+            const phys = new THREE.MeshPhysicalMaterial({
+              name: std.name,
+              color: new THREE.Color(0xffffff),
+              map: std.map,
+              normalMap: std.normalMap,
+              normalScale: isWheels ? new THREE.Vector2(1.0, 1.0) : new THREE.Vector2(0.85, 0.85),
+              roughnessMap: std.roughnessMap,
+              metalnessMap: std.metalnessMap,
+              metalness: 1.0,
+              roughness: 1.0,
+              envMapIntensity: isWheels ? 1.05 : 1.45,
+              clearcoat: isWheels ? 0.0 : 1.0,
+              clearcoatRoughness: isWheels ? 1.0 : 0.72,
+              clearcoatRoughnessMap: isWheels ? null : std.roughnessMap,
+              reflectivity: isWheels ? 0.35 : 0.9,
+            });
+            std.dispose();
+            return phys;
+          }
+
+          // Fallback for any untextured legacy GLB mesh
+          std.color.setHex(0x181a1f);
+          std.metalness = 0.75;
+          std.roughness = 0.22;
+          std.envMapIntensity = 1.25;
+          std.needsUpdate = true;
+          return std;
         };
-        if (Array.isArray(mat)) mat.forEach(apply);
-        else apply(mat);
+
+        if (Array.isArray(mesh.material)) {
+          mesh.material = mesh.material.map(apply);
+        } else {
+          mesh.material = apply(mesh.material);
+        }
       });
 
       const box = new THREE.Box3().setFromObject(obj);
@@ -528,7 +514,7 @@ export default function ScrollSpiralHero({
       const center = new THREE.Vector3();
       box.getCenter(center);
       const maxDim = Math.max(size.x, size.y, size.z) || 1;
-      const scale = 2.55 / maxDim;
+      const scale = 2.28 / maxDim;
       obj.position.sub(center);
       const wrap = new THREE.Group();
       wrap.add(obj);
