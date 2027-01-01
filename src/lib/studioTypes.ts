@@ -130,7 +130,7 @@ export const CREW_GALLERY_ASSETS = [
   "/departments/crew/member_05.png",
   "/departments/crew/member_06.png",
   "/departments/crew/member_anushka.png",
-  "/departments/crew/member_abdur_placeholder.png",
+  "/departments/crew/member_04.png",
 ];
 
 export const HARDWARE_GALLERY_ASSETS = [
