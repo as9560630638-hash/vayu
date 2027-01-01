@@ -7,6 +7,7 @@ export default defineConfig({
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-12-01",
     compatibilityFlags: ["nodejs_compat"],
+    domains: ["vayudrifters.in", "www.vayudrifters.in"],
     assets: {
       htmlHandling: "none",
       notFoundHandling: "none",
